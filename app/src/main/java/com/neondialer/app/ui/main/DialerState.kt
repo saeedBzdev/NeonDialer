@@ -1,0 +1,99 @@
+package com.neondialer.app.ui.main
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.neondialer.app.data.AppIcon
+import com.neondialer.app.data.AppSettings
+import com.neondialer.app.data.Contact
+import com.neondialer.app.data.SettingsState
+import com.neondialer.app.data.Tab
+import com.neondialer.app.data.ThemeMode
+import com.neondialer.app.i18n.Lang
+import com.neondialer.app.logic.CallEntry
+import com.neondialer.app.logic.CallGroup
+import com.neondialer.app.logic.PhoneFormat
+
+/** One selectable SIM / calling account. [handle] is an android.telecom.PhoneAccountHandle. */
+data class SimOption(val label: String, val detail: String?, val color: Int, val handle: Any?)
+
+data class SimPick(val number: String, val options: List<SimOption>)
+
+/** All state of the main (tabs) screen. Pure Compose state so previews can build it directly. */
+class DialerState {
+    var tab by mutableStateOf(Tab.KEYPAD)
+    var number by mutableStateOf("")
+    var contacts by mutableStateOf<List<Contact>>(emptyList())
+    var calls by mutableStateOf<List<CallEntry>>(emptyList())
+    var blocked by mutableStateOf<List<String>>(emptyList())
+    var isDefault by mutableStateOf(false)
+    var hasContactsPermission by mutableStateOf(false)
+    var hasCallLogPermission by mutableStateOf(false)
+    /** Navigation stack of the main activity (HOME = tabs). */
+    var stack by mutableStateOf(listOf(Route.HOME))
+    var searchOpen by mutableStateOf(false)
+    var detailsGroup by mutableStateOf<CallGroup?>(null)
+    var detailsContact by mutableStateOf<Contact?>(null)
+    /** Contact waiting for the "Delete contact?" confirmation. */
+    var confirmDeleteContact by mutableStateOf<Contact?>(null)
+    var simPick by mutableStateOf<SimPick?>(null)
+    var message by mutableStateOf<String?>(null)
+    var nowMs by mutableLongStateOf(System.currentTimeMillis())
+    var missedOnly by mutableStateOf(false)
+    var contactQuery by mutableStateOf("")
+    var addCallMode by mutableStateOf(false)
+
+    fun push(r: Route) { if (stack.lastOrNull() != r) stack = stack + r }
+    fun pop() { if (stack.size > 1) stack = stack.dropLast(1) }
+    fun home() { stack = listOf(Route.HOME) }
+
+    fun isBlocked(number: String) = blocked.any { PhoneFormat.sameNumber(it, number) }
+
+    fun contactFor(number: String): Contact? =
+        contacts.firstOrNull { c -> c.phones.any { PhoneFormat.sameNumber(it.number, number) } }
+}
+
+/** Everything the screens can ask the host (activity) to do. */
+interface DialerActions {
+    fun call(number: String) {}
+    fun callWith(number: String, option: SimOption) {}
+    fun sms(number: String) {}
+    fun addContact(number: String) {}
+    fun openContact(contact: Contact) {}
+    fun editContact(contact: Contact) {}
+    fun shareContact(contact: Contact) {}
+    fun deleteContact(contact: Contact) {}
+    fun copyCrashLog() {}
+    fun hasCrashLog(): Boolean = false
+    fun copy(number: String) {}
+    fun block(number: String) {}
+    fun unblock(number: String) {}
+    fun toggleStar(contact: Contact) {}
+    fun deleteCalls(ids: List<Long>) {}
+    fun clearLog() {}
+    fun requestDefault() {}
+    fun requestPermissions() {}
+    fun pasteText(): String? = null
+    fun keyFeedback(c: Char) {}
+    fun openUrl(url: String) {}
+    fun openCallSettings() {}
+    fun newContact() {}
+    fun setLang(l: Lang) {}
+    fun setTheme(t: ThemeMode) { updateSettings { setTheme(t) } }
+    fun setVibration(v: Boolean) { updateSettings { setKeypadVibration(v) } }
+    fun setTone(v: Boolean) { updateSettings { setKeypadTone(v) } }
+    /** Changes plain settings (persisted with DataStore). */
+    fun updateSettings(block: AppSettings.() -> Unit) {}
+    fun setAppIcon(icon: AppIcon) {}
+    fun importFont() {}
+    fun resetFont() {}
+    fun pickWallpaper() {}
+    fun hasFlash(): Boolean = true
+    fun toast(msg: String) {}
+    fun finishOnboarding() {}
+    fun markMissedRead() {}
+    fun settings(): SettingsState = SettingsState()
+}
+
+object NoopActions : DialerActions

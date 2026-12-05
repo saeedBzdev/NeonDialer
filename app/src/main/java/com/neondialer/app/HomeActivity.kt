@@ -1,0 +1,585 @@
+package com.neondialer.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.database.ContentObserver
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.CallLog
+import android.provider.ContactsContract
+import android.telecom.PhoneAccountHandle
+import android.telecom.TelecomManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.net.toUri
+import androidx.core.graphics.drawable.toDrawable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.neondialer.app.data.AppSettings
+import com.neondialer.app.data.BlockedRepository
+import com.neondialer.app.data.CallLogRepository
+import com.neondialer.app.data.Contact
+import com.neondialer.app.data.ContactsRepository
+import com.neondialer.app.data.SettingsState
+import com.neondialer.app.data.ThemeMode
+import com.neondialer.app.data.hasPerm
+import com.neondialer.app.i18n.Lang
+import com.neondialer.app.logic.PhoneFormat
+import com.neondialer.app.telecom.AppVisibility
+import com.neondialer.app.telecom.CallNotifier
+import com.neondialer.app.ui.main.DialerActions
+import com.neondialer.app.ui.main.DialerState
+import com.neondialer.app.ui.main.MainScreen
+import com.neondialer.app.ui.main.SimOption
+import com.neondialer.app.ui.main.SimPick
+import com.neondialer.app.data.Tab
+import com.neondialer.app.data.AppIcon
+import com.neondialer.app.data.WallpaperStore
+import androidx.compose.ui.graphics.toArgb
+import com.neondialer.app.i18n.I18n
+import com.neondialer.app.telecom.FlashAlert
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.graphics.Typeface
+import android.provider.OpenableColumns
+import androidx.activity.result.PickVisualMediaRequest
+import java.io.File
+import com.neondialer.app.ui.theme.NeonTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * The main (dialer) activity. Its launcher entries are activity-aliases (".MainActivity" = the
+ * default glass-white icon, plus one alias per alternative icon) so the icon can be switched.
+ */
+class HomeActivity : ComponentActivity(), DialerActions {
+
+    companion object {
+        const val EXTRA_ADD_CALL = "com.neondialer.app.ADD_CALL"
+        private val RUNTIME_PERMS = buildList {
+            add(Manifest.permission.CALL_PHONE)
+            add(Manifest.permission.READ_CALL_LOG)
+            add(Manifest.permission.WRITE_CALL_LOG)
+            add(Manifest.permission.READ_CONTACTS)
+            add(Manifest.permission.WRITE_CONTACTS)
+            add(Manifest.permission.READ_PHONE_STATE)
+            add(Manifest.permission.READ_PHONE_NUMBERS)
+            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private val state = DialerState()
+    private lateinit var settings: AppSettings
+    private val handler = Handler(Looper.getMainLooper())
+    private var toneGen: ToneGenerator? = null
+    private var pendingCall: String? = null
+
+    private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        refreshDefault()
+        settings.setOnboarded()
+        requestPermissions()
+    }
+
+    private val permLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        reload()
+        pendingCall?.let { n -> pendingCall = null; if (hasPerm(Manifest.permission.CALL_PHONE)) call(n) }
+    }
+
+    private val fontPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) lifecycleScope.launch { importFontFrom(uri) }
+    }
+
+    // The picker grants a temporary read; the photo is copied into app storage right away and the
+    // URI is never kept (picker URIs cannot be persisted - takePersistableUriPermission would throw).
+    private val wallpaperPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) lifecycleScope.launch { importWallpaperFrom(uri) }
+    }
+
+    private var pendingDelete: Contact? = null
+    private val contactsWriteLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val c = pendingDelete
+        pendingDelete = null
+        if (granted && c != null) deleteContact(c) else if (c != null) toast(strings.noPermission)
+    }
+
+    private val observer = object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+            handler.removeCallbacks(reloadRunnable)
+            handler.postDelayed(reloadRunnable, 400)
+        }
+    }
+    private val reloadRunnable = Runnable { reload() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        settings = AppSettings.get(this)
+        CallNotifier.createChannels(this)
+        if (savedInstanceState == null) {
+            // Settings > Bottom bar > Default tab (an intent below may still pick another tab).
+            val st = settings.state.value
+            state.tab = st.defaultTab.takeIf { it in st.navTabs } ?: (st.navTabs.firstOrNull() ?: Tab.RECENTS)
+        }
+        handleIntent(intent)
+        setContent {
+            val st by settings.state.collectAsStateWithLifecycle()
+            NeonTheme(st) {
+                // Window colour = first painted colour, so recreation / task switches never flash white.
+                val bg = com.neondialer.app.ui.theme.LocalGlass.current.bgTop
+                androidx.compose.runtime.LaunchedEffect(bg) {
+                    window.setBackgroundDrawable(bg.toArgb().toDrawable())
+                }
+                // 2.0.3: Graphite / AMOLED list backgrounds are dark even in the light theme -> light bar icons there.
+                val darkBars = com.neondialer.app.ui.theme.LocalGlass.current.dark ||
+                    (st.listBg.forceDark && state.tab != Tab.KEYPAD && state.stack.lastOrNull() == com.neondialer.app.ui.main.Route.HOME)
+                androidx.compose.runtime.LaunchedEffect(darkBars) {
+                    runCatching {
+                        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                            isAppearanceLightStatusBars = !darkBars
+                            isAppearanceLightNavigationBars = !darkBars
+                        }
+                    }
+                }
+                MainScreen(state, st, this)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        if (intent == null) return
+        state.addCallMode = intent.getBooleanExtra(EXTRA_ADD_CALL, false)
+        if (state.addCallMode) {
+            state.tab = Tab.KEYPAD
+            state.number = ""
+        }
+        val data = intent.data
+        when (intent.action) {
+            Intent.ACTION_DIAL, Intent.ACTION_VIEW -> {
+                if (data?.scheme == "tel") {
+                    state.number = PhoneFormat.normalize(Uri.decode(data.schemeSpecificPart.orEmpty()))
+                    state.tab = Tab.KEYPAD
+                    state.home()
+                } else if (intent.type == CallLog.Calls.CONTENT_TYPE || data?.toString()?.startsWith(CallLog.Calls.CONTENT_URI.toString()) == true) {
+                    state.tab = Tab.RECENTS
+                    state.home()
+                }
+            }
+            Intent.ACTION_CALL -> {
+                // Only reachable through the CALL_PHONE-protected alias.
+                val n = data?.schemeSpecificPart?.let { PhoneFormat.normalize(Uri.decode(it)) }
+                if (!n.isNullOrEmpty()) {
+                    state.number = n
+                    call(n)
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        reload()
+        runCatching {
+            contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, observer)
+            contentResolver.registerContentObserver(ContactsContract.Contacts.CONTENT_URI, true, observer)
+        }
+    }
+
+    override fun onStop() {
+        runCatching { contentResolver.unregisterContentObserver(observer) }
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppVisibility.inForeground = true
+        // The language may have been changed in Android's per-app language settings.
+        runCatching { I18n.systemAppLang()?.let { if (it != settings.state.value.lang) settings.setLang(it) } }
+        refreshDefault()
+        state.nowMs = System.currentTimeMillis()
+    }
+
+    override fun onPause() {
+        AppVisibility.inForeground = false
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        toneGen?.release()
+        toneGen = null
+        super.onDestroy()
+    }
+
+    private fun refreshDefault() {
+        val rm = getSystemService(RoleManager::class.java)
+        state.isDefault = rm?.isRoleHeld(RoleManager.ROLE_DIALER) == true
+    }
+
+    private fun reload() {
+        state.hasContactsPermission = hasPerm(Manifest.permission.READ_CONTACTS)
+        state.hasCallLogPermission = hasPerm(Manifest.permission.READ_CALL_LOG)
+        lifecycleScope.launch {
+            val ctx = applicationContext
+            val (contacts, calls, blocked) = withContext(Dispatchers.IO) {
+                Triple(
+                    ContactsRepository.load(ctx),
+                    CallLogRepository.load(ctx),
+                    if (BlockedRepository.canBlock(ctx) && state.isDefault) BlockedRepository.list(ctx) else emptyList(),
+                )
+            }
+            state.contacts = contacts
+            state.calls = calls
+            state.blocked = blocked
+            state.nowMs = System.currentTimeMillis()
+        }
+    }
+
+    override fun toast(msg: String) { state.message = msg }
+
+    private val strings get() = settings.state.value.strings
+
+    // ---------------------------------------------------------------- DialerActions
+
+    override fun settings(): SettingsState = settings.state.value
+
+    @SuppressLint("MissingPermission") // READ_PHONE_STATE / CALL_PHONE are checked just above each use
+    override fun call(number: String) {
+        if (number.isBlank()) return
+        if (!hasPerm(Manifest.permission.CALL_PHONE)) {
+            pendingCall = number
+            permLauncher.launch(RUNTIME_PERMS.toTypedArray())
+            return
+        }
+        val tm = getSystemService(TelecomManager::class.java)
+        val accounts: List<PhoneAccountHandle> = if (hasPerm(Manifest.permission.READ_PHONE_STATE)) {
+            runCatching { tm.callCapablePhoneAccounts }.getOrDefault(emptyList())
+        } else emptyList()
+        val default = if (hasPerm(Manifest.permission.READ_PHONE_STATE)) runCatching { tm.getDefaultOutgoingPhoneAccount("tel") }.getOrNull() else null
+        if (number != "voicemail:" && accounts.size > 1 && default == null) {
+            state.simPick = SimPick(
+                number,
+                accounts.mapIndexed { i, h ->
+                    val acc = runCatching { tm.getPhoneAccount(h) }.getOrNull()
+                    SimOption(
+                        label = acc?.label?.toString() ?: "${strings.sim} ${i + 1}",
+                        detail = acc?.address?.schemeSpecificPart?.takeIf { it.isNotBlank() }?.let { PhoneFormat.format(it) },
+                        color = acc?.highlightColor ?: 0,
+                        handle = h,
+                    )
+                },
+            )
+            return
+        }
+        place(number, null)
+    }
+
+    override fun callWith(number: String, option: SimOption) = place(number, option.handle as? PhoneAccountHandle)
+
+    private fun place(number: String, handle: PhoneAccountHandle?) {
+        val uri = if (number == "voicemail:") Uri.fromParts("voicemail", "", null) else Uri.fromParts("tel", number, null)
+        val extras = Bundle()
+        if (handle != null) extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+        try {
+            getSystemService(TelecomManager::class.java).placeCall(uri, extras)
+            if (state.addCallMode) { state.addCallMode = false; moveTaskToBack(true) }
+            state.number = ""
+        } catch (e: SecurityException) {
+            toast(strings.noPermission)
+        }
+    }
+
+    override fun sms(number: String) = safeStart(Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null)))
+
+    override fun addContact(number: String) = safeStart(
+        Intent(ContactsContract.Intents.Insert.ACTION).apply {
+            type = ContactsContract.RawContacts.CONTENT_TYPE
+            putExtra(ContactsContract.Intents.Insert.PHONE, number)
+        },
+    )
+
+    override fun newContact() = safeStart(
+        Intent(ContactsContract.Intents.Insert.ACTION).apply { type = ContactsContract.RawContacts.CONTENT_TYPE },
+    )
+
+    override fun openContact(contact: Contact) = safeStart(Intent(Intent.ACTION_VIEW, ContactsRepository.contactUri(contact)))
+
+    override fun editContact(contact: Contact) = safeStart(
+        Intent(Intent.ACTION_EDIT, ContactsRepository.contactUri(contact)).putExtra("finishActivityOnSaveCompleted", true),
+    )
+
+    override fun shareContact(contact: Contact) {
+        val send = if (contact.lookupKey != null) {
+            Intent(Intent.ACTION_SEND).apply {
+                type = ContactsContract.Contacts.CONTENT_VCARD_TYPE
+                putExtra(Intent.EXTRA_STREAM, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_VCARD_URI, contact.lookupKey))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } else {
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, (listOf(contact.name) + contact.phones.map { it.number }).joinToString("\n"))
+            }
+        }
+        safeStart(Intent.createChooser(send, contact.name))
+    }
+
+    override fun deleteContact(contact: Contact) {
+        if (!hasPerm(Manifest.permission.WRITE_CONTACTS)) {
+            pendingDelete = contact
+            contactsWriteLauncher.launch(Manifest.permission.WRITE_CONTACTS)
+            return
+        }
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) { ContactsRepository.delete(applicationContext, contact) }
+            if (ok) {
+                state.contacts = state.contacts.filter { it.id != contact.id }
+                if (state.detailsContact?.id == contact.id) state.detailsContact = null
+            }
+            toast(if (ok) strings.contactDeleted else strings.contactDeleteFailed)
+            reload()
+        }
+    }
+
+    override fun hasCrashLog(): Boolean = CrashLog.read(this) != null
+
+    override fun copyCrashLog() {
+        val log = CrashLog.read(this)
+        if (log == null) { toast(strings.noCrashLog); return }
+        getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Neon Dialer crash log", log))
+        toast(strings.crashLogCopied)
+    }
+
+    override fun setTheme(t: ThemeMode) {
+        settings.setTheme(t)
+        NeonApp.syncSystemNightMode(this, t)
+    }
+
+    override fun copy(number: String) {
+        getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("number", number))
+        if (Build.VERSION.SDK_INT < 33) toast(strings.copied)
+    }
+
+    override fun block(number: String) {
+        val ok = state.isDefault && BlockedRepository.block(this, number)
+        toast(if (ok) strings.blocked else strings.blockFailed)
+        reload()
+    }
+
+    override fun unblock(number: String) {
+        if (BlockedRepository.unblock(this, number)) toast(strings.unblocked)
+        reload()
+    }
+
+    override fun toggleStar(contact: Contact) {
+        if (!hasPerm(Manifest.permission.WRITE_CONTACTS)) { requestPermissions(); return }
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { ContactsRepository.setStarred(applicationContext, contact.id, !contact.starred) }
+            reload()
+        }
+    }
+
+    override fun deleteCalls(ids: List<Long>) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { CallLogRepository.delete(applicationContext, ids) }
+            reload()
+        }
+    }
+
+    override fun clearLog() {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { CallLogRepository.clearAll(applicationContext) }
+            reload()
+        }
+    }
+
+    override fun requestDefault() {
+        val rm = getSystemService(RoleManager::class.java) ?: return
+        if (rm.isRoleAvailable(RoleManager.ROLE_DIALER) && !rm.isRoleHeld(RoleManager.ROLE_DIALER)) {
+            roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_DIALER))
+        } else {
+            requestPermissions()
+        }
+    }
+
+    override fun requestPermissions() {
+        val missing = RUNTIME_PERMS.filter { !hasPerm(it) }
+        if (missing.isNotEmpty()) permLauncher.launch(missing.toTypedArray()) else reload()
+    }
+
+    @SuppressLint("MissingPermission") // allowed for the default dialer (ROLE_DIALER); failures are caught
+    override fun markMissedRead() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            CallLogRepository.markMissedRead(applicationContext)
+            runCatching { getSystemService(TelecomManager::class.java).cancelMissedCallsNotification() }
+        }
+    }
+
+    override fun finishOnboarding() {
+        settings.setOnboarded()
+        requestPermissions()
+    }
+
+    override fun pasteText(): String? {
+        val clip = getSystemService(ClipboardManager::class.java)?.primaryClip ?: return null
+        if (clip.itemCount == 0) return null
+        return clip.getItemAt(0).coerceToText(this)?.toString()
+    }
+
+    override fun keyFeedback(c: Char) {
+        val st = settings.state.value
+        if (st.keypadVibration) {
+            runCatching {
+                getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+            }
+        }
+        if (st.keypadTone) {
+            val tone = when (c) {
+                in '0'..'9' -> ToneGenerator.TONE_DTMF_0 + (c - '0')
+                '*' -> ToneGenerator.TONE_DTMF_S
+                '#' -> ToneGenerator.TONE_DTMF_P
+                else -> return
+            }
+            val am = getSystemService(AudioManager::class.java)
+            if (am?.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+            runCatching {
+                if (toneGen == null) toneGen = ToneGenerator(AudioManager.STREAM_DTMF, 70)
+                toneGen?.startTone(tone, 120)
+            }
+        }
+    }
+
+    override fun openUrl(url: String) {
+        val uri = url.toUri()
+        if (uri.scheme != "https") return // only https links are ever opened
+        safeStart(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+    }
+
+    override fun openCallSettings() = safeStart(Intent(TelecomManager.ACTION_SHOW_CALL_SETTINGS))
+
+    override fun setLang(l: Lang) {
+        settings.setLang(l)
+        I18n.applyAppLocale(l)
+        CallNotifier.createChannels(this)
+    }
+
+    override fun updateSettings(block: AppSettings.() -> Unit) = settings.block()
+
+    override fun hasFlash(): Boolean = FlashAlert.hasFlash(this)
+
+    /** Enables the chosen launcher alias first, then disables the others (never zero entries). */
+    override fun setAppIcon(icon: AppIcon) {
+        val pm = packageManager
+        runCatching {
+            pm.setComponentEnabledSetting(
+                ComponentName(packageName, packageName + icon.alias),
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP,
+            )
+            AppIcon.entries.filter { it != icon }.forEach {
+                pm.setComponentEnabledSetting(
+                    ComponentName(packageName, packageName + it.alias),
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP,
+                )
+            }
+            settings.setAppIcon(icon)
+        }
+    }
+
+    override fun importFont() {
+        runCatching {
+            fontPicker.launch(
+                arrayOf(
+                    "font/ttf", "font/otf", "font/sfnt", "application/x-font-ttf", "application/x-font-otf",
+                    "application/font-sfnt", "application/vnd.ms-opentype", "application/octet-stream",
+                ),
+            )
+        }
+    }
+
+    override fun resetFont() {
+        settings.state.value.customFont?.let { File(it).delete() }
+        settings.setCustomFont(null)
+    }
+
+    /** Copies the picked font into app storage and checks that Android can load it. */
+    private suspend fun importFontFrom(uri: Uri) {
+        val st = strings
+        val name = withContext(Dispatchers.IO) {
+            runCatching {
+                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) c.getString(0) else null
+                }
+            }.getOrNull()
+        } ?: "font.ttf"
+        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
+        val ext = safe.substringAfterLast('.', "").lowercase()
+        if (ext != "ttf" && ext != "otf") { toast(st.fontInvalid); return }
+        val dir = File(filesDir, "fonts").apply { mkdirs() }
+        val dest = File(dir, "custom_${System.currentTimeMillis() % 100000}_$safe")
+        val ok = withContext(Dispatchers.IO) {
+            runCatching {
+                contentResolver.openInputStream(uri)?.use { input ->
+                    dest.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            total += n
+                            if (total > 40L * 1024 * 1024) error("font too large")
+                            out.write(buf, 0, n)
+                        }
+                    }
+                } ?: error("no stream")
+                Typeface.Builder(dest).build() != null && Typeface.Builder(dest).build() != Typeface.DEFAULT
+            }.getOrDefault(false)
+        }
+        if (!ok) {
+            dest.delete()
+            toast(st.fontInvalid)
+            return
+        }
+        settings.state.value.customFont?.let { if (it != dest.path) File(it).delete() }
+        settings.setCustomFont(dest.path)
+        toast(st.fontApplied)
+    }
+
+    override fun pickWallpaper() {
+        runCatching {
+            wallpaperPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+    }
+
+    /** Copies + downscales the picked photo into filesDir/wallpapers (off the main thread). */
+    private suspend fun importWallpaperFrom(uri: Uri) {
+        val path = withContext(Dispatchers.IO) { WallpaperStore.import(applicationContext, uri) }
+        if (path == null) { toast(strings.wallpaperFailed); return }
+        settings.useCustomWallpaper(path)
+        // Old files are removed only after the new path is in place (nothing points at a deleted file).
+        withContext(Dispatchers.IO) { WallpaperStore.deleteOthers(applicationContext, path) }
+    }
+
+    private fun safeStart(i: Intent) {
+        try { startActivity(i) } catch (_: ActivityNotFoundException) { } catch (_: SecurityException) { }
+    }
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Main activity. windowBackground = the first colour Compose paints (light glass bgTop), so the
+         system starting window / recreate never flashes a different colour. -->
+    <style name="Theme.NeonDialer" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- In-call screen: always dark (the call screen is dark-scrimmed), never a white starting window,
+         no preview window, quick fades instead of the task slide. -->
+    <style name="Theme.NeonDialer.InCall" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/incall_bg</item>
+        <item name="android:colorBackground">@color/incall_bg</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowAnimationStyle">@style/InCallAnimations</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="InCallAnimations" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@android:anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
+        <item name="android:taskOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:taskOpenExitAnimation">@android:anim/fade_out</item>
+        <item name="android:taskCloseEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:taskCloseExitAnimation">@android:anim/fade_out</item>
+        <item name="android:taskToFrontEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:taskToFrontExitAnimation">@android:anim/fade_out</item>
+        <item name="android:taskToBackEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:taskToBackExitAnimation">@android:anim/fade_out</item>
+    </style>
+
+    <color name="bg">#FFFFFFFF</color>
+    <color name="incall_bg">#FF05060C</color>
+</resources>

@@ -1,0 +1,145 @@
+# key|en|fa|de|ar|hi|zh|ko|fr|ja|ur|ps
+settingsDisplay|Display|نمایش|Anzeige|العرض|डिस्प्ले|显示|디스플레이|Affichage|表示|ڈسپلے|ښودنه
+displaySub|Theme, colors, font, dates|پوسته، رنگ، قلم، تاریخ|Design, Farben, Schrift, Datum|المظهر والألوان والخط والتاريخ|थीम, रंग, फ़ॉन्ट, तारीख|主题、颜色、字体、日期|테마, 색상, 글꼴, 날짜|Thème, couleurs, police, dates|テーマ・色・フォント・日付|تھیم، رنگ، فونٹ، تاریخ|بڼه، رنګونه، لیکبڼه، نېټه
+keypadSub|Skin, tones, vibration|ظاهر، صدا، لرزش|Stil, Töne, Vibration|الشكل والنغمات والاهتزاز|स्किन, टोन, कंपन|外观、按键音、振动|스킨, 톤, 진동|Style, tonalités, vibration|スキン・音・バイブ|اسکن، آواز، وائبریشن|بڼه، غږ، لړزه
+settingsCalls|Calls|تماس‌ها|Anrufe|المكالمات|कॉल|通话|통화|Appels|通話|کالز|زنګونه
+callsSub|Incoming, answer style, background, buttons, flash|تماس ورودی، سبک پاسخ، پس‌زمینه، دکمه‌ها، فلاش|Eingehend, Annehmen, Hintergrund, Tasten, Blitz|الواردة ونمط الرد والخلفية والأزرار والفلاش|इनकमिंग, उत्तर शैली, पृष्ठभूमि, बटन, फ़्लैश|来电、接听样式、背景、按钮、闪光灯|수신, 받기 방식, 배경, 버튼, 플래시|Entrants, réponse, fond, boutons, flash|着信・応答・背景・ボタン・フラッシュ|آنے والی، جواب کا انداز، پس منظر، بٹن، فلیش|راتلونکي، د ځواب بڼه، شالید، تڼۍ، فلش
+settingsGestures|Gestures|حرکات لمسی|Gesten|الإيماءات|जेस्चर|手势|제스처|Gestes|ジェスチャー|اشارے|اشارې
+gesturesSub|Tap and swipe actions|عملکرد لمس و کشیدن|Tippen und Wischen|إجراءات النقر والسحب|टैप और स्वाइप क्रियाएं|点按和滑动操作|탭 및 스와이프 동작|Actions de toucher et de balayage|タップとスワイプの動作|ٹیپ اور سوائپ|د ټک او کشولو کړنې
+settingsNav|Bottom bar|نوار پایین|Leiste unten|الشريط السفلي|नीचे की पट्टी|底部栏|하단 바|Barre du bas|下部バー|نیچے کی بار|لاندینۍ پټه
+navSub|Choose and order the tabs|انتخاب و ترتیب زبانه‌ها|Tabs wählen und sortieren|اختيار علامات التبويب وترتيبها|टैब चुनें और क्रम बदलें|选择标签并排序|탭 선택 및 순서 변경|Choisir et ordonner les onglets|タブの選択と並べ替え|ٹیبز منتخب اور ترتیب دیں|ټبونه وټاکئ او ترتیب یې کړئ
+appIcon|App icon|آیکون برنامه|App-Symbol|أيقونة التطبيق|ऐप आइकन|应用图标|앱 아이콘|Icône de l’app|アプリアイコン|ایپ آئیکن|د اپ نښه
+appIconHint|Your launcher may take a few seconds to show the new icon.|ممکن است چند ثانیه طول بکشد تا آیکون جدید نمایش داده شود.|Der Launcher zeigt das neue Symbol eventuell erst nach einigen Sekunden.|قد يستغرق المشغل بضع ثوانٍ لعرض الأيقونة الجديدة.|नया आइकन दिखने में लॉन्चर को कुछ सेकंड लग सकते हैं।|启动器可能需要几秒钟才能显示新图标。|런처에 새 아이콘이 표시되기까지 몇 초 걸릴 수 있습니다.|Le lanceur peut mettre quelques secondes à afficher la nouvelle icône.|新しいアイコンの表示には数秒かかる場合があります。|نیا آئیکن دکھنے میں لانچر کو چند سیکنڈ لگ سکتے ہیں۔|نوې نښې ښودلو ته ښايي څو ثانیې وخت ونیسي.
+background|Background|پس‌زمینه|Hintergrund|الخلفية|पृष्ठभूमि|背景|배경|Arrière-plan|背景|پس منظر|شالید
+bgWhite|White|سفید|Weiß|أبيض|सफ़ेद|白色|흰색|Blanc|白|سفید|سپین
+bgBlack|Black|سیاه|Schwarz|أسود|काला|黑色|검정|Noir|黒|سیاہ|تور
+surface|Surface|سطح|Oberfläche|السطح|सतह|表面|표면|Surface|質感|سطح|سطحه
+matte|Matte|مات|Matt|مطفي|मैट|哑光|무광|Mat|マット|میٹ|مات
+frosted|Frosted|مات شیشه‌ای|Milchglas|زجاج مصنفر|फ्रॉस्टेड|磨砂|반투명 유리|Givré|すりガラス|فراسٹڈ|خړ ښیښه
+frostAmount|Blur / frost amount|میزان مات‌شدگی|Unschärfe / Milchglas-Stärke|مقدار التمويه|धुंधलापन|模糊 / 磨砂程度|흐림 / 반투명 정도|Intensité du flou|ぼかし / すりガラスの強さ|دھندلاہٹ کی مقدار|د تتوالي اندازه
+style|Style|سبک|Stil|النمط|शैली|风格|스타일|Style|スタイル|انداز|بڼه
+styleNeon|Neon|نئون|Neon|نيون|नियॉन|霓虹|네온|Néon|ネオン|نیون|نیون
+styleExpressive|Material You Expressive|متریال یو اکسپرسیو|Material You Expressive|Material You التعبيري|Material You एक्सप्रेसिव|Material You 表现力|Material You 익스프레시브|Material You Expressive|Material You エクスプレッシブ|میٹیریل یو ایکسپریسیو|Material You څرګند
+styleGlass|Liquid Glass|شیشهٔ مایع|Flüssigglas|الزجاج السائل|लिक्विड ग्लास|液态玻璃|리퀴드 글래스|Verre liquide|リキッドグラス|لیکوئڈ گلاس|مایع ښیښه
+accentColor|Accent color|رنگ اصلی|Akzentfarbe|لون التمييز|मुख्य रंग|强调色|강조 색상|Couleur d’accent|アクセントカラー|نمایاں رنگ|اصلي رنګ
+dynamicColor|Wallpaper colors|رنگ‌های والپیپر|Hintergrundfarben|ألوان الخلفية|वॉलपेपर रंग|壁纸颜色|배경화면 색상|Couleurs du fond d’écran|壁紙の色|وال پیپر کے رنگ|د شالید رنګونه
+fontSize|Font size|اندازهٔ قلم|Schriftgröße|حجم الخط|फ़ॉन्ट आकार|字体大小|글꼴 크기|Taille de police|文字サイズ|فونٹ سائز|د لیکبڼې کچه
+small|Small|کوچک|Klein|صغير|छोटा|小|작게|Petite|小|چھوٹا|کوچنی
+medium|Medium|متوسط|Mittel|متوسط|मध्यम|中|보통|Moyenne|中|درمیانہ|منځنی
+large|Large|بزرگ|Groß|كبير|बड़ा|大|크게|Grande|大|بڑا|لوی
+customFont|Custom font|قلم دلخواه|Eigene Schrift|خط مخصص|कस्टम फ़ॉन्ट|自定义字体|사용자 글꼴|Police personnalisée|カスタムフォント|حسب منشا فونٹ|خپله لیکبڼه
+importFont|Import font (.ttf / .otf)|وارد کردن قلم (‎.ttf / .otf)|Schrift importieren (.ttf / .otf)|استيراد خط (‎.ttf / .otf)|फ़ॉन्ट आयात करें (.ttf / .otf)|导入字体 (.ttf / .otf)|글꼴 가져오기 (.ttf / .otf)|Importer une police (.ttf / .otf)|フォントを読み込む (.ttf / .otf)|فونٹ درآمد کریں (‎.ttf / .otf)|لیکبڼه راوړئ (‎.ttf / .otf)
+resetFont|Reset to default|بازگشت به پیش‌فرض|Auf Standard zurücksetzen|إعادة إلى الافتراضي|डिफ़ॉल्ट पर रीसेट करें|恢复默认|기본값으로 재설정|Rétablir par défaut|デフォルトに戻す|ڈیفالٹ پر واپس|اصلي حالت ته راګرځول
+defaultFont|Default|پیش‌فرض|Standard|افتراضي|डिफ़ॉल्ट|默认|기본|Par défaut|デフォルト|ڈیفالٹ|اصلي
+fontApplied|Font applied|قلم اعمال شد|Schrift übernommen|تم تطبيق الخط|फ़ॉन्ट लागू हो गया|字体已应用|글꼴이 적용되었습니다|Police appliquée|フォントを適用しました|فونٹ لاگو ہو گیا|لیکبڼه پلي شوه
+fontInvalid|This file isn't a usable font|این فایل قلم معتبری نیست|Diese Datei ist keine nutzbare Schrift|هذا الملف ليس خطًا صالحًا|यह फ़ाइल उपयोगी फ़ॉन्ट नहीं है|此文件不是可用的字体|사용할 수 있는 글꼴 파일이 아닙니다|Ce fichier n’est pas une police valide|このファイルは使用できるフォントではありません|یہ فائل درست فونٹ نہیں ہے|دا فایل د کارولو وړ لیکبڼه نه ده
+pageAnimations|iOS-style page animations|انیمیشن صفحه به سبک iOS|Seitenanimationen im iOS-Stil|حركات الصفحات بنمط iOS|iOS जैसी पेज एनिमेशन|iOS 风格页面动画|iOS 스타일 페이지 애니메이션|Animations de pages façon iOS|iOS風のページアニメーション|iOS جیسی صفحہ اینیمیشن|د iOS په څېر د پاڼو حرکت
+calendar|Calendar|تقویم|Kalender|التقويم|कैलेंडर|日历|달력|Calendrier|暦|کیلنڈر|کلیز
+jalali|Solar Hijri (Shamsi)|هجری شمسی|Persischer Kalender (Schamsi)|الهجري الشمسي|सौर हिजरी (शम्सी)|波斯历（太阳回历）|이란력 (태양 헤지라력)|Calendrier persan (solaire)|イラン暦（太陽ヒジュラ暦）|شمسی ہجری|لمریز هجري
+gregorian|Gregorian|میلادی|Gregorianisch|الميلادي|ग्रेगोरियन|公历|양력|Grégorien|西暦|عیسوی|میلادي
+showCallerInfo|Show caller info|نمایش اطلاعات تماس‌گیرنده|Anruferinfo anzeigen|إظهار معلومات المتصل|कॉलर जानकारी दिखाएं|显示来电者信息|발신자 정보 표시|Afficher les infos de l’appelant|発信者情報を表示|کال کرنے والے کی معلومات دکھائیں|د زنګ وهونکي معلومات ښودل
+showCallerInfoSub|Number, SIM and phone type|شماره، سیم‌کارت و نوع شماره|Nummer, SIM und Rufnummerntyp|الرقم والشريحة ونوع الهاتف|नंबर, SIM और फ़ोन प्रकार|号码、SIM 卡和号码类型|번호, SIM, 전화 유형|Numéro, SIM et type de numéro|番号・SIM・種類|نمبر، سم اور فون کی قسم|شمېره، سیم او ډول
+showSearchBar|Show search bar|نمایش نوار جستجو|Suchleiste anzeigen|إظهار شريط البحث|सर्च बार दिखाएं|显示搜索栏|검색창 표시|Afficher la barre de recherche|検索バーを表示|سرچ بار دکھائیں|د لټون پټه ښودل
+showNumbers|Show phone numbers|نمایش شماره‌ها|Telefonnummern anzeigen|إظهار أرقام الهاتف|फ़ोन नंबर दिखाएं|显示电话号码|전화번호 표시|Afficher les numéros|電話番号を表示|فون نمبر دکھائیں|ټیلیفون شمېرې ښودل
+search|Search|جستجو|Suchen|بحث|खोजें|搜索|검색|Rechercher|検索|تلاش|لټون
+keypadSkin|Keypad style|سبک صفحه‌کلید|Tastaturstil|نمط لوحة المفاتيح|कीपैड शैली|键盘样式|키패드 스타일|Style du clavier|キーパッドのスタイル|کی پیڈ کا انداز|د کیپډ بڼه
+skinClassic|Neon glass|شیشهٔ نئون|Neon-Glas|زجاج نيون|नियॉन ग्लास|霓虹玻璃|네온 글래스|Verre néon|ネオングラス|نیون گلاس|نیون ښیښه
+incomingStyle|Incoming call screen|صفحهٔ تماس ورودی|Bildschirm bei Anruf|شاشة المكالمة الواردة|इनकमिंग कॉल स्क्रीन|来电界面|수신 전화 화면|Écran d’appel entrant|着信画面|آنے والی کال اسکرین|د راتلونکي زنګ پرده
+fullScreen|Full screen|تمام‌صفحه|Vollbild|ملء الشاشة|फ़ुल स्क्रीन|全屏|전체 화면|Plein écran|全画面|پوری اسکرین|بشپړه پرده
+banner|Banner|بنر|Banner|شريط|बैनर|横幅|배너|Bannière|バナー|بینر|بینر
+bannerHint|While you are using the phone, calls appear as a banner. On the lock screen they always open full screen.|وقتی با گوشی کار می‌کنید تماس به‌صورت بنر نمایش داده می‌شود؛ روی صفحهٔ قفل همیشه تمام‌صفحه است.|Während du das Telefon benutzt, erscheinen Anrufe als Banner. Auf dem Sperrbildschirm immer im Vollbild.|أثناء استخدام الهاتف تظهر المكالمات كشريط، وعلى شاشة القفل تفتح دائمًا بملء الشاشة.|फ़ोन इस्तेमाल करते समय कॉल बैनर में दिखती है; लॉक स्क्रीन पर हमेशा फ़ुल स्क्रीन।|使用手机时来电以横幅显示；锁屏时始终全屏显示。|휴대폰을 사용하는 중에는 배너로, 잠금 화면에서는 항상 전체 화면으로 표시됩니다.|Pendant l’utilisation, les appels s’affichent en bannière ; sur l’écran verrouillé, toujours en plein écran.|使用中はバナーで表示し、ロック画面では常に全画面で表示します。|فون استعمال کرتے وقت کال بینر میں دکھتی ہے؛ لاک اسکرین پر ہمیشہ پوری اسکرین۔|کله چې ټیلیفون کاروئ زنګ د بینر په بڼه ښکاري؛ په قفل پرده تل بشپړه پرده وي.
+answerStyle|Answer style|سبک پاسخ‌دادن|Annehmen-Stil|نمط الرد|उत्तर देने की शैली|接听样式|받기 방식|Style de réponse|応答スタイル|جواب کا انداز|د ځواب بڼه
+livePreview|Live preview — try the gesture|پیش‌نمایش زنده؛ حرکت را امتحان کنید|Live-Vorschau – probier die Geste aus|معاينة حية — جرّب الإيماءة|लाइव प्रीव्यू — जेस्चर आज़माएं|实时预览 — 试试这个手势|실시간 미리보기 — 제스처를 해 보세요|Aperçu en direct — essayez le geste|ライブプレビュー：操作を試せます|لائیو پیش نظارہ — اشارہ آزمائیں|ژوندۍ مخکتنه — اشاره وازمویئ
+answered|Answered|پاسخ داده شد|Angenommen|تم الرد|उत्तर दिया|已接听|받음|Répondu|応答しました|جواب دیا|ځواب ورکړل شو
+declined|Declined|رد شد|Abgelehnt|تم الرفض|अस्वीकार किया|已拒接|거절함|Refusé|拒否しました|مسترد کیا|رد شو
+slideToAnswer|slide to answer|برای پاسخ بکشید|zum Annehmen schieben|اسحب للرد|उत्तर देने के लिए स्लाइड करें|滑动接听|밀어서 통화|glisser pour répondre|スライドで応答|جواب کے لیے سلائیڈ کریں|د ځواب لپاره کش کړئ
+swipeDownDecline|Swipe down to decline|برای رد کردن به پایین بکشید|Zum Ablehnen nach unten wischen|اسحب لأسفل للرفض|अस्वीकार करने के लिए नीचे स्वाइप करें|向下滑动拒接|아래로 밀어서 거절|Balayez vers le bas pour refuser|下にスワイプして拒否|مسترد کرنے کے لیے نیچے سوائپ کریں|د ردولو لپاره ښکته کش کړئ
+swipeUp|Swipe up|به بالا بکشید|Nach oben wischen|اسحب لأعلى|ऊपर स्वाइप करें|向上滑动|위로 밀기|Balayez vers le haut|上にスワイプ|اوپر سوائپ کریں|پورته کش کړئ
+dragSidesHint|Drag right to answer, left to decline|برای پاسخ به راست و برای رد به چپ بکشید|Nach rechts annehmen, nach links ablehnen|اسحب يمينًا للرد ويسارًا للرفض|उत्तर के लिए दाएं, अस्वीकार के लिए बाएं खींचें|向右拖动接听，向左拒接|오른쪽으로 받기, 왼쪽으로 거절|Glissez à droite pour répondre, à gauche pour refuser|右へドラッグで応答、左で拒否|جواب کے لیے دائیں، مسترد کے لیے بائیں|ښي لور ته ځواب، کیڼ لور ته رد
+dragOutHint|Drag up to answer, down to decline|برای پاسخ به بالا و برای رد به پایین بکشید|Nach oben annehmen, nach unten ablehnen|اسحب لأعلى للرد ولأسفل للرفض|उत्तर के लिए ऊपर, अस्वीकार के लिए नीचे खींचें|向上拖动接听，向下拒接|위로 받기, 아래로 거절|Glissez vers le haut pour répondre, vers le bas pour refuser|上へドラッグで応答、下で拒否|جواب کے لیے اوپر، مسترد کے لیے نیچے|پورته ځواب، ښکته رد
+callBackground|In-call background|پس‌زمینهٔ صفحهٔ تماس|Hintergrund im Anruf|خلفية شاشة المكالمة|कॉल स्क्रीन पृष्ठभूमि|通话背景|통화 화면 배경|Fond d’écran d’appel|通話画面の背景|کال اسکرین کا پس منظر|د زنګ پردې شالید
+bgPhoto|Contact photo|عکس مخاطب|Kontaktfoto|صورة جهة الاتصال|संपर्क फ़ोटो|联系人照片|연락처 사진|Photo du contact|連絡先の写真|رابطے کی تصویر|د اړیکې انځور
+bgWallpaper|Wallpaper|والپیپر|Hintergrundbild|خلفية|वॉलपेपर|壁纸|배경화면|Fond d’écran|壁紙|وال پیپر|شالید انځور
+pickFromGallery|Choose from gallery|انتخاب از گالری|Aus Galerie wählen|اختيار من المعرض|गैलरी से चुनें|从相册选择|갤러리에서 선택|Choisir dans la galerie|ギャラリーから選択|گیلری سے منتخب کریں|له ګالرۍ وټاکئ
+blur|Blur|محوشدگی|Unschärfe|التمويه|धुंधलापन|模糊|흐림|Flou|ぼかし|دھندلاہٹ|تتوالی
+wpAurora|Aurora|شفق|Polarlicht|الشفق|अरोरा|极光|오로라|Aurore|オーロラ|شفق|شفق
+wpWaves|Glass waves|موج شیشه‌ای|Glaswellen|موجات زجاجية|ग्लास लहरें|玻璃波浪|유리 물결|Vagues de verre|ガラスの波|شیشے کی لہریں|ښیښه‌يي څپې
+wpSunset|Sunset|غروب|Sonnenuntergang|الغروب|सूर्यास्त|日落|노을|Coucher de soleil|夕焼け|غروب آفتاب|لمر لوېدنه
+wpOcean|Ocean|اقیانوس|Ozean|المحيط|महासागर|海洋|바다|Océan|オーシャン|سمندر|سمندر
+wpMint|Mint|نعنایی|Minze|نعناعي|मिंट|薄荷|민트|Menthe|ミント|پودینہ|پودینه
+wpMidnight|Midnight neon|نئون نیمه‌شب|Mitternachtsneon|نيون منتصف الليل|आधी रात नियॉन|午夜霓虹|한밤의 네온|Néon de minuit|ミッドナイトネオン|آدھی رات کا نیون|د نیمې شپې نیون
+callButtons|In-call buttons|دکمه‌های صفحهٔ تماس|Tasten im Anruf|أزرار شاشة المكالمة|कॉल के दौरान बटन|通话按钮|통화 중 버튼|Boutons pendant l’appel|通話中のボタン|کال کے دوران بٹن|د زنګ پر مهال تڼۍ
+callButtonsHint|Choose up to 6 and set their order|تا ۶ دکمه انتخاب و مرتب کنید|Bis zu 6 wählen und anordnen|اختر حتى 6 أزرار ورتّبها|अधिकतम 6 चुनें और क्रम तय करें|最多选择 6 个并调整顺序|최대 6개 선택 및 순서 지정|Choisissez-en jusqu’à 6 et leur ordre|最大6個を選んで並べ替え|زیادہ سے زیادہ 6 منتخب کریں اور ترتیب دیں|تر ۶ پورې وټاکئ او ترتیب یې کړئ
+buttonShape|Button shape|شکل دکمه|Tastenform|شكل الزر|बटन आकार|按钮形状|버튼 모양|Forme des boutons|ボタンの形|بٹن کی شکل|د تڼۍ بڼه
+round|Round|گرد|Rund|دائري|गोल|圆形|원형|Rond|丸|گول|ګرد
+squircle|Squircle|گوشه‌گرد|Squircle|مربع منحني|स्क्वर्कल|圆角方形|스퀘클|Squircle|スクワークル|اسکورکل|ګردې څنډې
+buttonStyle|Button style|سبک دکمه|Tastenstil|نمط الزر|बटन शैली|按钮样式|버튼 스타일|Style des boutons|ボタンのスタイル|بٹن کا انداز|د تڼۍ ډول
+glass|Glass|شیشه‌ای|Glas|زجاجي|ग्लास|玻璃|유리|Verre|ガラス|شیشہ|ښیښه
+solid|Solid|توپر|Deckend|مصمت|ठोस|实心|단색|Plein|ソリッド|ٹھوس|ټینګ
+moveUp|Move up|بالا|Nach oben|نقل لأعلى|ऊपर ले जाएं|上移|위로 이동|Monter|上へ移動|اوپر|پورته
+moveDown|Move down|پایین|Nach unten|نقل لأسفل|नीचे ले जाएं|下移|아래로 이동|Descendre|下へ移動|نیچے|ښکته
+flashAlert|Flash alert|چشمک فلاش|Blitz-Benachrichtigung|تنبيه الفلاش|फ़्लैश अलर्ट|闪光灯提醒|플래시 알림|Alerte flash|フラッシュ通知|فلیش الرٹ|فلش خبرتیا
+flashAlertSub|Blink the camera flash while the phone rings|چشمک‌زدن فلاش دوربین هنگام زنگ خوردن|Kamerablitz blinkt, während es klingelt|وميض فلاش الكاميرا أثناء الرنين|फ़ोन बजने पर कैमरा फ़्लैश ब्लिंक करें|来电响铃时闪烁闪光灯|전화가 울리는 동안 카메라 플래시 깜박임|Faire clignoter le flash pendant la sonnerie|着信中にカメラのフラッシュを点滅|گھنٹی کے دوران کیمرہ فلیش جھپکائیں|د زنګ پر مهال د کمرې فلش رڼا کول
+noFlash|This phone has no camera flash|این گوشی فلاش دوربین ندارد|Dieses Telefon hat keinen Kamerablitz|لا يحتوي هذا الهاتف على فلاش|इस फ़ोन में कैमरा फ़्लैश नहीं है|此手机没有闪光灯|이 휴대폰에는 플래시가 없습니다|Ce téléphone n’a pas de flash|このスマートフォンにはフラッシュがありません|اس فون میں کیمرہ فلیش نہیں ہے|په دې ټیلیفون کې فلش نشته
+tapAction|Tap on a call or contact|لمس روی تماس یا مخاطب|Tippen auf Anruf oder Kontakt|النقر على مكالمة أو جهة اتصال|कॉल या संपर्क पर टैप|点按通话或联系人|통화 또는 연락처 탭|Toucher un appel ou un contact|通話や連絡先をタップ|کال یا رابطے پر ٹیپ|په زنګ یا اړیکه ټک
+openProfile|Open details|نمایش جزئیات|Details öffnen|فتح التفاصيل|विवरण खोलें|打开详情|세부정보 열기|Ouvrir les détails|詳細を開く|تفصیل کھولیں|جزئیات پرانیستل
+swipeLeft|Swipe left|کشیدن به چپ|Nach links wischen|السحب لليسار|बाएं स्वाइप|向左滑动|왼쪽으로 스와이프|Balayer vers la gauche|左にスワイプ|بائیں سوائپ|کیڼ لور ته کشول
+swipeRight|Swipe right|کشیدن به راست|Nach rechts wischen|السحب لليمين|दाएं स्वाइप|向右滑动|오른쪽으로 스와이프|Balayer vers la droite|右にスワイプ|دائیں سوائپ|ښي لور ته کشول
+actNone|Nothing|هیچ|Nichts|لا شيء|कुछ नहीं|无|없음|Rien|なし|کچھ نہیں|هېڅ
+actBlock|Block|مسدود کردن|Blockieren|حظر|ब्लॉक|拦截|차단|Bloquer|ブロック|بلاک|بندول
+gesturesHint|Delete only works in the call history; contacts are never deleted by a swipe.|حذف فقط در تاریخچهٔ تماس کار می‌کند؛ مخاطبین با کشیدن حذف نمی‌شوند.|Löschen gilt nur für die Anrufliste; Kontakte werden nie per Wischen gelöscht.|الحذف يعمل في سجل المكالمات فقط؛ لا تُحذف جهات الاتصال بالسحب.|हटाना केवल कॉल इतिहास में काम करता है; संपर्क स्वाइप से कभी नहीं हटते।|删除仅适用于通话记录；联系人不会因滑动而被删除。|삭제는 통화 기록에서만 작동하며 연락처는 스와이프로 삭제되지 않습니다.|La suppression ne concerne que l’historique ; les contacts ne sont jamais supprimés par balayage.|削除は通話履歴でのみ有効です。連絡先はスワイプで削除されません。|حذف صرف کال ہسٹری میں کام کرتا ہے؛ رابطے سوائپ سے حذف نہیں ہوتے۔|ړنګول یوازې د زنګونو په تاریخچه کې کار کوي؛ اړیکې په کشولو نه ړنګېږي.
+navTabs|Tabs in the bottom bar|زبانه‌های نوار پایین|Tabs in der unteren Leiste|علامات التبويب في الشريط السفلي|नीचे की पट्टी के टैब|底部栏中的标签|하단 바의 탭|Onglets de la barre du bas|下部バーのタブ|نیچے کی بار کے ٹیبز|د لاندینۍ پټې ټبونه
+navMin|At least 2 tabs must stay visible|حداقل ۲ زبانه باید نمایش داده شود|Mindestens 2 Tabs müssen sichtbar bleiben|يجب أن تبقى علامتا تبويب على الأقل|कम से कम 2 टैब दिखने चाहिए|至少需要保留 2 个标签|최소 2개의 탭이 표시되어야 합니다|Au moins 2 onglets doivent rester visibles|少なくとも2つのタブが必要です|کم از کم 2 ٹیبز نظر آنے چاہئیں|لږ تر لږه ۲ ټبونه باید ښکاره وي
+iconGlassWhite|Glass white|شیشهٔ سفید|Glas weiß|زجاج أبيض|सफ़ेद ग्लास|白色玻璃|화이트 글래스|Verre blanc|ガラス ホワイト|سفید شیشہ|سپینه ښیښه
+iconNeon|Neon|نئون|Neon|نيون|नियॉन|霓虹|네온|Néon|ネオン|نیون|نیون
+iconBubble|Bubble|حباب|Blase|فقاعة|बबल|气泡|버블|Bulle|バブル|بلبلہ|پوکڼۍ
+iconMaterial|Material|متریال|Material|ماتيريال|मटीरियल|Material|머티리얼|Material|マテリアル|میٹیریل|مټیریل
+iconGlassBlack|Glass black|شیشهٔ سیاه|Glas schwarz|زجاج أسود|काला ग्लास|黑色玻璃|블랙 글래스|Verre noir|ガラス ブラック|سیاہ شیشہ|توره ښیښه
+iconSunset|Sunset|غروب|Sonnenuntergang|الغروب|सूर्यास्त|日落|노을|Coucher de soleil|サンセット|غروب|لمر لوېدنه
+iconDotMatrix|Dot matrix|نقطه‌ای|Punktmatrix|مصفوفة نقطية|डॉट मैट्रिक्स|点阵|도트 매트릭스|Matrice de points|ドットマトリクス|ڈاٹ میٹرکس|ټکي لرونکی
+languageHint|You can also change it in Android's app language settings.|از تنظیمات زبان برنامه در اندروید هم قابل تغییر است.|Auch in den Android-Spracheinstellungen pro App änderbar.|يمكنك تغييرها أيضًا من إعدادات لغة التطبيق في أندرويد.|इसे Android की ऐप भाषा सेटिंग में भी बदला जा सकता है।|也可以在 Android 的应用语言设置中更改。|Android의 앱 언어 설정에서도 변경할 수 있습니다.|Modifiable aussi dans les paramètres de langue de l’app d’Android.|Android のアプリの言語設定でも変更できます。|اسے اینڈرائیڈ کی ایپ زبان سیٹنگز میں بھی بدلا جا سکتا ہے۔|دا د اندروید د اپ ژبې په امستنو کې هم بدلېدای شي.
+appearance|Appearance|ظاهر|Darstellung|المظهر|रूप|外观|모양|Apparence|外観|ظاہری شکل|بڼه
+dates|Dates|تاریخ‌ها|Datum|التواريخ|तारीखें|日期|날짜|Dates|日付|تاریخیں|نېټې
+lists|Lists|فهرست‌ها|Listen|القوائم|सूचियां|列表|목록|Listes|リスト|فہرستیں|لیستونه
+preview|Preview|پیش‌نمایش|Vorschau|معاينة|पूर्वावलोकन|预览|미리보기|Aperçu|プレビュー|پیش نظارہ|مخکتنه
+# v2.0.2
+inCallButtonStyle|In-call button style|سبک دکمه‌های تماس|Stil der Anruftasten|نمط أزرار المكالمة|कॉल बटन स्टाइल|通话按钮样式|통화 버튼 스타일|Style des boutons d'appel|通話ボタンのスタイル|کال بٹن کا انداز|د زنګ تڼیو بڼه
+inCallButtonStyleHint|Look of the buttons on the call screen|ظاهر دکمه‌های صفحهٔ تماس|Aussehen der Tasten auf dem Anrufbildschirm|مظهر الأزرار في شاشة المكالمة|कॉल स्क्रीन पर बटनों का रूप|通话界面按钮的外观|통화 화면 버튼 모양|Apparence des boutons de l’écran d’appel|通話画面のボタンの見た目|کال اسکرین پر بٹنوں کی شکل|د زنګ پر پرده د تڼیو بڼه
+defaultTab|Default tab|زبانهٔ پیش‌فرض|Standard-Tab|التبويب الافتراضي|डिफ़ॉल्ट टैब|默认标签页|기본 탭|Onglet par défaut|既定のタブ|ڈیفالٹ ٹیب|اصلي ټب
+defaultTabHint|The app opens on this tab|برنامه با این زبانه باز می‌شود|Die App startet mit diesem Tab|يفتح التطبيق على هذا التبويب|ऐप इसी टैब पर खुलता है|应用启动时打开此标签页|앱이 이 탭으로 열립니다|L'app s'ouvre sur cet onglet|アプリはこのタブで開きます|ایپ اسی ٹیب پر کھلتی ہے|اپلیکیشن په همدې ټب پرانیستل کېږي
+editContact|Edit contact|ویرایش مخاطب|Kontakt bearbeiten|تعديل جهة الاتصال|संपर्क संपादित करें|编辑联系人|연락처 편집|Modifier le contact|連絡先を編集|رابطہ میں ترمیم|اړیکه سمول
+shareContact|Share contact|اشتراک‌گذاری مخاطب|Kontakt teilen|مشاركة جهة الاتصال|संपर्क शेयर करें|分享联系人|연락처 공유|Partager le contact|連絡先を共有|رابطہ شیئر کریں|اړیکه شریکول
+deleteContact|Delete contact|حذف مخاطب|Kontakt löschen|حذف جهة الاتصال|संपर्क हटाएं|删除联系人|연락처 삭제|Supprimer le contact|連絡先を削除|رابطہ حذف کریں|اړیکه ړنګول
+deleteContactTitle|Delete contact?|مخاطب حذف شود؟|Kontakt löschen?|حذف جهة الاتصال؟|संपर्क हटाएं?|删除联系人？|연락처를 삭제할까요?|Supprimer le contact ?|連絡先を削除しますか？|رابطہ حذف کریں؟|اړیکه ړنګه شي؟
+deleteContactConfirm|It will be removed from this phone and from the accounts it is synced with.|از این گوشی و از حساب‌هایی که با آن همگام است حذف می‌شود.|Er wird von diesem Telefon und aus den synchronisierten Konten entfernt.|ستُحذف من هذا الهاتف ومن الحسابات المتزامنة معه.|इसे इस फ़ोन और सिंक किए गए खातों से हटा दिया जाएगा।|将从本机及与其同步的账户中删除。|이 휴대전화와 동기화된 계정에서 삭제됩니다.|Il sera supprimé de ce téléphone et des comptes synchronisés.|この端末と同期中のアカウントから削除されます。|یہ اس فون اور ہم وقت شدہ اکاؤنٹس سے ہٹا دیا جائے گا۔|له دې تلیفون او همغږي شویو حسابونو څخه به لرې شي.
+contactDeleted|Contact deleted|مخاطب حذف شد|Kontakt gelöscht|تم حذف جهة الاتصال|संपर्क हटाया गया|已删除联系人|연락처가 삭제되었습니다|Contact supprimé|連絡先を削除しました|رابطہ حذف ہو گیا|اړیکه ړنګه شوه
+contactDeleteFailed|Couldn't delete the contact|حذف مخاطب انجام نشد|Kontakt konnte nicht gelöscht werden|تعذّر حذف جهة الاتصال|संपर्क नहीं हटाया जा सका|无法删除联系人|연락처를 삭제할 수 없습니다|Impossible de supprimer le contact|連絡先を削除できませんでした|رابطہ حذف نہیں ہو سکا|اړیکه ړنګه نه شوه
+copyCrashLog|Copy last crash log|کپی گزارش آخرین خطا|Letztes Absturzprotokoll kopieren|نسخ آخر سجل أعطال|पिछला क्रैश लॉग कॉपी करें|复制上次崩溃日志|마지막 오류 로그 복사|Copier le dernier journal de plantage|最後のクラッシュログをコピー|آخری کریش لاگ کاپی کریں|وروستی د ستونزې راپور کاپي کړئ
+crashLogSub|To report a problem to the developer|برای گزارش مشکل به سازنده|Um ein Problem an den Entwickler zu melden|للإبلاغ عن مشكلة إلى المطوّر|डेवलपर को समस्या बताने के लिए|用于向开发者报告问题|개발자에게 문제를 알리기 위해|Pour signaler un problème au développeur|開発者に問題を報告するため|ڈویلپر کو مسئلہ بتانے کے لیے|جوړونکي ته د ستونزې د خبرولو لپاره
+noCrashLog|No crash has been recorded|هیچ خطایی ثبت نشده است|Kein Absturz aufgezeichnet|لم يُسجَّل أي عطل|कोई क्रैश दर्ज नहीं हुआ|没有崩溃记录|기록된 오류가 없습니다|Aucun plantage enregistré|クラッシュの記録はありません|کوئی کریش ریکارڈ نہیں ہوا|هېڅ ستونزه نه ده ثبت شوې
+crashLogCopied|Crash log copied|گزارش خطا کپی شد|Absturzprotokoll kopiert|تم نسخ سجل الأعطال|क्रैश लॉग कॉपी हुआ|已复制崩溃日志|오류 로그를 복사했습니다|Journal de plantage copié|クラッシュログをコピーしました|کریش لاگ کاپی ہو گیا|د ستونزې راپور کاپي شو
+wallpaperFailed|Couldn't open this photo, the matte background is used|این عکس باز نشد؛ پس‌زمینهٔ مات استفاده می‌شود|Foto konnte nicht geöffnet werden, matter Hintergrund wird verwendet|تعذّر فتح هذه الصورة، تُستخدم الخلفية المطفأة|यह फ़ोटो नहीं खुली, मैट बैकग्राउंड इस्तेमाल होगा|无法打开此照片，将使用磨砂背景|사진을 열 수 없어 무광 배경을 사용합니다|Impossible d'ouvrir cette photo, fond mat utilisé|写真を開けませんでした。マット背景を使います|یہ تصویر نہیں کھل سکی، میٹ پس منظر استعمال ہوگا|دا انځور پرانیستل نه شو، ماټ شالید کارول کېږي
+# v2.0.3
+inCallStyleClassic|Classic glass panel|پنل شیشه‌ای کلاسیک|Klassisches Glas-Panel|لوحة زجاجية كلاسيكية|क्लासिक ग्लास पैनल|经典玻璃面板|클래식 글래스 패널|Panneau de verre classique|クラシックガラスパネル|کلاسک شیشے کا پینل|کلاسیک ښیښه‌يي تخته
+listBackground|Recents & Contacts background|پس‌زمینهٔ اخیر و مخاطبین|Hintergrund von Anrufliste & Kontakten|خلفية السجل وجهات الاتصال|हाल के कॉल और संपर्कों की पृष्ठभूमि|通话记录和联系人背景|최근 기록 및 연락처 배경|Fond des récents et des contacts|履歴と連絡先の背景|حالیہ اور رابطوں کا پس منظر|د وروستيو او اړیکو شالید
+listBackgroundHint|Also used for Favorites|برای علاقه‌مندی‌ها هم اعمال می‌شود|Gilt auch für Favoriten|يُستخدم أيضًا للمفضلة|पसंदीदा पर भी लागू|也用于收藏|즐겨찾기에도 적용|S’applique aussi aux favoris|お気に入りにも適用|پسندیدہ پر بھی لاگو|په خوښو هم پلي کېږي
+lbDefault|Matte (default)|مات (پیش‌فرض)|Matt (Standard)|مطفي (افتراضي)|मैट (डिफ़ॉल्ट)|哑光（默认）|무광 (기본)|Mat (par défaut)|マット（既定）|میٹ (ڈیفالٹ)|مات (اصلي)
+lbLightGrey|Light grey|خاکستری روشن|Hellgrau|رمادي فاتح|हल्का धूसर|浅灰|밝은 회색|Gris clair|ライトグレー|ہلکا سرمئی|روښانه خړ
+lbBeige|Warm beige|کرم گرم|Warmes Beige|بيج دافئ|गर्म बेज|暖米色|따뜻한 베이지|Beige chaud|ウォームベージュ|گرم بیج|ګرم بېژ
+lbMint|Mint|نعنایی|Mint|نعناعي|पुदीना|薄荷绿|민트|Menthe|ミント|پودینہ|نعناعي
+lbSky|Sky blue|آبی آسمانی|Himmelblau|أزرق سماوي|आसमानी नीला|天蓝|하늘색|Bleu ciel|スカイブルー|آسمانی نیلا|اسماني شین
+lbLavender|Lavender|اسطوخودوسی|Lavendel|خزامى|लैवेंडर|薰衣草紫|라벤더|Lavande|ラベンダー|لیونڈر|لېونډر
+lbPink|Pink|صورتی|Rosa|وردي|गुलाबी|粉色|분홍|Rose|ピンク|گلابی|ګلابي
+lbGraphite|Dark graphite|گرافیت تیره|Dunkles Graphit|جرافيت داكن|गहरा ग्रेफ़ाइट|深石墨|다크 그래파이트|Graphite foncé|ダークグラファイト|گہرا گریفائٹ|تیاره ګرافیت
+lbAmoled|AMOLED black|سیاه AMOLED|AMOLED-Schwarz|أسود AMOLED|AMOLED काला|AMOLED 纯黑|AMOLED 블랙|Noir AMOLED|AMOLED ブラック|AMOLED سیاہ|AMOLED تور
+keypadSize|Keypad size|اندازهٔ صفحه‌کلید|Tastaturgröße|حجم لوحة المفاتيح|कीपैड का आकार|键盘大小|키패드 크기|Taille du clavier|キーパッドのサイズ|کی پیڈ کا سائز|د کیپډ کچه
+keypadFont|Keypad font|قلم صفحه‌کلید|Tastatur-Schrift|خط لوحة المفاتيح|कीपैड फ़ॉन्ट|键盘字体|키패드 글꼴|Police du clavier|キーパッドのフォント|کی پیڈ فونٹ|د کیپډ لیکبڼه
+kfAuto|Style default|پیش‌فرض سبک|Stil-Standard|افتراضي النمط|शैली डिफ़ॉल्ट|样式默认|스타일 기본값|Par défaut du style|スタイル既定|انداز کا ڈیفالٹ|د بڼې اصلي
+kfVazirmatn|Vazirmatn|وزیرمتن|Vazirmatn|Vazirmatn|Vazirmatn|Vazirmatn|Vazirmatn|Vazirmatn|Vazirmatn|وزیرمتن|وزیرمتن
+kfSystem|System font|قلم سیستم|Systemschrift|خط النظام|सिस्टम फ़ॉन्ट|系统字体|시스템 글꼴|Police système|システムフォント|سسٹم فونٹ|د سیستم لیکبڼه
+kfRounded|Rounded|گرد|Abgerundet|مستدير|गोल|圆润|둥근|Arrondie|丸ゴシック|گول|ګرد
+kfThin|Thin|نازک|Dünn|رفيع|पतला|纤细|얇게|Fine|細字|باریک|نری
+kfMono|Monospace|تک‌فاصله|Monospace|أحادي المسافة|मोनोस्पेस|等宽|고정폭|Chasse fixe|等幅|مونو اسپیس|یوشان واټن
+kfDot|Dot matrix|نقطه‌ای|Punktmatrix|مصفوفة نقطية|डॉट मैट्रिक्स|点阵|도트 매트릭스|Matrice de points|ドットマトリクス|ڈاٹ میٹرکس|ټکي‌لرونکی
+kfCustom|Imported font|قلم واردشده|Importierte Schrift|الخط المستورد|आयात किया फ़ॉन्ट|导入的字体|가져온 글꼴|Police importée|読み込んだフォント|درآمد شدہ فونٹ|راوړل شوې لیکبڼه
+kfCustomHint|Import a font first in Display › Custom font|ابتدا در «نمایش › قلم دلخواه» یک قلم وارد کنید|Zuerst unter Anzeige › Eigene Schrift eine Schrift importieren|استورد خطًا أولًا من العرض › خط مخصص|पहले डिस्प्ले › कस्टम फ़ॉन्ट में फ़ॉन्ट आयात करें|请先在“显示 › 自定义字体”中导入字体|먼저 디스플레이 › 사용자 글꼴에서 글꼴을 가져오세요|Importez d’abord une police dans Affichage › Police personnalisée|先に「表示 › カスタムフォント」でフォントを読み込んでください|پہلے ڈسپلے › حسب منشا فونٹ میں فونٹ درآمد کریں|لومړی په ښودنه › خپله لیکبڼه کې لیکبڼه راوړئ

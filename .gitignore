@@ -1,0 +1,26 @@
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing (never commit)
+*.jks
+*.keystore
+key.properties
+
+# Build outputs
+*.apk
+*.aab
+mapping*.txt
+crash-*.txt
+
+# Preview screenshots rendered by the unit tests (Roborazzi)
+previews-v2*/
+preview-*-sheet.png

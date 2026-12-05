@@ -1,0 +1,249 @@
+package com.neondialer.app.ui.main
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.SimCard
+import androidx.compose.material.icons.rounded.Sms
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.neondialer.app.data.Contact
+import com.neondialer.app.i18n.LocalStrings
+import com.neondialer.app.logic.CallGroup
+import com.neondialer.app.logic.CallType
+import com.neondialer.app.logic.PhoneFormat
+import com.neondialer.app.ui.components.DialogButtons
+import com.neondialer.app.ui.components.GlassDialog
+import com.neondialer.app.ui.components.GlassSheet
+import com.neondialer.app.ui.components.SheetRow
+import com.neondialer.app.ui.theme.Avatar
+import com.neondialer.app.ui.theme.GlassAction
+import com.neondialer.app.ui.theme.LocalGlass
+import com.neondialer.app.ui.theme.glass
+
+@Composable
+fun NumberText(number: String, style: androidx.compose.ui.text.TextStyle, color: Color, modifier: Modifier = Modifier) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(PhoneFormat.format(number), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+    }
+}
+
+/** Big avatar + name + number header used by both sheets. */
+@Composable
+private fun SheetHeader(name: String?, number: String?, photo: String?) {
+    val g = LocalGlass.current
+    val s = LocalStrings.current
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Avatar(name, photo, 76.dp)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            name ?: (number?.takeIf { it.isNotBlank() }?.let(PhoneFormat::format) ?: s.privateNumber),
+            style = MaterialTheme.typography.headlineSmall, color = g.text, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        if (name != null && !number.isNullOrBlank()) NumberText(number, MaterialTheme.typography.bodyLarge, g.textDim)
+    }
+}
+
+@Composable
+private fun ActionsRow(number: String, contact: Contact?, actions: DialerActions, state: DialerState, onDone: () -> Unit) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        GlassAction(Icons.Rounded.Call, s.call, { actions.call(number); onDone() }, size = 56.dp, tint = g.green.copy(alpha = 0.92f), labelWidth = 74.dp)
+        GlassAction(Icons.Rounded.Sms, s.message, { actions.sms(number) }, size = 56.dp, labelWidth = 74.dp)
+        GlassAction(Icons.Rounded.ContentCopy, s.copyNumber, { actions.copy(number) }, size = 56.dp, labelWidth = 74.dp)
+        if (contact == null) {
+            GlassAction(Icons.Rounded.PersonAdd, s.addToContacts, { actions.addContact(number) }, size = 56.dp, labelWidth = 74.dp)
+        } else {
+            GlassAction(Icons.AutoMirrored.Rounded.OpenInNew, s.openContact, { actions.openContact(contact) }, size = 56.dp, labelWidth = 74.dp)
+        }
+    }
+    val blocked = state.isBlocked(number)
+    SheetRow(
+        Icons.Rounded.Block, if (blocked) s.unblockNumber else s.blockNumber,
+        { if (blocked) actions.unblock(number) else actions.block(number) },
+        color = if (blocked) null else g.red,
+    )
+}
+
+@Composable
+fun CallDetailsSheet(state: DialerState, actions: DialerActions) {
+    val group: CallGroup? = state.detailsGroup
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassSheet(visible = group != null, onDismiss = { state.detailsGroup = null }) {
+        if (group != null) {
+            val contact = if (group.number.isBlank()) null else state.contactFor(group.number)
+            SheetHeader(contact?.name ?: group.name, group.number, contact?.photoUri ?: group.latest.photoUri)
+            if (group.number.isNotBlank()) ActionsRow(group.number, contact, actions, state) { state.detailsGroup = null }
+            Spacer(Modifier.height(6.dp))
+            Text(s.callDetails, style = MaterialTheme.typography.titleSmall, color = g.textDim, modifier = Modifier.padding(horizontal = 8.dp))
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).glass(RoundedCornerShape(20.dp), blur = false).padding(vertical = 4.dp)) {
+                group.calls.forEach { c ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val tint = when {
+                            CallType.isMissedLike(c.type) -> g.red
+                            c.type == CallType.OUTGOING -> g.accent
+                            else -> g.green
+                        }
+                        Icon(typeIcon(c.type), null, tint = tint, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(typeLabel(c.type, s), style = MaterialTheme.typography.bodyMedium, color = g.text, modifier = Modifier.weight(1f))
+                        if (c.durationSec > 0) {
+                            Text(s.digits(PhoneFormat.formatDuration(c.durationSec)), style = MaterialTheme.typography.bodySmall, color = g.textDim)
+                            Spacer(Modifier.width(12.dp))
+                        }
+                        Text(DateText.full(c.date, s, com.neondialer.app.ui.theme.LocalSettings.current.jalali), style = MaterialTheme.typography.bodySmall, color = g.textDim)
+                    }
+                }
+            }
+            SheetRow(Icons.Rounded.Delete, s.deleteFromLog, {
+                actions.deleteCalls(group.calls.map { it.id }); state.detailsGroup = null
+            }, color = g.red)
+        }
+    }
+}
+
+@Composable
+fun ContactDetailsSheet(state: DialerState, actions: DialerActions) {
+    val c: Contact? = state.detailsContact
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassSheet(visible = c != null, onDismiss = { state.detailsContact = null }) {
+        if (c != null) {
+            // Re-read the live contact so the star reflects toggles.
+            val live = state.contacts.firstOrNull { it.id == c.id } ?: c
+            SheetHeader(live.name, null, live.photoUri)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Row(
+                    Modifier.padding(top = 8.dp).clip(RoundedCornerShape(50)).clickable { actions.toggleStar(live) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(if (live.starred) Icons.Rounded.Star else Icons.Rounded.StarBorder, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (live.starred) s.removeFavorite else s.addFavorite, style = MaterialTheme.typography.labelLarge, color = g.text)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            live.phones.forEach { p ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).glass(RoundedCornerShape(20.dp), blur = false)
+                        .clickable { actions.call(p.number); state.detailsContact = null }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        NumberText(p.number, MaterialTheme.typography.titleMedium, g.text)
+                        Text(phoneTypeLabel(p.type, p.label, s), style = MaterialTheme.typography.bodySmall, color = g.textDim)
+                    }
+                    Icon(
+                        Icons.Rounded.Sms, s.message, tint = g.text,
+                        modifier = Modifier.size(40.dp).clip(CircleShape).clickable { actions.sms(p.number) }.padding(9.dp),
+                    )
+                    Icon(
+                        Icons.Rounded.ContentCopy, s.copyNumber, tint = g.text,
+                        modifier = Modifier.size(40.dp).clip(CircleShape).clickable { actions.copy(p.number) }.padding(10.dp),
+                    )
+                    Box(
+                        Modifier.size(40.dp).glass(CircleShape, tint = g.green.copy(alpha = 0.92f), blur = false),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.Call, s.call, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                }
+            }
+            SheetRow(Icons.AutoMirrored.Rounded.OpenInNew, s.openContact, { actions.openContact(live) })
+            SheetRow(Icons.Rounded.Edit, s.editContact, { actions.editContact(live) })
+            SheetRow(Icons.Rounded.Share, s.shareContact, { actions.shareContact(live) })
+            live.primaryNumber?.let { n ->
+                val blocked = state.isBlocked(n)
+                SheetRow(Icons.Rounded.Block, if (blocked) s.unblockNumber else s.blockNumber, {
+                    if (blocked) actions.unblock(n) else actions.block(n)
+                }, color = if (blocked) null else g.red)
+            }
+            SheetRow(Icons.Rounded.DeleteForever, s.deleteContact, { state.confirmDeleteContact = live }, color = g.red)
+        }
+    }
+    DeleteContactDialog(state, actions)
+}
+
+/** "Delete contact?" confirmation; the delete itself asks for WRITE_CONTACTS when needed. */
+@Composable
+fun DeleteContactDialog(state: DialerState, actions: DialerActions) {
+    val c = state.confirmDeleteContact ?: return
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassDialog(onDismiss = { state.confirmDeleteContact = null }, title = s.deleteContactTitle) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(c.name, c.photoUri, 40.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(c.name, style = MaterialTheme.typography.titleMedium, color = g.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(s.deleteContactConfirm, style = MaterialTheme.typography.bodyMedium, color = g.textDim)
+        DialogButtons(
+            s.delete, { state.confirmDeleteContact = null; state.detailsContact = null; actions.deleteContact(c) },
+            s.cancel, { state.confirmDeleteContact = null }, destructive = true,
+        )
+    }
+}
+
+/** Dual-SIM chooser shown before placing a call when no default SIM is set. */
+@Composable
+fun SimPickerDialog(state: DialerState, actions: DialerActions) {
+    val pick = state.simPick ?: return
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassDialog(onDismiss = { state.simPick = null }, title = s.chooseSim) {
+        NumberText(pick.number, MaterialTheme.typography.bodyLarge, g.textDim)
+        pick.options.forEach { o ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .clickable { state.simPick = null; actions.callWith(pick.number, o) }
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.SimCard, null, tint = if (o.color != 0) Color(o.color) else g.accent, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(o.label, style = MaterialTheme.typography.titleMedium, color = g.text)
+                    o.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = g.textDim) }
+                }
+            }
+        }
+    }
+}

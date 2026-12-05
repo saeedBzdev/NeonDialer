@@ -1,0 +1,607 @@
+package com.neondialer.app.ui.theme
+
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.os.Build
+import android.util.LruCache
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import com.neondialer.app.logic.PhoneFormat
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.material3.toShape
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** Shared backdrop for frosted glass. Null = no blur (translucent fallback only). */
+val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
+
+/** Turned off in screenshot tests so the infinite background animation lets Compose idle. */
+val LocalAnimate = staticCompositionLocalOf { true }
+
+/** Soft, slowly drifting gradient blobs behind everything (kept for the Neon style). */
+@Composable
+fun LiquidBackground(modifier: Modifier = Modifier) = AppBackground(modifier, forceFrosted = true)
+
+/**
+ * App background: plain matte white / black (default), or frosted colour blobs behind a frost veil
+ * whose strength follows the frost slider.
+ */
+@Composable
+fun AppBackground(modifier: Modifier = Modifier, forceFrosted: Boolean = false) {
+    val g = LocalGlass.current
+    val frosted = forceFrosted || g.surface == com.neondialer.app.data.Surface.FROSTED ||
+        g.style == com.neondialer.app.data.UiStyle.NEON
+    if (!frosted) {
+        Canvas(modifier.fillMaxSize()) { drawRect(Brush.verticalGradient(listOf(g.bgTop, g.bgBottom))) }
+        return
+    }
+    val t = if (LocalAnimate.current) {
+        val tr = rememberInfiniteTransition(label = "bg")
+        tr.animateFloat(
+            initialValue = 0f, targetValue = (2 * Math.PI).toFloat(),
+            animationSpec = infiniteRepeatable(tween(28_000, easing = LinearEasing), RepeatMode.Restart),
+            label = "phase",
+        ).value
+    } else 0.9f
+    Canvas(modifier.fillMaxSize()) {
+        drawRect(Brush.verticalGradient(listOf(g.bgTop, g.bgBottom)))
+        val w = size.width
+        val h = size.height
+        val r = maxOf(w, h)
+        val specs = listOf(
+            Triple(0.15f, 0.12f, 0.55f),
+            Triple(0.90f, 0.30f, 0.50f),
+            Triple(0.25f, 0.78f, 0.60f),
+            Triple(0.85f, 0.92f, 0.45f),
+        )
+        specs.forEachIndexed { i, (cx, cy, rad) ->
+            val ph = t + i * 1.7f
+            val c = Offset(
+                w * cx + w * 0.10f * sin(ph),
+                h * cy + h * 0.06f * cos(ph * 0.8f + i),
+            )
+            val color = g.blobs[i % g.blobs.size]
+            val a = if (g.dark) 0.55f else 0.65f
+            drawCircle(
+                brush = Brush.radialGradient(listOf(color.copy(alpha = a * color.alpha), color.copy(alpha = 0f)), center = c, radius = r * rad),
+                radius = r * rad, center = c,
+            )
+        }
+        // frost veil: the more frost, the softer / paler the colours
+        if (g.style != com.neondialer.app.data.UiStyle.NEON || !g.dark) {
+            drawRect(g.bgTop.copy(alpha = 0.10f + 0.55f * g.frost))
+        }
+    }
+}
+
+/**
+ * Frosted glass surface: backdrop blur (API 31+ via Haze/RenderEffect, translucent scrim on
+ * 29-30), plus a specular top sheen and a light-catching gradient rim.
+ */
+@Composable
+fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, blur: Boolean = true): Modifier {
+    val g = LocalGlass.current
+    val haze = LocalHazeState.current
+    if (g.solid) {
+        // Material You Expressive: solid tonal surfaces, no backdrop blur, no rim.
+        val fill = tint ?: if (strong) g.glassFillStrong else g.glassFill
+        return this.clip(shape).background(fill)
+    }
+    val fill = tint ?: if (strong) g.glassFillStrong else g.glassFill
+    val style = remember(g, fill) {
+        HazeBlurStyle {
+            blurRadius(g.blurRadius)
+            noiseFactor(0.04f)
+            backgroundColor(g.bgTop)
+            colorEffects(listOf(HazeColorEffect.tint(fill)))
+            fallbackColorEffect(HazeColorEffect.tint(if (tint != null) tint.copy(alpha = 0.85f) else g.glassFallback))
+        }
+    }
+    val base = this.clip(shape)
+    val blurred = when {
+        haze != null && blur -> base.hazeBlur(HazeInput.Sources(haze), style)
+        // Small bubbles sitting on an already-frosted panel: translucent fill only.
+        !blur -> base.background(
+            if (tint != null) Brush.verticalGradient(listOf(tint, tint.copy(alpha = tint.alpha * 0.85f)))
+            else Brush.verticalGradient(listOf(fill.copy(alpha = (fill.alpha * 1.35f).coerceAtMost(1f)), fill.copy(alpha = fill.alpha * 0.6f))),
+        )
+        else -> base.background(if (tint != null) tint.copy(alpha = 0.85f) else g.glassFallback)
+    }
+    return blurred
+        .drawWithContent {
+            // specular sheen on the upper half, under the content
+            drawRect(
+                Brush.verticalGradient(
+                    0f to g.highlight, 0.45f to Color.Transparent, 1f to Color.Transparent,
+                ),
+            )
+            drawContent()
+        }
+        .border(
+            width = 1.dp,
+            brush = Brush.linearGradient(
+                0f to g.rimTop, 0.5f to g.rimBottom, 1f to g.rimTop.copy(alpha = g.rimTop.alpha * 0.5f),
+                start = Offset.Zero, end = Offset.Infinite,
+            ),
+            shape = shape,
+        )
+}
+
+/** Glass card with padding. */
+@Composable
+fun GlassCard(modifier: Modifier = Modifier, corner: Dp = 24.dp, padding: Dp = 16.dp, content: @Composable BoxScope.() -> Unit) {
+    Box(modifier.glass(RoundedCornerShape(corner)).padding(padding), content = content)
+}
+
+/** A round glass button that squishes when pressed (liquid feel). */
+@Composable
+fun GlassCircleButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 64.dp,
+    tint: Color? = null,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
+    contentDescription: String? = null,
+    blur: Boolean = true,
+    shape: Shape = CircleShape,
+    solid: Boolean = false,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val g = LocalGlass.current
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val sc by animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "press")
+    val fill = when {
+        tint != null -> tint
+        selected -> g.text.copy(alpha = if (g.dark) 0.85f else 0.9f)
+        else -> null
+    }
+    Box(
+        modifier
+            .size(size)
+            .scale(sc)
+            .then(
+                if (solid) Modifier.clip(shape).background(fill ?: if (pressed) g.text.copy(alpha = 0.18f) else g.container)
+                else Modifier
+                    .then(if (g.solid) Modifier else Modifier.softShadow(shape, g.shadow, blur = 10.dp, dy = 3.dp))
+                    .glass(shape, strong = pressed, tint = fill, blur = blur)
+                    .then(if (g.solid) Modifier else Modifier.liquidRim(shape, g.dark, if (pressed) 1f else 0.8f)),
+            )
+            .combinedClickable(
+                interactionSource = src, indication = null, enabled = enabled, role = Role.Button,
+                onClickLabel = contentDescription, onClick = onClick, onLongClick = onLongClick,
+            ),
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
+}
+
+/** Icon + label under it, used in the in-call control grid and detail sheets. */
+@Composable
+fun GlassAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    size: Dp = 66.dp,
+    tint: Color? = null,
+    labelWidth: Dp? = null,
+    shape: Shape = CircleShape,
+    solid: Boolean = false,
+) {
+    val g = LocalGlass.current
+    Column(if (labelWidth != null) modifier.width(labelWidth) else modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        GlassCircleButton(onClick = onClick, size = size, selected = selected, enabled = enabled, tint = tint, contentDescription = label, shape = shape, solid = solid) {
+            Icon(
+                icon, contentDescription = label,
+                tint = when {
+                    tint != null -> onTint(tint)
+                    selected -> if (g.dark) Color(0xFF0B1030) else Color.White
+                    enabled -> g.text
+                    else -> g.textDim.copy(alpha = 0.4f)
+                },
+                modifier = Modifier.size(size * 0.42f),
+            )
+        }
+        Text(
+            label, style = MaterialTheme.typography.labelMedium,
+            color = if (enabled) g.textDim else g.textDim.copy(alpha = 0.4f),
+            maxLines = if (labelWidth != null) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+/** Pill shaped glass chip. */
+@Composable
+fun GlassChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val g = LocalGlass.current
+    Box(
+        modifier
+            .glass(RoundedCornerShape(50), tint = if (selected) g.accent.copy(alpha = 0.85f) else null)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text, style = MaterialTheme.typography.labelLarge,
+            color = if (selected) onTint(g.accent) else g.text, maxLines = 1,
+        )
+    }
+}
+
+// ---- Avatars ----
+
+private val photoCache = LruCache<String, ImageBitmap>(80)
+
+@Composable
+fun rememberContactPhoto(uri: String?): ImageBitmap? {
+    if (uri == null) return null
+    val ctx = LocalContext.current
+    var bmp by remember(uri) { mutableStateOf(photoCache.get(uri)) }
+    LaunchedEffect(uri) {
+        if (bmp == null) {
+            bmp = withContext(Dispatchers.IO) {
+                runCatching {
+                    val src = ImageDecoder.createSource(ctx.contentResolver, uri.toUri())
+                    val b: Bitmap = ImageDecoder.decodeBitmap(src) { d, info, _ ->
+                        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                        val s = info.size
+                        val scale = 256f / maxOf(s.width, s.height).coerceAtLeast(1)
+                        if (scale < 1f) d.setTargetSize((s.width * scale).toInt().coerceAtLeast(1), (s.height * scale).toInt().coerceAtLeast(1))
+                    }
+                    b.asImageBitmap().also { photoCache.put(uri, it) }
+                }.getOrNull()
+            }
+        }
+    }
+    return bmp
+}
+
+private fun avatarColors(seed: String, g: GlassColors): List<Color> {
+    val palette = listOf(
+        listOf(Color(0xFF4F7CFF), Color(0xFF9B5CFF)),
+        listOf(Color(0xFFFF5C93), Color(0xFFFF9E5C)),
+        listOf(Color(0xFF00C6B8), Color(0xFF3A86FF)),
+        listOf(Color(0xFF8E54E9), Color(0xFF4776E6)),
+        listOf(Color(0xFFF7971E), Color(0xFFE94057)),
+        listOf(Color(0xFF11998E), Color(0xFF38EF7D)),
+    )
+    val idx = (seed.hashCode() and 0x7fffffff) % palette.size
+    return palette[idx].map { if (g.dark) it else it.copy(alpha = 0.92f) }
+}
+
+@Composable
+fun Avatar(name: String?, photoUri: String?, size: Dp, modifier: Modifier = Modifier) {
+    val g = LocalGlass.current
+    val photo = rememberContactPhoto(photoUri)
+    val shape = avatarShape()
+    Box(
+        modifier
+            .size(size)
+            .clip(shape)
+            .background(Brush.linearGradient(avatarColors(name ?: "#", g)))
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.1f))), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (photo != null) {
+            Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            val ini = PhoneFormat.initial(name)
+            if (ini == "#") {
+                Icon(
+                    Icons.Rounded.Person, null, tint = Color.White,
+                    modifier = Modifier.size(size * 0.55f),
+                )
+            } else {
+                Text(
+                    ini, color = Color.White, fontWeight = FontWeight.Bold,
+                    fontSize = (size.value * 0.42f).sp, fontFamily = Vazirmatn,
+                )
+            }
+        }
+        // glass sheen
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.28f), 0.5f to Color.Transparent)))
+    }
+}
+
+/** Readable content color on top of a solid tint (dark text on light cyan, white otherwise). */
+fun onTint(c: Color): Color = if (c.luminance() > 0.6f) Color(0xFF07122B) else Color.White
+
+/** True when real backdrop blur is available. */
+val blurSupported: Boolean get() = Build.VERSION.SDK_INT >= 31
+
+/** Avatars are circles, except in Material You Expressive where they use the 9-sided cookie shape. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun avatarShape(): Shape =
+    if (LocalGlass.current.style == com.neondialer.app.data.UiStyle.EXPRESSIVE) {
+        androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()
+    } else CircleShape
+
+/** Expressive "sunny" shape for icon badges; circle in the other styles. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun badgeShape(): Shape =
+    if (LocalGlass.current.style == com.neondialer.app.data.UiStyle.EXPRESSIVE) {
+        androidx.compose.material3.MaterialShapes.Sunny.toShape()
+    } else CircleShape
+
+/** iOS-like superellipse ("squircle", n = 4). */
+object SquircleShape : Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
+        val path = androidx.compose.ui.graphics.Path()
+        val a = size.width / 2f
+        val b = size.height / 2f
+        val n = 4.0
+        val steps = 96
+        for (i in 0..steps) {
+            val t = 2 * Math.PI * i / steps
+            val ct = cos(t)
+            val st = sin(t)
+            val x = a + a * Math.signum(ct) * Math.pow(kotlin.math.abs(ct), 2 / n)
+            val y = b + b * Math.signum(st) * Math.pow(kotlin.math.abs(st), 2 / n)
+            if (i == 0) path.moveTo(x.toFloat(), y.toFloat()) else path.lineTo(x.toFloat(), y.toFloat())
+        }
+        path.close()
+        return androidx.compose.ui.graphics.Outline.Generic(path)
+    }
+}
+
+/**
+ * Cheap grouped-list cell background (no backdrop blur, no per-row border): one cell of an
+ * iOS-style rounded group. First/last cells get the rounded corners; a hairline inset divider
+ * separates cells. Used by long lists (Recents, Contacts) so scrolling stays light.
+ */
+fun Modifier.listCell(g: GlassColors, first: Boolean, last: Boolean, corner: Dp = 24.dp, dividerStart: Dp = 70.dp, look: ListLook = ListLook.PLAIN): Modifier {
+    val top = if (first) corner else 0.dp
+    val bottom = if (last) corner else 0.dp
+    val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+    val fill = when {
+        g.solid -> g.glassFill
+        look == ListLook.GLASS -> if (g.dark) Color.White.copy(alpha = 0.09f) else Color.White.copy(alpha = 0.42f)
+        look == ListLook.CARD -> if (g.dark) Color.White.copy(alpha = 0.075f) else Color.White.copy(alpha = 0.78f)
+        g.dark -> Color.White.copy(alpha = 0.085f)
+        else -> Color(0xFF0A0A1E).copy(alpha = 0.045f)
+    }
+    val divider = if (g.dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.07f)
+    val glassy = look == ListLook.GLASS && !g.solid
+    val base = this.clip(shape).background(fill)
+    // Glass rows: top sheen + light-catching hairline rim (no per-row backdrop blur: the
+    // background under them is already a soft frosted gradient, so scrolling stays cheap).
+    val glassed = if (!glassy) base else base.drawWithContent {
+        drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = if (g.dark) 0.07f else 0.35f), 1f to Color.Transparent, endY = if (first) 90f else 40f))
+        drawContent()
+    }.border(
+        0.8.dp,
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = if (g.dark) 0.22f else 0.9f), Color.White.copy(alpha = if (g.dark) 0.06f else 0.35f))),
+        shape,
+    )
+    return glassed.drawWithContent {
+        drawContent()
+        if (!last) {
+            val x0 = dividerStart.toPx()
+            val y = size.height - 0.5.dp.toPx()
+            drawLine(divider, Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) 0f else x0, y), Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - x0 else size.width, y), 0.6.dp.toPx())
+        }
+    }
+}
+
+/**
+ * Soft drop shadow drawn only OUTSIDE [shape] (a blurred, slightly lowered copy of the outline),
+ * so it never darkens the inside of a translucent glass button the way an elevation shadow would.
+ */
+fun Modifier.softShadow(shape: Shape, color: Color, blur: Dp = 12.dp, dy: Dp = 4.dp): Modifier = this.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val path = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
+    val blurPx = blur.toPx()
+    val dyPx = dy.toPx()
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = color.toArgb()
+        if (blurPx > 0.5f) maskFilter = android.graphics.BlurMaskFilter(blurPx, android.graphics.BlurMaskFilter.Blur.NORMAL)
+    }
+    val androidPath = path.asAndroidPath()
+    onDrawBehind {
+        clipPath(path, androidx.compose.ui.graphics.ClipOp.Difference) {
+            drawIntoCanvas { c ->
+                c.nativeCanvas.save()
+                c.nativeCanvas.translate(0f, dyPx)
+                c.nativeCanvas.drawPath(androidPath, paint)
+                c.nativeCanvas.restore()
+            }
+        }
+    }
+}
+
+/**
+ * Glossy iOS 26 "liquid glass" edge: a light-catching rim (bright top-left, faint middle, soft
+ * bottom-right), an inner top gloss and a thin dark inner edge at the bottom for depth.
+ * Draws over the content; [strength] 0..1 scales it (selected / pressed buttons shine more).
+ */
+fun Modifier.liquidRim(shape: Shape, dark: Boolean, strength: Float = 1f): Modifier = this.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val w = 1.3.dp.toPx()
+    val inset = w / 2
+    val inner = shape.createOutline(androidx.compose.ui.geometry.Size(size.width - w, size.height - w), layoutDirection, this)
+    val rim = Brush.linearGradient(
+        0f to Color.White.copy(alpha = (if (dark) 0.85f else 1f) * strength),
+        0.38f to Color.White.copy(alpha = 0.10f * strength),
+        0.62f to Color.White.copy(alpha = 0.06f * strength),
+        1f to Color.White.copy(alpha = (if (dark) 0.45f else 0.7f) * strength),
+        start = Offset.Zero, end = Offset(size.width, size.height),
+    )
+    val gloss = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = (if (dark) 0.30f else 0.45f) * strength),
+        0.42f to Color.White.copy(alpha = 0.04f * strength),
+        0.5f to Color.Transparent,
+        endY = size.height,
+    )
+    val depth = Brush.verticalGradient(
+        0.6f to Color.Transparent,
+        1f to Color.Black.copy(alpha = (if (dark) 0.22f else 0.08f) * strength),
+        endY = size.height,
+    )
+    onDrawWithContent {
+        drawContent()
+        drawOutline(outline, gloss)
+        drawOutline(outline, depth)
+        translate(inset, inset) { drawOutline(inner, rim, style = Stroke(w)) }
+    }
+}
+
+/**
+ * Turns whatever is drawn (text, icons) into a dot-matrix pattern, like the dotted type of
+ * Nothing OS. Works for any script because it masks the rendered glyphs with a grid of dots.
+ */
+fun Modifier.dotMatrix(dot: Dp = 1.7.dp, gap: Dp = 0.8.dp): Modifier = this
+    .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+    .drawWithCache {
+        val cell = kotlin.math.max(3, kotlin.math.round((dot + gap).toPx()).toInt())
+        val r = (dot.toPx() / 2f).coerceAtMost(cell / 2f)
+        val bmp = androidx.compose.ui.graphics.ImageBitmap(cell, cell)
+        androidx.compose.ui.graphics.Canvas(bmp).drawCircle(
+            Offset(cell / 2f, cell / 2f), r, androidx.compose.ui.graphics.Paint().apply { color = Color.White; isAntiAlias = true },
+        )
+        val brush = androidx.compose.ui.graphics.ShaderBrush(
+            androidx.compose.ui.graphics.ImageShader(bmp, androidx.compose.ui.graphics.TileMode.Repeated, androidx.compose.ui.graphics.TileMode.Repeated),
+        )
+        onDrawWithContent {
+            drawContent()
+            drawRect(brush, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+        }
+    }
+
+
+/** How list rows are filled on top of the Recents / Contacts background (2.0.3). */
+enum class ListLook { PLAIN, CARD, GLASS }
+
+/** List-row look for the current Recents / Contacts background. */
+val LocalListLook = staticCompositionLocalOf { ListLook.PLAIN }
+
+fun listLookOf(b: com.neondialer.app.data.ListBg): ListLook = when (b) {
+    com.neondialer.app.data.ListBg.DEFAULT -> ListLook.PLAIN
+    com.neondialer.app.data.ListBg.GLASS -> ListLook.GLASS
+    else -> ListLook.CARD
+}
+
+/**
+ * Background of the Recents / Contacts / Favorites tabs (2.0.3): a matte colour (light / dark
+ * variant), or for Liquid glass a soft frosted gradient with blurred accent blobs. Static (no
+ * animation), drawn once per size.
+ */
+@Composable
+fun ListBackground(bg: com.neondialer.app.data.ListBg, modifier: Modifier = Modifier) {
+    val g = LocalGlass.current
+    if (bg == com.neondialer.app.data.ListBg.DEFAULT) return
+    if (bg != com.neondialer.app.data.ListBg.GLASS) {
+        val c = Color(if (g.dark && !bg.forceDark) bg.dark else bg.light)
+        Canvas(modifier.fillMaxSize()) {
+            drawRect(c)
+            // a hint of depth on the colour (lighter top), like a matte card
+            drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (g.dark) 0.03f else 0.30f), Color.Transparent), endY = size.height * 0.5f))
+        }
+        return
+    }
+    val dark = g.dark
+    val a1 = g.accent
+    val a2 = g.accent2
+    Canvas(modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        drawRect(
+            Brush.linearGradient(
+                if (dark) listOf(Color(0xFF0B1024), Color(0xFF151033), Color(0xFF07131F)) else listOf(Color(0xFFE6EEFF), Color(0xFFF4EAFF), Color(0xFFE5F6FB)),
+                start = Offset.Zero, end = Offset(w, h),
+            ),
+        )
+        val blobs = listOf(
+            Triple(Offset(w * 0.12f, h * 0.18f), w * 0.75f, a1.copy(alpha = if (dark) 0.48f else 0.42f)),
+            Triple(Offset(w * 0.95f, h * 0.42f), w * 0.70f, a2.copy(alpha = if (dark) 0.40f else 0.36f)),
+            Triple(Offset(w * 0.20f, h * 0.86f), w * 0.80f, Color(0xFF2EC5CE).copy(alpha = if (dark) 0.32f else 0.32f)),
+        )
+        blobs.forEach { (c, r, col) ->
+            drawCircle(Brush.radialGradient(listOf(col, col.copy(alpha = 0f)), center = c, radius = r), radius = r, center = c)
+        }
+        // frost veil
+        drawRect(if (dark) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.18f))
+    }
+}

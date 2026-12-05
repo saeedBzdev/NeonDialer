@@ -1,0 +1,33 @@
+# Changelog
+
+## 1.0.0 — 2026-12-05 · first public release
+
+First public release of **Neon Dialer (نئون تماس)** — a native Kotlin + Jetpack Compose phone app for Android 10+.
+(versionCode 6: installs over the earlier private test builds.)
+
+### Calls
+- Default phone app replacement (Default Phone app role) with its own in-call screen
+- Incoming / outgoing calls, hold, merge, conference calls, call waiting and swap
+- Dual-SIM picker
+- Full-screen or banner incoming calls; flash alert while ringing
+- 4 in-call button styles: iOS 26, Classic glass panel, HarmonyOS, Nothing
+- Answer-slide styles: iOS, Pixel, Huawei, ASUS, Honor, Nothing
+- In-call backgrounds: matte, your own blurred photo, built-in wallpapers
+
+### Dialer, recents & contacts
+- T9 search (Persian and Latin)
+- Recents grouped by day with a floating All / Missed liquid-glass lens filter
+- Contacts with a Persian alphabet index; long-press to edit, share, delete or block
+- Favorites; number blocking
+- Swipe gestures on list rows (call, message, delete, block)
+
+### Look & feel
+- Themes: Liquid Glass, Neon, Material You Expressive; light / dark / system; accent colours; font size & custom font
+- iOS 26 liquid-glass sliding-lens dock (customisable, default tab)
+- Keypad skins: iOS, Pixel, Huawei, Nothing, Neon; keypad size and digit fonts
+- Recents / Contacts background colours (incl. graphite, AMOLED and liquid glass)
+- 7 selectable app icons
+
+### Languages & privacy
+- 11 languages; Persian is the default (RTL, Persian digits, Jalali dates)
+- No INTERNET permission, no analytics

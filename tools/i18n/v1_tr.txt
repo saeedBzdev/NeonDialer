@@ -1,0 +1,123 @@
+# key|de|ar|hi|zh|ko|fr|ja|ur|ps   (en + fa come from the v1 Strings.kt values in v1.json)
+appName|Neon Dialer|نيون للاتصال|नियॉन डायलर|霓虹拨号|네온 다이얼러|Neon Dialer|ネオン ダイヤラー|نیون ڈائلر|نیون ډایلر
+tabKeypad|Tastatur|لوحة المفاتيح|कीपैड|拨号键盘|키패드|Clavier|キーパッド|کی پیڈ|کیپډ
+tabRecents|Anrufliste|الأخيرة|हाल के|最近通话|최근 기록|Récents|履歴|حالیہ|وروستي
+tabContacts|Kontakte|جهات الاتصال|संपर्क|联系人|연락처|Contacts|連絡先|رابطے|اړیکې
+tabFavorites|Favoriten|المفضلة|पसंदीदा|收藏|즐겨찾기|Favoris|お気に入り|پسندیدہ|غوره شوي
+settings|Einstellungen|الإعدادات|सेटिंग|设置|설정|Paramètres|設定|ترتیبات|امستنې
+onboardTitle|Neon Dialer als Telefon-App festlegen|اجعل نيون تطبيق الهاتف الافتراضي|नियॉन डायलर को अपना फ़ोन ऐप बनाएं|将霓虹拨号设为电话应用|네온 다이얼러를 기본 전화 앱으로 설정|Faites de Neon Dialer votre app Téléphone|ネオン ダイヤラーを電話アプリに設定|نیون ڈائلر کو اپنی فون ایپ بنائیں|نیون ډایلر خپل ټیلیفون اپ کړئ
+onboardBody|Android erlaubt nur der Standard-Telefon-App, Anrufe zu tätigen und anzunehmen, den Anrufbildschirm anzuzeigen und SIM-Karten zu verwalten.|يسمح أندرويد لتطبيق الهاتف الافتراضي فقط بإجراء المكالمات واستقبالها وعرض شاشة المكالمة وإدارة شرائح SIM.|Android केवल डिफ़ॉल्ट फ़ोन ऐप को कॉल करने और प्राप्त करने, कॉल स्क्रीन दिखाने और SIM कार्ड प्रबंधित करने देता है।|Android 只允许默认电话应用拨打和接听电话、显示通话界面并管理 SIM 卡。|Android에서는 기본 전화 앱만 전화를 걸고 받고, 통화 화면을 표시하고, SIM 카드를 관리할 수 있습니다.|Android ne permet qu’à l’app Téléphone par défaut de passer et recevoir des appels, d’afficher l’écran d’appel et de gérer les cartes SIM.|Android では、デフォルトの電話アプリだけが発信・着信、通話画面の表示、SIM の管理を行えます。|اینڈرائیڈ صرف ڈیفالٹ فون ایپ کو کال کرنے اور وصول کرنے، کال اسکرین دکھانے اور سم کارڈ سنبھالنے دیتا ہے۔|اندروید یوازې ټاکلي ټیلیفون اپ ته اجازه ورکوي چې زنګونه وکړي او ترلاسه یې کړي، د زنګ پرده وښيي او سیم کارتونه اداره کړي.
+onboardPoint1|Glas-Anrufbildschirm und Anrufbenachrichtigungen|شاشة مكالمة زجاجية وتنبيهات المكالمات الواردة|ग्लास कॉल स्क्रीन और इनकमिंग कॉल अलर्ट|玻璃质感通话界面与来电提醒|유리 질감 통화 화면과 수신 전화 알림|Écran d’appel en verre et alertes d’appel entrant|ガラスの通話画面と着信通知|شیشے جیسی کال اسکرین اور آنے والی کال کی اطلاع|ښیښه‌يي د زنګ پرده او د راتلونکي زنګ خبرتیا
+onboardPoint2|Anrufliste, Kontakte und Nummernsperre|سجل المكالمات وجهات الاتصال وحظر الأرقام|कॉल इतिहास, संपर्क और नंबर ब्लॉक करना|通话记录、联系人和号码拦截|통화 기록, 연락처 및 번호 차단|Historique, contacts et blocage de numéros|通話履歴、連絡先、番号ブロック|کال ہسٹری، رابطے اور نمبر بلاک کرنا|د زنګونو تاریخچه، اړیکې او د شمېرو بندول
+onboardPoint3|Kein Internet, kein Tracking – alles bleibt auf deinem Telefon|بلا إنترنت وبلا تتبع، كل شيء يبقى على هاتفك|न इंटरनेट, न ट्रैकिंग — सब कुछ आपके फ़ोन पर रहता है|无需联网、无跟踪，一切都留在你的手机上|인터넷 없음, 추적 없음 — 모든 것이 휴대폰에만 남습니다|Pas d’internet, pas de pistage : tout reste sur votre téléphone|インターネット不要・追跡なし。すべて端末内に保存|نہ انٹرنیٹ، نہ ٹریکنگ — سب کچھ آپ کے فون پر رہتا ہے|نه انټرنېټ، نه تعقیب — هر څه ستاسو په ټیلیفون کې پاتې کېږي
+onboardSetDefault|Als Standard festlegen|تعيين كافتراضي|डिफ़ॉल्ट के रूप में सेट करें|设为默认|기본으로 설정|Définir par défaut|デフォルトに設定|ڈیفالٹ بنائیں|ټاکلی یې کړئ
+onboardLater|Später|لاحقًا|बाद में|稍后|나중에|Plus tard|後で|بعد میں|وروسته
+notDefaultBanner|Neon Dialer ist noch nicht deine Standard-Telefon-App|نيون ليس تطبيق الهاتف الافتراضي بعد|नियॉन डायलर अभी डिफ़ॉल्ट फ़ोन ऐप नहीं है|霓虹拨号还不是默认电话应用|네온 다이얼러가 아직 기본 전화 앱이 아닙니다|Neon Dialer n’est pas encore votre app Téléphone par défaut|ネオン ダイヤラーはまだデフォルトの電話アプリではありません|نیون ڈائلر ابھی ڈیفالٹ فون ایپ نہیں ہے|نیون ډایلر لا تر اوسه ټاکلی ټیلیفون اپ نه دی
+permissionsNeeded|Für diese Ansicht wird eine Berechtigung benötigt|يلزم إذن لعرض هذا القسم|इसे दिखाने के लिए अनुमति चाहिए|需要权限才能显示此内容|이 항목을 표시하려면 권한이 필요합니다|Une autorisation est nécessaire pour afficher ceci|表示するには権限が必要です|اسے دکھانے کے لیے اجازت درکار ہے|د دې ښودلو لپاره اجازه پکار ده
+grant|Erlauben|السماح|अनुमति दें|允许|허용|Autoriser|許可|اجازت دیں|اجازه ورکړئ
+enterNumber|Nummer eingeben|أدخل الرقم|नंबर दर्ज करें|输入号码|번호 입력|Saisissez un numéro|番号を入力|نمبر درج کریں|شمېره ولیکئ
+paste|Einfügen|لصق|चिपकाएं|粘贴|붙여넣기|Coller|貼り付け|پیسٹ کریں|سرېښول
+addToContacts|Zu Kontakten|إضافة إلى جهات الاتصال|संपर्कों में जोड़ें|添加到联系人|연락처에 추가|Ajouter aux contacts|連絡先に追加|رابطوں میں شامل کریں|اړیکو ته ورګډول
+sendSms|SMS senden|إرسال رسالة|SMS भेजें|发送短信|문자 보내기|Envoyer un SMS|SMS を送信|ایس ایم ایس بھیجیں|پیغام لېږل
+call|Anrufen|اتصال|कॉल करें|呼叫|통화|Appeler|発信|کال کریں|زنګ
+backspace|Löschen|حذف|मिटाएं|删除|지우기|Effacer|削除|مٹائیں|پاکول
+voicemail|Mailbox|البريد الصوتي|वॉइसमेल|语音信箱|음성사서함|Messagerie vocale|留守番電話|وائس میل|غږیز پیغام
+all|Alle|الكل|सभी|全部|전체|Tous|すべて|سب|ټول
+missed|Verpasst|الفائتة|मिस्ड|未接|부재중|Manqués|不在着信|مسڈ|له لاسه وتلي
+today|Heute|اليوم|आज|今天|오늘|Aujourd’hui|今日|آج|نن
+yesterday|Gestern|أمس|कल|昨天|어제|Hier|昨日|کل|پرون
+thisWeek|Diese Woche|هذا الأسبوع|इस सप्ताह|本周|이번 주|Cette semaine|今週|اس ہفتے|دا اونۍ
+older|Älter|أقدم|पुराने|更早|이전|Plus ancien|それ以前|پرانی|زاړه
+noRecents|Noch keine Anrufe|لا توجد مكالمات بعد|अभी तक कोई कॉल नहीं|还没有通话记录|아직 통화 기록이 없습니다|Aucun appel pour l’instant|通話履歴はまだありません|ابھی تک کوئی کال نہیں|تر اوسه کوم زنګ نشته
+privateNumber|Private Nummer|رقم خاص|निजी नंबर|私人号码|발신번호 표시 제한|Numéro masqué|非通知|نجی نمبر|پټه شمېره
+incoming|Eingehend|واردة|इनकमिंग|来电|수신|Entrant|着信|آنے والی|راتلونکی
+outgoing|Ausgehend|صادرة|आउटगोइंग|去电|발신|Sortant|発信|جانے والی|وتونکی
+missedCall|Verpasst|فائتة|मिस्ड|未接|부재중|Manqué|不在着信|مسڈ|له لاسه وتلی
+rejected|Abgelehnt|مرفوضة|अस्वीकृत|已拒接|거절됨|Refusé|拒否|مسترد|رد شوی
+blockedCall|Blockiert|محظورة|ब्लॉक की गई|已拦截|차단됨|Bloqué|ブロック済み|بلاک شدہ|بند شوی
+callDetails|Anrufdetails|تفاصيل المكالمة|कॉल विवरण|通话详情|통화 세부정보|Détails de l’appel|通話の詳細|کال کی تفصیل|د زنګ جزئیات
+copyNumber|Nummer kopieren|نسخ الرقم|नंबर कॉपी करें|复制号码|번호 복사|Copier le numéro|番号をコピー|نمبر کاپی کریں|شمېره کاپي کړئ
+copied|Nummer kopiert|تم نسخ الرقم|नंबर कॉपी हो गया|号码已复制|번호가 복사되었습니다|Numéro copié|番号をコピーしました|نمبر کاپی ہو گیا|شمېره کاپي شوه
+blockNumber|Nummer blockieren|حظر الرقم|नंबर ब्लॉक करें|拦截号码|번호 차단|Bloquer le numéro|番号をブロック|نمبر بلاک کریں|شمېره بنده کړئ
+unblockNumber|Freigeben|إلغاء الحظر|अनब्लॉक करें|取消拦截|차단 해제|Débloquer|ブロック解除|ان بلاک کریں|خلاصول
+blocked|Nummer blockiert|تم حظر الرقم|नंबर ब्लॉक हो गया|号码已拦截|번호가 차단되었습니다|Numéro bloqué|番号をブロックしました|نمبر بلاک ہو گیا|شمېره بنده شوه
+unblocked|Nummer freigegeben|تم إلغاء حظر الرقم|नंबर अनब्लॉक हो गया|已取消拦截|차단이 해제되었습니다|Numéro débloqué|ブロックを解除しました|نمبر ان بلاک ہو گیا|شمېره خلاصه شوه
+blockFailed|Zum Blockieren muss Neon Dialer die Standard-Telefon-App sein|الحظر ممكن فقط عندما يكون نيون التطبيق الافتراضي|ब्लॉक करने के लिए नियॉन डायलर डिफ़ॉल्ट फ़ोन ऐप होना चाहिए|只有设为默认电话应用后才能拦截|차단하려면 네온 다이얼러가 기본 전화 앱이어야 합니다|Le blocage nécessite que Neon Dialer soit l’app par défaut|ブロックするにはデフォルトの電話アプリにしてください|بلاک کرنے کے لیے نیون ڈائلر کا ڈیفالٹ ہونا ضروری ہے|د بندولو لپاره باید نیون ډایلر ټاکلی اپ وي
+deleteFromLog|Aus Verlauf löschen|حذف من السجل|इतिहास से हटाएं|从记录中删除|기록에서 삭제|Supprimer de l’historique|履歴から削除|ہسٹری سے حذف کریں|له تاریخچې ړنګول
+clearCallLog|Anrufliste löschen|مسح سجل المكالمات|कॉल इतिहास साफ़ करें|清空通话记录|통화 기록 지우기|Effacer l’historique|通話履歴を消去|کال ہسٹری صاف کریں|د زنګونو تاریخچه پاکول
+clearCallLogConfirm|Gesamte Anrufliste löschen?|هل تريد مسح سجل المكالمات بالكامل؟|पूरा कॉल इतिहास साफ़ करें?|要清空全部通话记录吗？|통화 기록을 모두 지울까요?|Effacer tout l’historique des appels ?|通話履歴をすべて消去しますか？|پوری کال ہسٹری صاف کریں؟|ټوله تاریخچه پاکه شي؟
+cancel|Abbrechen|إلغاء|रद्द करें|取消|취소|Annuler|キャンセル|منسوخ|لغوه
+delete|Löschen|حذف|हटाएं|删除|삭제|Supprimer|削除|حذف کریں|ړنګول
+searchContacts|Kontakte suchen|البحث في جهات الاتصال|संपर्क खोजें|搜索联系人|연락처 검색|Rechercher des contacts|連絡先を検索|رابطے تلاش کریں|اړیکې ولټوئ
+noContacts|Keine Kontakte gefunden|لم يتم العثور على جهات اتصال|कोई संपर्क नहीं मिला|未找到联系人|연락처가 없습니다|Aucun contact trouvé|連絡先が見つかりません|کوئی رابطہ نہیں ملا|کومه اړیکه ونه موندل شوه
+favoritesHeader|Markiert|المميزة بنجمة|तारांकित|已加星标|별표|Favoris|スター付き|ستارہ والے|ستوري لرونکي
+noFavorites|Noch keine Favoriten. Tippe bei einem Kontakt auf den Stern.|لا توجد مفضلة بعد. اضغط على النجمة في جهة اتصال.|अभी कोई पसंदीदा नहीं। किसी संपर्क पर तारा टैप करें।|还没有收藏。点按联系人上的星标即可添加。|즐겨찾기가 없습니다. 연락처의 별표를 누르세요.|Aucun favori. Touchez l’étoile d’un contact.|お気に入りはまだありません。連絡先の星をタップしてください。|ابھی کوئی پسندیدہ نہیں۔ کسی رابطے پر ستارہ دبائیں۔|تر اوسه هېڅ غوره نشته. په یوه اړیکه ستوري ووهئ.
+addFavorite|Zu Favoriten hinzufügen|إضافة إلى المفضلة|पसंदीदा में जोड़ें|加入收藏|즐겨찾기에 추가|Ajouter aux favoris|お気に入りに追加|پسندیدہ میں شامل کریں|غوره شویو ته ورګډول
+removeFavorite|Aus Favoriten entfernen|إزالة من المفضلة|पसंदीदा से हटाएं|取消收藏|즐겨찾기에서 삭제|Retirer des favoris|お気に入りから削除|پسندیدہ سے ہٹائیں|له غوره شویو لرې کول
+newContact|Neuer Kontakt|جهة اتصال جديدة|नया संपर्क|新建联系人|새 연락처|Nouveau contact|新しい連絡先|نیا رابطہ|نوې اړیکه
+mobile|Mobil|جوال|मोबाइल|手机|휴대전화|Mobile|携帯|موبائل|موبایل
+home|Privat|المنزل|घर|住宅|집|Domicile|自宅|گھر|کور
+work|Arbeit|العمل|कार्यालय|单位|직장|Travail|勤務先|دفتر|دفتر
+other|Andere|أخرى|अन्य|其他|기타|Autre|その他|دیگر|نور
+openContact|Kontakt anzeigen|عرض جهة الاتصال|संपर्क देखें|查看联系人|연락처 보기|Voir le contact|連絡先を表示|رابطہ دیکھیں|اړیکه وګورئ
+numbers|Nummern|أرقام|नंबर|个号码|개 번호|numéros|件の番号|نمبر|شمېرې
+dialing|Wird gewählt…|جارٍ الاتصال…|डायल हो रहा है…|正在拨号…|발신 중…|Numérotation…|発信中…|ڈائل ہو رہا ہے…|شمېره نیول کېږي…
+incomingCall|Eingehender Anruf|مكالمة واردة|इनकमिंग कॉल|来电|수신 전화|Appel entrant|着信|آنے والی کال|راتلونکی زنګ
+active|Im Gespräch|في مكالمة|कॉल पर|通话中|통화 중|En communication|通話中|کال جاری|په خبرو کې
+onHold|Gehalten|قيد الانتظار|होल्ड पर|保持中|대기 중|En attente|保留中|ہولڈ پر|انتظار کې
+connecting|Verbinden…|جارٍ الربط…|कनेक्ट हो रहा है…|正在连接…|연결 중…|Connexion…|接続中…|جڑ رہا ہے…|نښلول کېږي…
+callEnded|Anruf beendet|انتهت المكالمة|कॉल समाप्त|通话结束|통화 종료|Appel terminé|通話終了|کال ختم ہو گئی|زنګ پای ته ورسېد
+mute|Stumm|كتم|म्यूट|静音|음소거|Muet|ミュート|خاموش|بې غږه
+speaker|Lautsprecher|مكبر الصوت|स्पीकर|扬声器|스피커|Haut-parleur|スピーカー|اسپیکر|سپیکر
+keypad|Tastatur|لوحة المفاتيح|कीपैड|键盘|키패드|Clavier|キーパッド|کی پیڈ|کیپډ
+hold|Halten|انتظار|होल्ड|保持|대기|Attente|保留|ہولڈ|انتظار
+resume|Fortsetzen|استئناف|फिर शुरू करें|恢复|재개|Reprendre|再開|جاری رکھیں|بیا پیل
+addCall|Anruf hinzufügen|إضافة مكالمة|कॉल जोड़ें|添加通话|통화 추가|Ajouter un appel|通話を追加|کال شامل کریں|زنګ ورګډول
+merge|Zusammenführen|دمج|मर्ज करें|合并|병합|Fusionner|統合|ملائیں|یوځای کول
+swap|Wechseln|تبديل|स्वैप करें|切换|전환|Permuter|切り替え|تبدیل|بدلول
+audio|Audio|الصوت|ऑडियो|音频|오디오|Audio|オーディオ|آڈیو|غږ
+endCall|Auflegen|إنهاء المكالمة|कॉल समाप्त करें|结束通话|통화 종료|Raccrocher|通話を終了|کال ختم کریں|زنګ پای ته ورسوئ
+answer|Annehmen|رد|उत्तर दें|接听|받기|Répondre|応答|جواب دیں|ځواب
+decline|Ablehnen|رفض|अस्वीकार करें|拒接|거절|Refuser|拒否|مسترد کریں|ردول
+replySms|Mit SMS antworten|الرد برسالة|SMS से जवाब दें|短信回复|문자로 응답|Répondre par SMS|SMS で返信|ایس ایم ایس سے جواب|په پیغام ځواب
+swipeToAnswer|Zum Annehmen nach oben wischen|اسحب لأعلى للرد|उत्तर देने के लिए ऊपर स्वाइप करें|向上滑动接听|위로 밀어서 받기|Balayez vers le haut pour répondre|上にスワイプして応答|جواب کے لیے اوپر سوائپ کریں|د ځواب لپاره پورته کش کړئ
+holdAndAnswer|Halten & annehmen|انتظار ثم رد|होल्ड करके उत्तर दें|保持并接听|대기 후 받기|Mettre en attente et répondre|保留して応答|ہولڈ کر کے جواب|انتظار او ځواب
+endAndAnswer|Beenden & annehmen|إنهاء ثم رد|समाप्त करके उत्तर दें|挂断并接听|종료 후 받기|Raccrocher et répondre|終了して応答|ختم کر کے جواب|پای او ځواب
+conference|Telefonkonferenz|مكالمة جماعية|कॉन्फ़्रेंस कॉल|电话会议|다자간 통화|Conférence|電話会議|کانفرنس کال|ډله ییز زنګ
+earpiece|Telefon|سماعة الهاتف|फ़ोन|听筒|휴대전화|Téléphone|受話口|فون|ټیلیفون
+bluetooth|Bluetooth|بلوتوث|ब्लूटूथ|蓝牙|블루투스|Bluetooth|Bluetooth|بلوٹوتھ|بلوتوث
+wiredHeadset|Headset|سماعة سلكية|हेडसेट|耳机|헤드셋|Casque|ヘッドセット|ہیڈسیٹ|هیډسیټ
+audioRoute|Audioausgabe|مخرج الصوت|ऑडियो आउटपुट|音频输出|오디오 출력|Sortie audio|音声出力|آڈیو آؤٹ پٹ|د غږ وتنه
+hideKeypad|Tastatur ausblenden|إخفاء لوحة المفاتيح|कीपैड छिपाएं|隐藏键盘|키패드 숨기기|Masquer le clavier|キーパッドを隠す|کی پیڈ چھپائیں|کیپډ پټول
+customReply|Eigene Nachricht…|اكتب رسالتك…|अपना संदेश लिखें…|自定义回复…|직접 작성…|Écrire un message…|メッセージを入力…|اپنا پیغام لکھیں…|خپل پیغام ولیکئ…
+send|Senden|إرسال|भेजें|发送|보내기|Envoyer|送信|بھیجیں|لېږل
+chooseSim|SIM wählen|اختر شريحة SIM|SIM चुनें|选择 SIM 卡|SIM 선택|Choisir la SIM|SIM を選択|سم منتخب کریں|سیم وټاکئ
+sim|SIM|شريحة|SIM|SIM 卡|SIM|SIM|SIM|سم|سیم
+ongoingCall|Laufender Anruf|مكالمة جارية|चालू कॉल|正在通话|진행 중인 통화|Appel en cours|通話中|جاری کال|روان زنګ
+message|Nachricht|رسالة|संदेश|信息|메시지|Message|メッセージ|پیغام|پیغام
+language|Sprache|اللغة|भाषा|语言|언어|Langue|言語|زبان|ژبه
+theme|Design|المظهر|थीम|主题|테마|Thème|テーマ|تھیم|بڼه
+themeSystem|System|حسب النظام|सिस्टम|跟随系统|시스템|Système|システム|سسٹم|سیستم
+themeLight|Hell|فاتح|हल्का|浅色|밝게|Clair|ライト|روشن|روښانه
+themeDark|Dunkel|داكن|गहरा|深色|어둡게|Sombre|ダーク|تاریک|تیاره
+keypadVibration|Tastatur-Vibration|اهتزاز لوحة المفاتيح|कीपैड कंपन|键盘振动|키패드 진동|Vibration du clavier|キーパッドのバイブ|کی پیڈ وائبریشن|د کیپډ لړزه
+keypadTone|Tastentöne|نغمات لوحة المفاتيح|कीपैड टोन|按键音|키패드 톤|Tonalités du clavier|キーパッドの音|کی پیڈ کی آواز|د کیپډ غږ
+defaultPhoneApp|Standard-Telefon-App|تطبيق الهاتف الافتراضي|डिफ़ॉल्ट फ़ोन ऐप|默认电话应用|기본 전화 앱|App Téléphone par défaut|デフォルトの電話アプリ|ڈیفالٹ فون ایپ|ټاکلی ټیلیفون اپ
+isDefault|Neon Dialer ist Standard|نيون هو التطبيق الافتراضي|नियॉन डायलर डिफ़ॉल्ट है|霓虹拨号是默认应用|네온 다이얼러가 기본 앱입니다|Neon Dialer est l’app par défaut|ネオン ダイヤラーがデフォルトです|نیون ڈائلر ڈیفالٹ ہے|نیون ډایلر ټاکلی اپ دی
+makeDefault|Als Standard festlegen|تعيين كافتراضي|डिफ़ॉल्ट बनाएं|设为默认|기본으로 설정|Définir par défaut|デフォルトに設定|ڈیفالٹ بنائیں|ټاکلی یې کړئ
+blockedNumbers|Blockierte Nummern|الأرقام المحظورة|ब्लॉक किए गए नंबर|已拦截号码|차단된 번호|Numéros bloqués|ブロックした番号|بلاک شدہ نمبر|بند شوې شمېرې
+noBlocked|Keine blockierten Nummern|لا توجد أرقام محظورة|कोई ब्लॉक नंबर नहीं|没有拦截的号码|차단된 번호가 없습니다|Aucun numéro bloqué|ブロックした番号はありません|کوئی بلاک شدہ نمبر نہیں|هېڅ شمېره نه ده بنده شوې
+about|Über|حول|परिचय|关于|정보|À propos|このアプリについて|تعارف|په اړه
+version|Version|الإصدار|संस्करण|版本|버전|Version|バージョン|ورژن|نسخه
+maker|Entwickelt von|المطوّر|निर्माता|开发者|만든 사람|Créé par|開発者|بنانے والا|جوړونکی
+github|GitHub|GitHub|GitHub|GitHub|GitHub|GitHub|GitHub|GitHub|GitHub
+telegram|Telegram|تيليجرام|टेलीग्राम|Telegram|텔레그램|Telegram|Telegram|ٹیلیگرام|ټیلیګرام
+aboutBody|Ein Liquid-Glass-Telefon. Kein Internet, keine Werbung, kein Tracking.|تطبيق اتصال بتصميم زجاجي سائل؛ بلا إنترنت أو إعلانات أو تتبع.|लिक्विड-ग्लास डायलर। न इंटरनेट, न विज्ञापन, न ट्रैकिंग।|液态玻璃风格拨号器。无需联网，无广告，无跟踪。|리퀴드 글래스 다이얼러. 인터넷, 광고, 추적 없음.|Un composeur en verre liquide. Sans internet, sans pub, sans pistage.|リキッドグラスのダイヤラー。ネット不要・広告なし・追跡なし。|لیکوئڈ گلاس ڈائلر۔ نہ انٹرنیٹ، نہ اشتہار، نہ ٹریکنگ۔|مایع ښیښه‌يي ډایلر؛ نه انټرنېټ، نه اعلان، نه تعقیب.
+fontCredit|Schrift Vazirmatn – SIL OFL 1.1|خط وزيرمتن — رخصة SIL OFL 1.1|Vazirmatn फ़ॉन्ट — SIL OFL 1.1|Vazirmatn 字体 — SIL OFL 1.1|Vazirmatn 글꼴 — SIL OFL 1.1|Police Vazirmatn — SIL OFL 1.1|Vazirmatn フォント — SIL OFL 1.1|وزیرمتن فونٹ — SIL OFL 1.1|وزیرمتن لیکبڼه — SIL OFL 1.1
+callSettings|System-Anrufeinstellungen|إعدادات الاتصال في النظام|सिस्टम कॉल सेटिंग|系统通话设置|시스템 통화 설정|Paramètres d’appel du système|システムの通話設定|سسٹم کال سیٹنگز|د سیستم د زنګ امستنې
+back|Zurück|رجوع|वापस|返回|뒤로|Retour|戻る|واپس|شاته
+noPermission|Berechtigung verweigert|تم رفض الإذن|अनुमति नहीं मिली|权限被拒绝|권한이 거부되었습니다|Autorisation refusée|権限が拒否されました|اجازت نہیں ملی|اجازه ورنه کړل شوه
+quickReply1|Kann gerade nicht sprechen. Ich rufe zurück.|لا أستطيع التحدث الآن، سأتصل لاحقًا.|अभी बात नहीं कर सकता, बाद में कॉल करूंगा।|现在不方便接听，稍后回电。|지금 통화할 수 없어요. 나중에 전화할게요.|Je ne peux pas parler, je vous rappelle.|今は話せません。後でかけ直します。|ابھی بات نہیں کر سکتا، بعد میں کال کرتا ہوں۔|اوس خبرې نه شم کولی، وروسته زنګ وهم.
+quickReply2|Bin in einem Meeting, schreib mir.|أنا في اجتماع، أرسل لي رسالة.|मैं मीटिंग में हूं, मैसेज करें।|我在开会，请发短信。|회의 중이에요. 문자 주세요.|Je suis en réunion, écrivez-moi.|会議中です。メッセージをください。|میٹنگ میں ہوں، پیغام بھیجیں۔|په غونډه کې یم، پیغام راولېږئ.
+quickReply3|Bin unterwegs, rufe gleich an.|في الطريق، سأتصل قريبًا.|रास्ते में हूं, जल्द कॉल करूंगा।|在路上，马上回电。|가는 중이에요. 곧 전화할게요.|J’arrive, je vous appelle bientôt.|向かっています。すぐにかけます。|راستے میں ہوں، جلد کال کروں گا۔|په لاره کې یم، ژر زنګ وهم.
+quickReply4|Kannst du mir stattdessen schreiben?|هل يمكنك مراسلتي بدلًا من ذلك؟|क्या आप मैसेज कर सकते हैं?|可以发短信给我吗？|문자로 보내 줄 수 있나요?|Pouvez-vous m’écrire plutôt ?|代わりにメッセージをもらえますか？|کیا آپ پیغام بھیج سکتے ہیں؟|کولی شئ پیغام راولېږئ؟

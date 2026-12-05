@@ -1,0 +1,294 @@
+package com.neondialer.app.ui.main
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import com.neondialer.app.ui.theme.listCell
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.CallMade
+import androidx.compose.material.icons.automirrored.rounded.CallMissed
+import androidx.compose.material.icons.automirrored.rounded.CallReceived
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.CallEnd
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Voicemail
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.neondialer.app.i18n.LocalStrings
+import com.neondialer.app.i18n.Strings
+import com.neondialer.app.logic.CallGroup
+import com.neondialer.app.logic.CallGrouping
+import com.neondialer.app.logic.CallType
+import com.neondialer.app.logic.DayBucket
+import com.neondialer.app.logic.PhoneFormat
+import com.neondialer.app.ui.components.EmptyState
+import com.neondialer.app.ui.components.SwipeRow
+import com.neondialer.app.logic.GestureMapping
+import com.neondialer.app.logic.RowKind
+import com.neondialer.app.logic.SwipeAction
+import com.neondialer.app.logic.TapAction
+import com.neondialer.app.ui.components.GlassPillButton
+import com.neondialer.app.ui.components.SectionHeader
+import com.neondialer.app.ui.theme.Avatar
+import com.neondialer.app.ui.theme.LocalGlass
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** One lazy row of the Recents list (stable key = group key; header rows have their own key). */
+private sealed interface RecentItem {
+    val key: String
+    data class Header(val bucket: DayBucket, override val key: String) : RecentItem
+    data class Row(val group: CallGroup, val first: Boolean, val last: Boolean) : RecentItem {
+        override val key get() = "g_" + group.key
+    }
+}
+
+@Composable
+fun RecentsScreen(state: DialerState, actions: DialerActions, bottomPadding: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
+    val settings = com.neondialer.app.ui.theme.LocalSettings.current
+    val missedOnly = state.missedOnly
+    // Flattened once per data change: every call group is its own lazy item with a stable key,
+    // so only visible rows compose and a new call does not recompose the whole section.
+    val items = remember(state.calls, missedOnly, state.nowMs) {
+        val src = if (missedOnly) state.calls.filter { it.type == CallType.MISSED } else state.calls
+        buildList<RecentItem> {
+            CallGrouping.sections(src, state.nowMs).forEach { sec ->
+                add(RecentItem.Header(sec.bucket, "h_${sec.bucket}_${sec.groups.firstOrNull()?.key}"))
+                sec.groups.forEachIndexed { i, g -> add(RecentItem.Row(g, i == 0, i == sec.groups.lastIndex)) }
+            }
+        }
+    }
+    // number -> contact, built once instead of a linear scan per row on every recomposition
+    val contactIndex = remember(state.contacts) { ContactIndex(state.contacts) }
+    val filterH = 48.dp
+    Box(modifier.fillMaxSize()) {
+        when {
+            !state.hasCallLogPermission -> EmptyState(Icons.Rounded.History, s.permissionsNeeded, Modifier.padding(top = filterH + 8.dp)) {
+                GlassPillButton(s.grant, { actions.requestPermissions() })
+            }
+            items.isEmpty() -> EmptyState(Icons.Rounded.History, s.noRecents, Modifier.padding(top = filterH + 40.dp))
+            else -> LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = filterH + 6.dp, bottom = bottomPadding),
+            ) {
+                items(items, key = { it.key }, contentType = { if (it is RecentItem.Header) 0 else 1 }) { item ->
+                    when (item) {
+                        is RecentItem.Header -> SectionHeader(bucketLabel(item.bucket, s))
+                        is RecentItem.Row -> {
+                            val g = item.group
+                            val hasNumber = g.number.isNotBlank()
+                            val corner = 24.dp
+                            val top = if (item.first) corner else 0.dp
+                            val bottom = if (item.last) corner else 0.dp
+                            SwipeRow(
+                                left = GestureMapping.resolve(settings.swipeLeft, RowKind.RECENT, hasNumber),
+                                right = GestureMapping.resolve(settings.swipeRight, RowKind.RECENT, hasNumber),
+                                onAction = { a -> performSwipe(a, g.number, g.calls.map { it.id }, state, actions) },
+                                shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
+                            ) {
+                                RecentRow(
+                                    group = g, contact = if (hasNumber) contactIndex.find(g.number) else null,
+                                    nowMs = state.nowMs, blocked = state.isBlocked(g.number), first = item.first, last = item.last,
+                                    onTap = {
+                                        when (GestureMapping.tap(settings.tapAction, hasNumber)) {
+                                            TapAction.CALL -> actions.call(g.number)
+                                            TapAction.PROFILE -> state.detailsGroup = g
+                                        }
+                                    },
+                                    onDetails = { state.detailsGroup = g },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Floating, centred "All / Missed" pill with the same glass lens as the bottom dock.
+        RecentsFilter(missedOnly, { state.missedOnly = it }, Modifier.align(Alignment.TopCenter).padding(top = 2.dp))
+    }
+}
+
+@Composable
+fun RecentsFilter(missedOnly: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, preview: com.neondialer.app.ui.main.DockPreview? = null) {
+    val s = LocalStrings.current
+    val labels = listOf(s.all, s.missed)
+    LiquidLensBar(
+        count = 2, selectedIndex = if (missedOnly) 1 else 0, onSelect = { onChange(it == 1) }, labels = labels,
+        modifier = modifier.width(228.dp), pillH = 40.dp, margin = 4.dp, preview = preview, tabRole = false,
+    ) { i, tint, bold ->
+        Text(
+            labels.getOrElse(i) { "" }, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelLarge, fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
+}
+
+/** Fast number -> contact lookup (normalised last digits first, then the exact comparison). */
+class ContactIndex(contacts: List<com.neondialer.app.data.Contact>) {
+    private val byTail = HashMap<String, MutableList<com.neondialer.app.data.Contact>>()
+    init {
+        contacts.forEach { c -> c.phones.forEach { p -> byTail.getOrPut(tail(p.number)) { ArrayList(1) }.add(c) } }
+    }
+    private fun tail(n: String) = PhoneFormat.digitsOnly(n).takeLast(7)
+    fun find(number: String): com.neondialer.app.data.Contact? =
+        byTail[tail(number)]?.firstOrNull { c -> c.phones.any { PhoneFormat.sameNumber(it.number, number) } }
+}
+
+fun bucketLabel(b: DayBucket, s: Strings) = when (b) {
+    DayBucket.TODAY -> s.today
+    DayBucket.YESTERDAY -> s.yesterday
+    DayBucket.THIS_WEEK -> s.thisWeek
+    DayBucket.OLDER -> s.older
+}
+
+fun typeIcon(type: Int): ImageVector = when (type) {
+    CallType.OUTGOING -> Icons.AutoMirrored.Rounded.CallMade
+    CallType.MISSED -> Icons.AutoMirrored.Rounded.CallMissed
+    CallType.REJECTED -> Icons.Rounded.CallEnd
+    CallType.BLOCKED -> Icons.Rounded.Block
+    CallType.VOICEMAIL -> Icons.Rounded.Voicemail
+    else -> Icons.AutoMirrored.Rounded.CallReceived
+}
+
+fun typeLabel(type: Int, s: Strings) = when (type) {
+    CallType.OUTGOING -> s.outgoing
+    CallType.MISSED -> s.missedCall
+    CallType.REJECTED -> s.rejected
+    CallType.BLOCKED -> s.blockedCall
+    CallType.VOICEMAIL -> s.voicemail
+    else -> s.incoming
+}
+
+@Composable
+fun timeLabel(epochMs: Long, nowMs: Long, s: Strings): String =
+    DateText.short(epochMs, nowMs, s, com.neondialer.app.ui.theme.LocalSettings.current.jalali)
+
+@Composable
+private fun RecentRow(
+    group: CallGroup, contact: com.neondialer.app.data.Contact?, nowMs: Long, blocked: Boolean, first: Boolean, last: Boolean,
+    onTap: () -> Unit, onDetails: () -> Unit,
+) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    val settings = com.neondialer.app.ui.theme.LocalSettings.current
+    val name = contact?.name ?: group.name
+    val missed = group.isMissed
+    val title = name ?: PhoneFormat.format(group.number).ifEmpty { s.privateNumber }
+    val titleColor = if (missed) g.red else g.text
+    Row(
+        Modifier.fillMaxWidth()
+            .listCell(g, first, last, look = com.neondialer.app.ui.theme.LocalListLook.current)
+            .combinedClickable(onClick = onTap, onLongClick = onDetails)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(name, contact?.photoUri ?: group.latest.photoUri, 46.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (name == null && group.number.isNotBlank()) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    }
+                } else {
+                    Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                }
+                if (group.count > 1) {
+                    Text(" " + s.digits("(${group.count})"), style = MaterialTheme.typography.titleSmall, color = titleColor.copy(alpha = 0.8f), maxLines = 1)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val tint = when {
+                    CallType.isMissedLike(group.latest.type) -> g.red
+                    group.latest.type == CallType.OUTGOING -> g.accent
+                    else -> g.green
+                }
+                Icon(typeIcon(group.latest.type), typeLabel(group.latest.type, s), tint = tint, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(4.dp))
+                val sub = buildString {
+                    append(timeLabel(group.latest.date, nowMs, s))
+                    if (settings.showCallerInfo && contact != null && group.number.isNotBlank()) append(" · ").append(phoneTypeOf(contact, group.number, s))
+                }
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (settings.showNumbers && name != null && group.number.isNotBlank()) {
+                    Text(" · ", style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(PhoneFormat.format(group.number), style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        if (blocked) {
+            Icon(Icons.Rounded.Block, s.blocked, tint = g.red.copy(alpha = 0.8f), modifier = Modifier.size(18.dp).padding(end = 2.dp))
+        }
+        DetailsButton(onDetails, s.callDetails, g.accent)
+    }
+}
+
+/** Small (i) button without a blurred glass bubble: cheap enough for every row. */
+@Composable
+private fun DetailsButton(onClick: () -> Unit, label: String, tint: Color) {
+    Icon(
+        Icons.Outlined.Info, label, tint = tint,
+        modifier = Modifier.size(38.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(8.dp),
+    )
+}
+
+fun phoneTypeOf(contact: com.neondialer.app.data.Contact, number: String, s: Strings): String {
+    val p = contact.phones.firstOrNull { PhoneFormat.sameNumber(it.number, number) } ?: return s.mobile
+    return phoneTypeLabel(p.type, p.label, s)
+}
+
+fun phoneTypeLabel(type: Int, label: String?, s: Strings): String = when (type) {
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE -> s.mobile
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_HOME -> s.home
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_WORK,
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_WORK_MOBILE -> s.work
+    android.provider.ContactsContract.CommonDataKinds.Phone.TYPE_CUSTOM -> label?.takeIf { it.isNotBlank() } ?: s.other
+    else -> s.other
+}
+
+/** Runs a swipe action on a row. */
+fun performSwipe(a: SwipeAction, number: String, callIds: List<Long>, state: DialerState, actions: DialerActions) {
+    when (a) {
+        SwipeAction.CALL -> actions.call(number)
+        SwipeAction.SMS -> actions.sms(number)
+        SwipeAction.DELETE -> if (callIds.isNotEmpty()) actions.deleteCalls(callIds)
+        SwipeAction.BLOCK -> if (state.isBlocked(number)) actions.unblock(number) else actions.block(number)
+        SwipeAction.NONE -> {}
+    }
+}
