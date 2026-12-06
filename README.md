@@ -78,7 +78,7 @@
 
 ```bash
 git clone https://github.com/saeedBzdev/NeonDialer.git
-cd Neon-Dialer
+cd NeonDialer
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
 ```
@@ -145,7 +145,7 @@ Full guide: [docs/BUILDING.md](docs/BUILDING.md). Quick start (needs **JDK 17** 
 
 ```bash
 git clone https://github.com/saeedBzdev/NeonDialer.git
-cd Neon-Dialer
+cd NeonDialer
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
 ```
