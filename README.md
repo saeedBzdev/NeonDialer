@@ -2,10 +2,10 @@
 
 <img src="docs/logo.png" alt="Neon Dialer logo" width="128" height="128">
 
-# نئون تماس · Neon Dialer
+# Neon Dialer · نئون تماس
 
-**برنامهٔ تلفن و شماره‌گیر شیشه‌ای برای اندروید**<br>
-**A liquid-glass phone & dialer app for Android**
+**A liquid-glass phone & dialer app for Android**<br>
+**برنامهٔ تلفن و شماره‌گیر شیشه‌ای برای اندروید**
 
 [![Version](https://img.shields.io/badge/version-1.0.1-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Android%2010%2B%20%28API%2029%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
@@ -13,85 +13,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff4081?style=flat-square)](LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-@saeedbzdev-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/saeedbzdev)
 
-[**⬇️ دانلود آخرین نسخه / Download latest APK**](https://github.com/saeedBzdev/NeonDialer/releases/latest)
+[**⬇️ Download latest APK / دانلود آخرین نسخه**](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 
-[فارسی](#فارسی) · [English](#english)
-
-</div>
-
----
-
-<div dir="rtl">
-
-## فارسی
-
-**نئون تماس** یک برنامهٔ تلفن کامل برای اندروید است که جایگزین شماره‌گیر پیش‌فرض گوشی می‌شود: تماس‌های ورودی و خروجی، صفحهٔ تماس، تاریخچه، مخاطبین و علاقه‌مندی‌ها را با طراحی «شیشهٔ مایع» به سبک iOS 26 ارائه می‌دهد. کاملاً بومی و با Kotlin و Jetpack Compose ساخته شده، زبان پیش‌فرض آن انگلیسی است (فارسی، با راست‌به‌چپ و تاریخ شمسی، در دسترس است) و در مجموع به ۱۱ زبان در دسترس است. بدون دسترسی اینترنت و بدون هیچ‌گونه ردیابی.
-
-### ✨ امکانات
-
-- 📞 **جایگزین برنامهٔ تلفن پیش‌فرض** (نقش Default Phone app) با صفحهٔ تماس اختصاصی
-- 🔀 **تماس ورودی و خروجی، انتظار (Hold)، ادغام و تماس کنفرانسی**، تماس دوم و جابه‌جایی بین تماس‌ها
-- 📶 **انتخاب سیم‌کارت** در گوشی‌های دو سیم‌کارته
-- 🔢 **جستجوی T9** در صفحه‌کلید (حروف فارسی و لاتین)
-- 🕘 **تاریخچهٔ تماس گروه‌بندی‌شده** بر اساس روز، با فیلتر شناور «همه / بی‌پاسخ» با لنز شیشه‌ای لغزان
-- 👥 **مخاطبین** با فهرست حروف الفبای فارسی؛ نگه‌داشتن طولانی برای **ویرایش، اشتراک‌گذاری، حذف و مسدود کردن**
-- ⭐ **علاقه‌مندی‌ها**
-- 🚫 **مسدود کردن شماره‌ها** (فهرست مسدودی سیستم)
-- 🎨 **تم‌ها**: Liquid Glass، نئون و Material You Expressive — روشن / تیره / مطابق سیستم، رنگ اصلی، اندازه و فونت دلخواه
-- 💧 **نوار پایین شیشه‌ای با لنز لغزان به سبک iOS 26**، قابل شخصی‌سازی و انتخاب تب پیش‌فرض
-- ⌨️ **پوسته‌های صفحه‌کلید**: iOS، Pixel، Huawei، Nothing و نئون — با **اندازهٔ صفحه‌کلید** و **فونت ارقام** (وزیرمتن، گرد، نازک، تک‌فاصله، ماتریس نقطه‌ای و…)
-- 🔘 **۴ سبک دکمه‌های صفحهٔ تماس**: iOS 26، پنل شیشه‌ای کلاسیک، HarmonyOS و Nothing
-- 👆 **سبک‌های کشیدن برای پاسخ**: iOS، Pixel، Huawei، ASUS، Honor و Nothing
-- 📲 **تماس ورودی تمام‌صفحه یا بنری**
-- 🖼️ **پس‌زمینهٔ صفحهٔ تماس**: مات، عکس شخصی (مات‌شده) یا والپیپرهای داخلی
-- 🌈 **رنگ پس‌زمینهٔ اخیر و مخاطبین**: مات، خاکستری، کرم، نعنایی، آبی آسمانی، اسطوخودوسی، صورتی، گرافیت، AMOLED و شیشهٔ مایع
-- 🌍 **۱۱ زبان**: English (پیش‌فرض)، فارسی (راست‌به‌چپ، اعداد فارسی و **تاریخ شمسی**)، Deutsch، العربية، हिन्दी، 简体中文، 한국어، Français، 日本語، اردو، پښتو
-- 👋 **ژست‌ها**: کشیدن ردیف‌ها به چپ/راست برای تماس، پیامک، حذف یا مسدود کردن
-- 🔦 **هشدار چشمک فلاش** هنگام زنگ خوردن
-- 🖌️ **۷ آیکون برنامه** قابل انتخاب (پیش‌فرض: شیشهٔ سفید)
-- 🔒 **بدون دسترسی اینترنت و بدون آنالیتیکس** — هیچ داده‌ای از گوشی خارج نمی‌شود
-
-### 📸 تصاویر
-
-| | | |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/keypad.jpg" width="240" alt="صفحه‌کلید"> | <img src="docs/screenshots/in_call.jpg" width="240" alt="صفحه تماس"> | <img src="docs/screenshots/recents.jpg" width="240" alt="تماس‌های اخیر"> |
-| صفحه‌کلید · Liquid Glass | صفحه تماس | تماس‌های اخیر |
-| <img src="docs/screenshots/settings_calls.jpg" width="240" alt="تنظیمات تماس"> | <img src="docs/screenshots/settings_display.jpg" width="240" alt="تنظیمات نمایش"> | |
-| تنظیمات تماس · سبک پاسخ | تنظیمات نمایش · تم و دکمه‌ها | |
-
-### ⬇️ دانلود
-
-آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.1.apk`) و نصب کنید.
-
-**پیش‌نیاز:** اندروید ۱۰ (API 29) یا بالاتر. فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
-
-پس از نصب، در اولین اجرا نئون تماس را به‌عنوان **برنامهٔ تلفن پیش‌فرض** انتخاب کنید.
-
-> **نکته برای HyperOS / MIUI (شیائومی):** در تنظیمات برنامه › مجوزهای دیگر، گزینه‌های **«نمایش پنجره‌های بازشو هنگام اجرا در پس‌زمینه»** و **«نمایش در صفحهٔ قفل»** را فعال کنید و نئون تماس را برنامهٔ تلفن پیش‌فرض قرار دهید؛ در غیر این صورت صفحهٔ تماس ورودی ممکن است خودکار باز نشود.
-
-### 🛠️ ساخت از سورس
-
-راهنمای کامل در [docs/BUILDING.md](docs/BUILDING.md). خلاصه (نیاز به JDK 17 و Android SDK):
-
-</div>
-
-```bash
-git clone https://github.com/saeedBzdev/NeonDialer.git
-cd NeonDialer
-./gradlew testDebugUnitTest
-./gradlew assembleRelease
-```
-
-<div dir="rtl">
-
-> امضای نسخه Release به کلید خودتان نیاز دارد: فایل `key.properties` و keystore خودتان را بسازید (در مخزن نیستند). بدون آن، بیلد با کلید debug امضا می‌شود.
-
-### 👤 سازنده
-
-طراحی و توسعه: **Saeed Bz** ([@saeedBzdev](https://github.com/saeedBzdev)) · تلگرام: [@saeedbzdev](https://t.me/saeedbzdev)
-
-گزارش مشکل یا پیشنهاد: [Issues](https://github.com/saeedBzdev/NeonDialer/issues)
+[English](#english) · [فارسی](#فارسی)
 
 </div>
 
@@ -127,7 +51,12 @@ cd NeonDialer
 
 ### 📸 Screenshots
 
-See the [screenshot table above](#-تصاویر) — keypad (Liquid Glass), in-call screen, recents, call settings (answer styles) and display settings (themes & in-call button styles).
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/keypad.jpg" width="240" alt="Keypad"> | <img src="docs/screenshots/in_call.jpg" width="240" alt="In-call screen"> | <img src="docs/screenshots/recents.jpg" width="240" alt="Recents"> |
+| Keypad · Liquid Glass | In-call screen | Recents |
+| <img src="docs/screenshots/settings_calls.jpg" width="240" alt="Call settings"> | <img src="docs/screenshots/settings_display.jpg" width="240" alt="Display settings"> | |
+| Call settings · answer styles | Display settings · themes & buttons | |
 
 ### ⬇️ Download
 
@@ -177,3 +106,74 @@ Bugs & ideas: [open an issue](https://github.com/saeedBzdev/NeonDialer/issues/ne
 ### 📄 License
 
 [MIT](LICENSE) © 2026 Saeed Bz. Bundled fonts keep their own license: Vazirmatn, Nunito and Inter (SIL Open Font License 1.1).
+
+---
+
+<div dir="rtl">
+
+## فارسی
+
+**نئون تماس** یک برنامهٔ تلفن کامل برای اندروید است که جایگزین شماره‌گیر پیش‌فرض گوشی می‌شود: تماس‌های ورودی و خروجی، صفحهٔ تماس، تاریخچه، مخاطبین و علاقه‌مندی‌ها را با طراحی «شیشهٔ مایع» به سبک iOS 26 ارائه می‌دهد. کاملاً بومی و با Kotlin و Jetpack Compose ساخته شده، زبان پیش‌فرض آن انگلیسی است (فارسی، با راست‌به‌چپ و تاریخ شمسی، در دسترس است) و در مجموع به ۱۱ زبان در دسترس است. بدون دسترسی اینترنت و بدون هیچ‌گونه ردیابی.
+
+### ✨ امکانات
+
+- 📞 **جایگزین برنامهٔ تلفن پیش‌فرض** (نقش Default Phone app) با صفحهٔ تماس اختصاصی
+- 🔀 **تماس ورودی و خروجی، انتظار (Hold)، ادغام و تماس کنفرانسی**، تماس دوم و جابه‌جایی بین تماس‌ها
+- 📶 **انتخاب سیم‌کارت** در گوشی‌های دو سیم‌کارته
+- 🔢 **جستجوی T9** در صفحه‌کلید (حروف فارسی و لاتین)
+- 🕘 **تاریخچهٔ تماس گروه‌بندی‌شده** بر اساس روز، با فیلتر شناور «همه / بی‌پاسخ» با لنز شیشه‌ای لغزان
+- 👥 **مخاطبین** با فهرست حروف الفبای فارسی؛ نگه‌داشتن طولانی برای **ویرایش، اشتراک‌گذاری، حذف و مسدود کردن**
+- ⭐ **علاقه‌مندی‌ها**
+- 🚫 **مسدود کردن شماره‌ها** (فهرست مسدودی سیستم)
+- 🎨 **تم‌ها**: Liquid Glass، نئون و Material You Expressive — روشن / تیره / مطابق سیستم، رنگ اصلی، اندازه و فونت دلخواه
+- 💧 **نوار پایین شیشه‌ای با لنز لغزان به سبک iOS 26**، قابل شخصی‌سازی و انتخاب تب پیش‌فرض
+- ⌨️ **پوسته‌های صفحه‌کلید**: iOS، Pixel، Huawei، Nothing و نئون — با **اندازهٔ صفحه‌کلید** و **فونت ارقام** (وزیرمتن، گرد، نازک، تک‌فاصله، ماتریس نقطه‌ای و…)
+- 🔘 **۴ سبک دکمه‌های صفحهٔ تماس**: iOS 26، پنل شیشه‌ای کلاسیک، HarmonyOS و Nothing
+- 👆 **سبک‌های کشیدن برای پاسخ**: iOS، Pixel، Huawei، ASUS، Honor و Nothing
+- 📲 **تماس ورودی تمام‌صفحه یا بنری**
+- 🖼️ **پس‌زمینهٔ صفحهٔ تماس**: مات، عکس شخصی (مات‌شده) یا والپیپرهای داخلی
+- 🌈 **رنگ پس‌زمینهٔ اخیر و مخاطبین**: مات، خاکستری، کرم، نعنایی، آبی آسمانی، اسطوخودوسی، صورتی، گرافیت، AMOLED و شیشهٔ مایع
+- 🌍 **۱۱ زبان**: English (پیش‌فرض)، فارسی (راست‌به‌چپ، اعداد فارسی و **تاریخ شمسی**)، Deutsch، العربية، हिन्दी، 简体中文، 한국어، Français، 日本語، اردو، پښتو
+- 👋 **ژست‌ها**: کشیدن ردیف‌ها به چپ/راست برای تماس، پیامک، حذف یا مسدود کردن
+- 🔦 **هشدار چشمک فلاش** هنگام زنگ خوردن
+- 🖌️ **۷ آیکون برنامه** قابل انتخاب (پیش‌فرض: شیشهٔ سفید)
+- 🔒 **بدون دسترسی اینترنت و بدون آنالیتیکس** — هیچ داده‌ای از گوشی خارج نمی‌شود
+
+### 📸 تصاویر
+
+تصاویر در [جدول بخش انگلیسی](#-screenshots) آمده‌اند: صفحه‌کلید، صفحهٔ تماس، تماس‌های اخیر، تنظیمات تماس و تنظیمات نمایش.
+
+### ⬇️ دانلود
+
+آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.1.apk`) و نصب کنید.
+
+**پیش‌نیاز:** اندروید ۱۰ (API 29) یا بالاتر. فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
+
+پس از نصب، در اولین اجرا نئون تماس را به‌عنوان **برنامهٔ تلفن پیش‌فرض** انتخاب کنید.
+
+> **نکته برای HyperOS / MIUI (شیائومی):** در تنظیمات برنامه › مجوزهای دیگر، گزینه‌های **«نمایش پنجره‌های بازشو هنگام اجرا در پس‌زمینه»** و **«نمایش در صفحهٔ قفل»** را فعال کنید و نئون تماس را برنامهٔ تلفن پیش‌فرض قرار دهید؛ در غیر این صورت صفحهٔ تماس ورودی ممکن است خودکار باز نشود.
+
+### 🛠️ ساخت از سورس
+
+راهنمای کامل در [docs/BUILDING.md](docs/BUILDING.md). خلاصه (نیاز به JDK 17 و Android SDK):
+
+</div>
+
+```bash
+git clone https://github.com/saeedBzdev/NeonDialer.git
+cd NeonDialer
+./gradlew testDebugUnitTest
+./gradlew assembleRelease
+```
+
+<div dir="rtl">
+
+> امضای نسخه Release به کلید خودتان نیاز دارد: فایل `key.properties` و keystore خودتان را بسازید (در مخزن نیستند). بدون آن، بیلد با کلید debug امضا می‌شود.
+
+### 👤 سازنده
+
+طراحی و توسعه: **Saeed Bz** ([@saeedBzdev](https://github.com/saeedBzdev)) · تلگرام: [@saeedbzdev](https://t.me/saeedbzdev)
+
+گزارش مشکل یا پیشنهاد: [Issues](https://github.com/saeedBzdev/NeonDialer/issues)
+
+</div>
