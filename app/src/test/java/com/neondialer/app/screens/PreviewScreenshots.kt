@@ -113,7 +113,7 @@ class PreviewScreenshots {
         compose.onRoot().captureRoboImage(File(out, "$name.png").path)
     }
 
-    private val base = SettingsState(onboarded = true)
+    private val base = SettingsState(onboarded = true, lang = Lang.FA) // previews are the Persian (RTL/Jalali) set; default is EN since 1.0.1
 
     @Composable
     private fun Main(st: DialerState, settings: SettingsState = base, dock: DockPreview? = null) {
@@ -211,7 +211,7 @@ class PreviewScreenshots {
     @Test fun arabicSettings() = page("20b_arabic_display_settings", Route.SETTINGS, Route.DISPLAY, settings = base.copy(lang = Lang.AR))
     @Test fun english() = shot("21_english_contacts") { Main(state(Tab.CONTACTS), base.copy(lang = Lang.EN)) }
     @Test fun englishKeypad() = shot("21b_english_keypad_pixel_dark") { Main(state(Tab.KEYPAD) { number = "4155550" }, base.copy(lang = Lang.EN, theme = ThemeMode.DARK, keypadSkin = KeypadSkin.PIXEL)) }
-    @Test fun englishGregorian() = shot("21c_english_recents_gregorian") { Main(state(Tab.RECENTS), base.copy(lang = Lang.EN, jalali = false)) }
+    @Test fun englishGregorian() = shot("21c_english_recents_gregorian") { Main(state(Tab.RECENTS), base.copy(lang = Lang.EN, jalaliPref = false)) }
     @Test fun contactsFa() = shot("22_contacts_fa_sorted") { Main(state(Tab.CONTACTS)) }
     @Test fun urdu() = shot("23_urdu_settings_hub") { Main(state(Tab.RECENTS) { stack = listOf(Route.HOME, Route.SETTINGS) }, base.copy(lang = Lang.UR)) }
     @Test fun german() = page("23b_german_calls_settings", Route.SETTINGS, Route.CALLS, settings = base.copy(lang = Lang.DE))

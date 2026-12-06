@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.neondialer.app.i18n.Lang
+import com.neondialer.app.i18n.LangDefaults
 import com.neondialer.app.i18n.Strings
 import com.neondialer.app.logic.GestureMapping
 import com.neondialer.app.logic.SwipeAction
@@ -95,7 +96,12 @@ enum class AppIcon(val alias: String) {
 const val WALLPAPER_CUSTOM = -1
 
 data class SettingsState(
-    val lang: Lang = Lang.FA,
+    /** 1.0.1: English is the default UI language (Persian, RTL + Jalali, stays in the picker). */
+    val lang: Lang = LangDefaults.DEFAULT_LANG,
+    /** True when the user picked a language (stored `lang` key, from the in-app picker or Android's per-app language). */
+    val langExplicit: Boolean = false,
+    /** 1.0.1: the one-time "old forced fa per-app locale" clean-up has run (see [LangDefaults.bootstrap]). */
+    val langDefaultMigrated: Boolean = false,
     val theme: ThemeMode = ThemeMode.LIGHT,
     val style: UiStyle = UiStyle.GLASS,
     val accent: Int = 0,
@@ -104,7 +110,8 @@ data class SettingsState(
     val fontSize: FontSize = FontSize.MEDIUM,
     val customFont: String? = null,
     val pageAnimations: Boolean = true,
-    val jalali: Boolean = true,
+    /** The user's calendar choice; null = never chosen → follows the language (Jalali for Persian, Gregorian otherwise). */
+    val jalaliPref: Boolean? = null,
     val showCallerInfo: Boolean = true,
     val showSearchBar: Boolean = true,
     val showNumbers: Boolean = true,
@@ -138,6 +145,9 @@ data class SettingsState(
     val onboarded: Boolean = false,
 ) {
     val strings: Strings get() = Strings.of(lang)
+
+    /** Calendar actually used for dates. */
+    val jalali: Boolean get() = LangDefaults.jalaliFor(lang, jalaliPref)
 
     companion object {
         val DEFAULT_CALL_BUTTONS = listOf(
@@ -194,6 +204,8 @@ class AppSettings private constructor(context: Context) {
         val nav = p.enumList(K_NAV, d.navTabs).takeIf { it.size >= 2 } ?: d.navTabs
         return SettingsState(
             lang = Lang.fromTag(p[stringPreferencesKey(K_LANG)]) ?: p.enum(K_LANG, d.lang),
+            langExplicit = p[stringPreferencesKey(K_LANG)]?.let { Lang.fromTag(it) ?: enumValues<Lang>().firstOrNull { l -> l.name == it } } != null,
+            langDefaultMigrated = p[booleanPreferencesKey(K_LANG_DEFAULT_V101)] ?: false,
             theme = p.enum(K_THEME, d.theme),
             style = p.enum(K_STYLE, d.style),
             accent = p[intPreferencesKey(K_ACCENT)] ?: d.accent,
@@ -202,7 +214,7 @@ class AppSettings private constructor(context: Context) {
             fontSize = p.enum(K_FONT_SIZE, d.fontSize),
             customFont = p[stringPreferencesKey(K_FONT)],
             pageAnimations = p[booleanPreferencesKey(K_ANIM)] ?: d.pageAnimations,
-            jalali = p[booleanPreferencesKey(K_JALALI)] ?: d.jalali,
+            jalaliPref = p[booleanPreferencesKey(K_JALALI)],
             showCallerInfo = p[booleanPreferencesKey(K_CALLER_INFO)] ?: d.showCallerInfo,
             showSearchBar = p[booleanPreferencesKey(K_SEARCH)] ?: d.showSearchBar,
             showNumbers = p[booleanPreferencesKey(K_NUMBERS)] ?: d.showNumbers,
@@ -244,7 +256,11 @@ class AppSettings private constructor(context: Context) {
         update(persist)
     }
 
-    fun setLang(l: Lang) = set({ it.copy(lang = l) }) { str(K_LANG, l.tag) }
+    fun setLang(l: Lang) = set({ it.copy(lang = l, langExplicit = true) }) { str(K_LANG, l.tag) }
+    fun setLangDefaultMigrated() {
+        if (_state.value.langDefaultMigrated) return
+        set({ it.copy(langDefaultMigrated = true) }) { this[booleanPreferencesKey(K_LANG_DEFAULT_V101)] = true }
+    }
     fun setTheme(t: ThemeMode) = set({ it.copy(theme = t) }) { str(K_THEME, t.name) }
     fun setStyle(s: UiStyle) = set({ it.copy(style = s, accent = 0) }) { str(K_STYLE, s.name); this[intPreferencesKey(K_ACCENT)] = 0 }
     fun setAccent(i: Int) = set({ it.copy(accent = i) }) { this[intPreferencesKey(K_ACCENT)] = i }
@@ -253,7 +269,7 @@ class AppSettings private constructor(context: Context) {
     fun setFontSize(f: FontSize) = set({ it.copy(fontSize = f) }) { str(K_FONT_SIZE, f.name) }
     fun setCustomFont(path: String?) = set({ it.copy(customFont = path) }) { str(K_FONT, path) }
     fun setPageAnimations(v: Boolean) = set({ it.copy(pageAnimations = v) }) { this[booleanPreferencesKey(K_ANIM)] = v }
-    fun setJalali(v: Boolean) = set({ it.copy(jalali = v) }) { this[booleanPreferencesKey(K_JALALI)] = v }
+    fun setJalali(v: Boolean) = set({ it.copy(jalaliPref = v) }) { this[booleanPreferencesKey(K_JALALI)] = v }
     fun setShowCallerInfo(v: Boolean) = set({ it.copy(showCallerInfo = v) }) { this[booleanPreferencesKey(K_CALLER_INFO)] = v }
     fun setShowSearchBar(v: Boolean) = set({ it.copy(showSearchBar = v) }) { this[booleanPreferencesKey(K_SEARCH)] = v }
     fun setShowNumbers(v: Boolean) = set({ it.copy(showNumbers = v) }) { this[booleanPreferencesKey(K_NUMBERS)] = v }
@@ -309,6 +325,7 @@ class AppSettings private constructor(context: Context) {
         private const val K_FONT = "custom_font"
         private const val K_ANIM = "page_animations"
         private const val K_JALALI = "jalali"
+        private const val K_LANG_DEFAULT_V101 = "lang_default_en_v101"
         private const val K_CALLER_INFO = "show_caller_info"
         private const val K_SEARCH = "show_search"
         private const val K_NUMBERS = "show_numbers"

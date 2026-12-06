@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-12-06
+
+- **English is now the default language.** On a fresh install (or if you never picked a language) the app opens in English: left-to-right, Western digits, Gregorian dates.
+- Persian (فارسی) is still available in Settings › Language (or Android's per-app language settings), with its right-to-left layout, Persian digits and Jalali (Solar Hijri) dates.
+- If you already chose a language yourself, it is kept. If you never touched the calendar setting, dates follow the language (Jalali for Persian, Gregorian otherwise); a calendar you chose yourself is kept.
+- versionCode 7 — installs over 1.0.0 (same signing key).
+
 ## 1.0.0 — 2026-12-05 · first public release
 
 First public release of **Neon Dialer (نئون تماس)** — a native Kotlin + Jetpack Compose phone app for Android 10+.

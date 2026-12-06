@@ -283,4 +283,4 @@ class Strings(val lang: Lang, r: Resources) {
     }
 }
 
-val LocalStrings = staticCompositionLocalOf { Strings.of(Lang.FA) }
+val LocalStrings = staticCompositionLocalOf { Strings.of(Lang.EN) }

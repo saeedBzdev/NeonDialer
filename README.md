@@ -7,7 +7,7 @@
 **برنامهٔ تلفن و شماره‌گیر شیشه‌ای برای اندروید**<br>
 **A liquid-glass phone & dialer app for Android**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.0.1-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Android%2010%2B%20%28API%2029%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Kotlin](https://img.shields.io/badge/Kotlin%20%2B%20Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/compose)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff4081?style=flat-square)](LICENSE)
@@ -25,7 +25,7 @@
 
 ## فارسی
 
-**نئون تماس** یک برنامهٔ تلفن کامل برای اندروید است که جایگزین شماره‌گیر پیش‌فرض گوشی می‌شود: تماس‌های ورودی و خروجی، صفحهٔ تماس، تاریخچه، مخاطبین و علاقه‌مندی‌ها را با طراحی «شیشهٔ مایع» به سبک iOS 26 ارائه می‌دهد. کاملاً بومی و با Kotlin و Jetpack Compose ساخته شده، فارسی زبان پیش‌فرض آن است (راست‌به‌چپ و تاریخ شمسی) و به ۱۱ زبان در دسترس است. بدون دسترسی اینترنت و بدون هیچ‌گونه ردیابی.
+**نئون تماس** یک برنامهٔ تلفن کامل برای اندروید است که جایگزین شماره‌گیر پیش‌فرض گوشی می‌شود: تماس‌های ورودی و خروجی، صفحهٔ تماس، تاریخچه، مخاطبین و علاقه‌مندی‌ها را با طراحی «شیشهٔ مایع» به سبک iOS 26 ارائه می‌دهد. کاملاً بومی و با Kotlin و Jetpack Compose ساخته شده، زبان پیش‌فرض آن انگلیسی است (فارسی، با راست‌به‌چپ و تاریخ شمسی، در دسترس است) و در مجموع به ۱۱ زبان در دسترس است. بدون دسترسی اینترنت و بدون هیچ‌گونه ردیابی.
 
 ### ✨ امکانات
 
@@ -45,7 +45,7 @@
 - 📲 **تماس ورودی تمام‌صفحه یا بنری**
 - 🖼️ **پس‌زمینهٔ صفحهٔ تماس**: مات، عکس شخصی (مات‌شده) یا والپیپرهای داخلی
 - 🌈 **رنگ پس‌زمینهٔ اخیر و مخاطبین**: مات، خاکستری، کرم، نعنایی، آبی آسمانی، اسطوخودوسی، صورتی، گرافیت، AMOLED و شیشهٔ مایع
-- 🌍 **۱۱ زبان**: فارسی (پیش‌فرض، راست‌به‌چپ، اعداد فارسی و **تاریخ شمسی**)، English، Deutsch، العربية، हिन्दी، 简体中文، 한국어، Français، 日本語، اردو، پښتو
+- 🌍 **۱۱ زبان**: English (پیش‌فرض)، فارسی (راست‌به‌چپ، اعداد فارسی و **تاریخ شمسی**)، Deutsch، العربية، हिन्दी، 简体中文، 한국어، Français، 日本語، اردو، پښتو
 - 👋 **ژست‌ها**: کشیدن ردیف‌ها به چپ/راست برای تماس، پیامک، حذف یا مسدود کردن
 - 🔦 **هشدار چشمک فلاش** هنگام زنگ خوردن
 - 🖌️ **۷ آیکون برنامه** قابل انتخاب (پیش‌فرض: شیشهٔ سفید)
@@ -62,7 +62,7 @@
 
 ### ⬇️ دانلود
 
-آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.0.apk`) و نصب کنید.
+آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.1.apk`) و نصب کنید.
 
 **پیش‌نیاز:** اندروید ۱۰ (API 29) یا بالاتر. فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
 
@@ -99,7 +99,7 @@ cd NeonDialer
 
 ## English
 
-**Neon Dialer** is a full phone app for Android that replaces your default dialer: incoming and outgoing calls, the in-call screen, recents, contacts and favorites, all in an iOS 26-style "liquid glass" design. It is fully native (Kotlin + Jetpack Compose), Persian by default (RTL, Jalali dates) and available in 11 languages. No internet permission, no tracking.
+**Neon Dialer** is a full phone app for Android that replaces your default dialer: incoming and outgoing calls, the in-call screen, recents, contacts and favorites, all in an iOS 26-style "liquid glass" design. It is fully native (Kotlin + Jetpack Compose), English by default (Persian, with RTL & Jalali dates, available) and available in 11 languages. No internet permission, no tracking.
 
 ### ✨ Features
 
@@ -119,7 +119,7 @@ cd NeonDialer
 - 📲 **Full-screen or banner** incoming calls
 - 🖼️ **In-call backgrounds** – matte, your own (blurred) photo or built-in wallpapers
 - 🌈 **Recents / Contacts background colours** – matte, light grey, warm beige, mint, sky blue, lavender, pink, graphite, AMOLED and liquid glass
-- 🌍 **11 languages** – فارسی (default, RTL, Persian digits and **Jalali dates**), English, Deutsch, العربية, हिन्दी, 简体中文, 한국어, Français, 日本語, اردو, پښتو
+- 🌍 **11 languages** – English (default), فارسی (RTL, Persian digits and **Jalali dates**), Deutsch, العربية, हिन्दी, 简体中文, 한국어, Français, 日本語, اردو, پښتو
 - 👋 **Gestures** – swipe list rows left/right to call, message, delete or block
 - 🔦 **Flash alert** while ringing
 - 🖌️ **7 app icons** to choose from (default: glass white)
@@ -131,7 +131,7 @@ See the [screenshot table above](#-تصاویر) — keypad (Liquid Glass), in-c
 
 ### ⬇️ Download
 
-Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.0.0.apk`).
+Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.0.1.apk`).
 
 **Requirements:** Android 10 (API 29) or newer. The APK is **universal** (all CPU architectures).
 

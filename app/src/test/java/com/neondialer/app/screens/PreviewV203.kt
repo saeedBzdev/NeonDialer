@@ -96,7 +96,7 @@ class PreviewV203 {
         block()
     }
 
-    private val base = SettingsState(onboarded = true)
+    private val base = SettingsState(onboarded = true, lang = Lang.FA) // previews are the Persian (RTL/Jalali) set; default is EN since 1.0.1
 
     private fun shot(name: String, allWindows: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent { CompositionLocalProvider(LocalAnimate provides false) { content() } }

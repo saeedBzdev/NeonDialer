@@ -114,7 +114,7 @@ class Strings(val lang: Lang, r: Resources) {
     }
 }
 
-val LocalStrings = staticCompositionLocalOf { Strings.of(Lang.FA) }
+val LocalStrings = staticCompositionLocalOf { Strings.of(Lang.EN) }
 ''' % ('\n'.join(props), replies)
     open(KT, 'w', encoding='utf-8').write(kt)
 
