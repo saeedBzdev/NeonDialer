@@ -7,13 +7,13 @@
 **برنامهٔ تلفن و شماره‌گیر شیشه‌ای برای اندروید**<br>
 **A liquid-glass phone & dialer app for Android**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-00e5ff?style=flat-square)](https://github.com/saeedBzdev/Neon-Dialer/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-Android%2010%2B%20%28API%2029%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/Neon-Dialer/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.0.0-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Android%2010%2B%20%28API%2029%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Kotlin](https://img.shields.io/badge/Kotlin%20%2B%20Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/compose)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff4081?style=flat-square)](LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-@saeedbzdev-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/saeedbzdev)
 
-[**⬇️ دانلود آخرین نسخه / Download latest APK**](https://github.com/saeedBzdev/Neon-Dialer/releases/latest)
+[**⬇️ دانلود آخرین نسخه / Download latest APK**](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 
 [فارسی](#فارسی) · [English](#english)
 
@@ -62,7 +62,7 @@
 
 ### ⬇️ دانلود
 
-آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/Neon-Dialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.0.apk`) و نصب کنید.
+آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.0.apk`) و نصب کنید.
 
 **پیش‌نیاز:** اندروید ۱۰ (API 29) یا بالاتر. فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
 
@@ -77,7 +77,7 @@
 </div>
 
 ```bash
-git clone https://github.com/saeedBzdev/Neon-Dialer.git
+git clone https://github.com/saeedBzdev/NeonDialer.git
 cd Neon-Dialer
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
@@ -91,7 +91,7 @@ cd Neon-Dialer
 
 طراحی و توسعه: **Saeed Bz** ([@saeedBzdev](https://github.com/saeedBzdev)) · تلگرام: [@saeedbzdev](https://t.me/saeedbzdev)
 
-گزارش مشکل یا پیشنهاد: [Issues](https://github.com/saeedBzdev/Neon-Dialer/issues)
+گزارش مشکل یا پیشنهاد: [Issues](https://github.com/saeedBzdev/NeonDialer/issues)
 
 </div>
 
@@ -131,7 +131,7 @@ See the [screenshot table above](#-تصاویر) — keypad (Liquid Glass), in-c
 
 ### ⬇️ Download
 
-Get the latest APK from [**Releases**](https://github.com/saeedBzdev/Neon-Dialer/releases/latest) (`NeonDialer-v1.0.0.apk`).
+Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.0.0.apk`).
 
 **Requirements:** Android 10 (API 29) or newer. The APK is **universal** (all CPU architectures).
 
@@ -144,7 +144,7 @@ On first launch, set Neon Dialer as your **default phone app**.
 Full guide: [docs/BUILDING.md](docs/BUILDING.md). Quick start (needs **JDK 17** and the Android SDK):
 
 ```bash
-git clone https://github.com/saeedBzdev/Neon-Dialer.git
+git clone https://github.com/saeedBzdev/NeonDialer.git
 cd Neon-Dialer
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
@@ -172,7 +172,7 @@ cd Neon-Dialer
 
 Designed & developed by **Saeed Bz** ([@saeedBzdev](https://github.com/saeedBzdev)) · Telegram: [@saeedbzdev](https://t.me/saeedbzdev)
 
-Bugs & ideas: [open an issue](https://github.com/saeedBzdev/Neon-Dialer/issues/new/choose).
+Bugs & ideas: [open an issue](https://github.com/saeedBzdev/NeonDialer/issues/new/choose).
 
 ### 📄 License
 
