@@ -53,7 +53,12 @@
 
 ### 📸 تصاویر
 
-<!-- screenshots coming soon -->
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/keypad.jpg" width="240" alt="صفحه‌کلید"> | <img src="docs/screenshots/in_call.jpg" width="240" alt="صفحه تماس"> | <img src="docs/screenshots/recents.jpg" width="240" alt="تماس‌های اخیر"> |
+| صفحه‌کلید · Liquid Glass | صفحه تماس | تماس‌های اخیر |
+| <img src="docs/screenshots/settings_calls.jpg" width="240" alt="تنظیمات تماس"> | <img src="docs/screenshots/settings_display.jpg" width="240" alt="تنظیمات نمایش"> | |
+| تنظیمات تماس · سبک پاسخ | تنظیمات نمایش · تم و دکمه‌ها | |
 
 ### ⬇️ دانلود
 
@@ -122,7 +127,7 @@ cd Neon-Dialer
 
 ### 📸 Screenshots
 
-<!-- screenshots coming soon -->
+See the [screenshot table above](#-تصاویر) — keypad (Liquid Glass), in-call screen, recents, call settings (answer styles) and display settings (themes & in-call button styles).
 
 ### ⬇️ Download
 
