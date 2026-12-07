@@ -254,6 +254,7 @@
     <string name="lb_pink">분홍</string>
     <string name="lb_graphite">다크 그래파이트</string>
     <string name="lb_amoled">AMOLED 블랙</string>
+    <string name="lb_premium_glass">프리미엄 글래스</string>
     <string name="keypad_size">키패드 크기</string>
     <string name="keypad_font">키패드 글꼴</string>
     <string name="kf_auto">스타일 기본값</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">도트 매트릭스</string>
     <string name="kf_custom">가져온 글꼴</string>
     <string name="kf_custom_hint">먼저 디스플레이 › 사용자 글꼴에서 글꼴을 가져오세요</string>
+    <string name="search_recents">최근 통화 검색</string>
+    <string name="no_search_results">결과 없음</string>
 </resources>

@@ -242,7 +242,11 @@ fun LiquidLensBar(
             Box(
                 Modifier.fillMaxWidth().height(pillH).align(Alignment.Center)
                     .shadow(18.dp, RoundedCornerShape(50), ambientColor = g.shadow, spotColor = g.shadow)
-                    .glass(RoundedCornerShape(50), strong = true),
+                    .glass(
+                        RoundedCornerShape(50), strong = true,
+                        // Premium Glass: clearer frosted tint so the blurred content reads through the dock
+                        tint = if (com.neondialer.app.ui.theme.LocalPremiumGlass.current) com.neondialer.app.ui.theme.premiumChromeTint(g.dark) else null,
+                    ),
             )
             // 2. items in the normal colour, hidden under the lens
             LensRow(n, pillH, pad, Modifier.drawWithContent { clipPath(lensPath, ClipOp.Difference) { this@drawWithContent.drawContent() } }) { i ->

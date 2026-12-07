@@ -254,6 +254,7 @@
     <string name="lb_pink">गुलाबी</string>
     <string name="lb_graphite">गहरा ग्रेफ़ाइट</string>
     <string name="lb_amoled">AMOLED काला</string>
+    <string name="lb_premium_glass">प्रीमियम ग्लास</string>
     <string name="keypad_size">कीपैड का आकार</string>
     <string name="keypad_font">कीपैड फ़ॉन्ट</string>
     <string name="kf_auto">शैली डिफ़ॉल्ट</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">डॉट मैट्रिक्स</string>
     <string name="kf_custom">आयात किया फ़ॉन्ट</string>
     <string name="kf_custom_hint">पहले डिस्प्ले › कस्टम फ़ॉन्ट में फ़ॉन्ट आयात करें</string>
+    <string name="search_recents">हाल की कॉल खोजें</string>
+    <string name="no_search_results">कोई परिणाम नहीं</string>
 </resources>

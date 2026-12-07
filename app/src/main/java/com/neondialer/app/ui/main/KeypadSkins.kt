@@ -55,6 +55,7 @@ import com.neondialer.app.ui.theme.LocalSettings
 import com.neondialer.app.ui.theme.Vazirmatn
 import com.neondialer.app.ui.theme.liquidRim
 import com.neondialer.app.ui.theme.softShadow
+import com.neondialer.app.ui.theme.premiumGlassButton
 import androidx.compose.ui.text.font.Font
 import java.io.File
 import com.neondialer.app.logic.T9
@@ -100,6 +101,8 @@ fun SkinnedKeypad(
             KeypadSkin.HUAWEI -> HuaweiPad(persian, compact, keySize, showBackspace, labels, cb)
             KeypadSkin.NOTHING -> NothingPad(persian, compact, keySize, showBackspace, labels, cb)
             KeypadSkin.CLASSIC -> ClassicPad(persian, compact, keySize, showBackspace, labels, cb)
+            // 1.1.0: iOS layout with Premium Glass keys (translucent 30 dp blur + bright rim)
+            KeypadSkin.PREMIUM_GLASS -> IosPad(persian, compact, keySize, showBackspace, labels, cb, premium = true)
         }
     }
 }
@@ -143,7 +146,7 @@ private fun Backspace(size: Dp, label: String, tint: Color, cb: PadCallbacks) {
 // ----------------------------------------------------------------- iOS
 
 @Composable
-private fun IosPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks) {
+private fun IosPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, premium: Boolean = false) {
     val g = LocalGlass.current
     val size = keySize + 6.dp
     val hGap = if (compact) 22.dp else 28.dp
@@ -151,7 +154,7 @@ private fun IosPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Bo
         KEYS.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(hGap)) {
                 row.forEach { k ->
-                    LiquidGlassKey(size, k.toString(), onClick = { cb.onKey(k) }, onLongClick = longFor(k, cb)) {
+                    LiquidGlassKey(size, k.toString(), onClick = { cb.onKey(k) }, onLongClick = longFor(k, cb), premium = premium) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             KeyDigit(k, size, g.text, FontWeight.Normal, (size.value * 0.44f).sp, (size.value * 0.48f).sp, skinFamily = FontFamily.Default)
                             val l = T9.lettersFor(k, persian)
@@ -169,12 +172,12 @@ private fun IosPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Bo
         Row(horizontalArrangement = Arrangement.spacedBy(hGap), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.size(size))
             // glossy green liquid-glass call key
-            LiquidGlassKey(size, labels.first, onClick = cb.onCall, colored = IosGreen) {
+            LiquidGlassKey(size, labels.first, onClick = cb.onCall, colored = IosGreen, premium = premium) {
                 Icon(Icons.Rounded.Call, labels.first, tint = Color.White, modifier = Modifier.size(size * 0.42f))
             }
             Box(Modifier.size(size), contentAlignment = Alignment.Center) {
                 if (showBack) {
-                    LiquidGlassKey(size * 0.78f, labels.second, onClick = cb.onBackspace, onLongClick = cb.onClear) {
+                    LiquidGlassKey(size * 0.78f, labels.second, onClick = cb.onBackspace, onLongClick = cb.onClear, premium = premium) {
                         Icon(Icons.AutoMirrored.Rounded.Backspace, labels.second, tint = g.text.copy(alpha = 0.85f), modifier = Modifier.size(size * 0.30f))
                     }
                 }
@@ -197,12 +200,23 @@ fun LiquidGlassKey(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     colored: Color? = null,
+    premium: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val g = LocalGlass.current
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.5f, stiffness = 700f), label = "gk")
+    if (premium) {
+        Box(
+            Modifier.size(size).scale(sc)
+                .softShadow(CircleShape, colored?.copy(alpha = 0.36f) ?: if (g.dark) Color.Black.copy(alpha = 0.42f) else Color(0xFF1C2340).copy(alpha = 0.14f), blur = 14.dp, dy = 4.dp)
+                .premiumGlassButton(CircleShape, pressed = pressed, tint = colored?.copy(alpha = 0.82f))
+                .combinedClickable(src, null, role = Role.Button, onClickLabel = label, onLongClick = onLongClick, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+        return
+    }
     val shadow = when {
         colored != null -> colored.copy(alpha = 0.40f)
         g.dark -> Color.Black.copy(alpha = 0.45f)

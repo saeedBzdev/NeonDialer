@@ -254,6 +254,7 @@
     <string name="lb_pink">Rosa</string>
     <string name="lb_graphite">Dunkles Graphit</string>
     <string name="lb_amoled">AMOLED-Schwarz</string>
+    <string name="lb_premium_glass">Premium-Glas</string>
     <string name="keypad_size">Tastaturgröße</string>
     <string name="keypad_font">Tastatur-Schrift</string>
     <string name="kf_auto">Stil-Standard</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">Punktmatrix</string>
     <string name="kf_custom">Importierte Schrift</string>
     <string name="kf_custom_hint">Zuerst unter Anzeige › Eigene Schrift eine Schrift importieren</string>
+    <string name="search_recents">Anrufliste durchsuchen</string>
+    <string name="no_search_results">Keine Ergebnisse</string>
 </resources>

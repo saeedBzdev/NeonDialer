@@ -254,6 +254,7 @@
     <string name="lb_pink">وردي</string>
     <string name="lb_graphite">جرافيت داكن</string>
     <string name="lb_amoled">أسود AMOLED</string>
+    <string name="lb_premium_glass">زجاج فاخر</string>
     <string name="keypad_size">حجم لوحة المفاتيح</string>
     <string name="keypad_font">خط لوحة المفاتيح</string>
     <string name="kf_auto">افتراضي النمط</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">مصفوفة نقطية</string>
     <string name="kf_custom">الخط المستورد</string>
     <string name="kf_custom_hint">استورد خطًا أولًا من العرض › خط مخصص</string>
+    <string name="search_recents">البحث في المكالمات الأخيرة</string>
+    <string name="no_search_results">لا توجد نتائج</string>
 </resources>

@@ -262,6 +262,7 @@ class Strings(val lang: Lang, r: Resources) {
     val lbPink: String = r.getString(R.string.lb_pink)
     val lbGraphite: String = r.getString(R.string.lb_graphite)
     val lbAmoled: String = r.getString(R.string.lb_amoled)
+    val lbPremiumGlass: String = r.getString(R.string.lb_premium_glass)
     val keypadSize: String = r.getString(R.string.keypad_size)
     val keypadFont: String = r.getString(R.string.keypad_font)
     val kfAuto: String = r.getString(R.string.kf_auto)
@@ -273,6 +274,8 @@ class Strings(val lang: Lang, r: Resources) {
     val kfDot: String = r.getString(R.string.kf_dot)
     val kfCustom: String = r.getString(R.string.kf_custom)
     val kfCustomHint: String = r.getString(R.string.kf_custom_hint)
+    val searchRecents: String = r.getString(R.string.search_recents)
+    val noSearchResults: String = r.getString(R.string.no_search_results)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */

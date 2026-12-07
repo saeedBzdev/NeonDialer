@@ -187,6 +187,11 @@ object CallManager {
         }
     }
 
+    /** Re-evaluates the call notification (e.g. the incoming screen became visible / hidden). */
+    fun refreshNotification() {
+        service?.let { CallNotifier.update(it, _calls.value) }
+    }
+
     fun publish() {
         val list = topLevel().mapNotNull { snapshot(it) }
             .sortedWith(compareBy<CallUi>({ !it.isRinging }, { !(it.isActive || it.isDialing) }))

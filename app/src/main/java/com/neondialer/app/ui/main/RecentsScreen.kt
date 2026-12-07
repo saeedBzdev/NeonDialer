@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.CallReceived
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Voicemail
 import androidx.compose.material3.Icon
@@ -77,14 +78,22 @@ private sealed interface RecentItem {
 }
 
 @Composable
-fun RecentsScreen(state: DialerState, actions: DialerActions, bottomPadding: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+fun RecentsScreen(
+    state: DialerState, actions: DialerActions, bottomPadding: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier,
+    topInset: androidx.compose.ui.unit.Dp = 0.dp, showFilter: Boolean = true,
+) {
     val s = LocalStrings.current
     val settings = com.neondialer.app.ui.theme.LocalSettings.current
     val missedOnly = state.missedOnly
+    val query = state.recentsQuery
+    // number -> contact, built once instead of a linear scan per row on every recomposition
+    val contactIndex = remember(state.contacts) { ContactIndex(state.contacts) }
     // Flattened once per data change: every call group is its own lazy item with a stable key,
     // so only visible rows compose and a new call does not recompose the whole section.
-    val items = remember(state.calls, missedOnly, state.nowMs) {
-        val src = if (missedOnly) state.calls.filter { it.type == CallType.MISSED } else state.calls
+    val items = remember(state.calls, missedOnly, state.nowMs, query, contactIndex) {
+        val typed = if (missedOnly) state.calls.filter { it.type == CallType.MISSED } else state.calls
+        // 1.1.0 search: contact / cached name or number, Persian & English digits alike
+        val src = com.neondialer.app.logic.CallSearch.filter(typed, query) { n -> contactIndex.find(n)?.name }
         buildList<RecentItem> {
             CallGrouping.sections(src, state.nowMs).forEach { sec ->
                 add(RecentItem.Header(sec.bucket, "h_${sec.bucket}_${sec.groups.firstOrNull()?.key}"))
@@ -92,18 +101,20 @@ fun RecentsScreen(state: DialerState, actions: DialerActions, bottomPadding: and
             }
         }
     }
-    // number -> contact, built once instead of a linear scan per row on every recomposition
-    val contactIndex = remember(state.contacts) { ContactIndex(state.contacts) }
-    val filterH = 48.dp
+    val filterH = if (showFilter) 48.dp else 0.dp
     Box(modifier.fillMaxSize()) {
         when {
-            !state.hasCallLogPermission -> EmptyState(Icons.Rounded.History, s.permissionsNeeded, Modifier.padding(top = filterH + 8.dp)) {
+            !state.hasCallLogPermission -> EmptyState(Icons.Rounded.History, s.permissionsNeeded, Modifier.padding(top = topInset + filterH + 8.dp)) {
                 GlassPillButton(s.grant, { actions.requestPermissions() })
             }
-            items.isEmpty() -> EmptyState(Icons.Rounded.History, s.noRecents, Modifier.padding(top = filterH + 40.dp))
+            items.isEmpty() -> EmptyState(
+                if (query.isBlank()) Icons.Rounded.History else Icons.Rounded.Search,
+                if (query.isBlank()) s.noRecents else s.noSearchResults,
+                Modifier.padding(top = topInset + filterH + 40.dp),
+            )
             else -> LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = filterH + 6.dp, bottom = bottomPadding),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = topInset + filterH + 6.dp, bottom = bottomPadding),
             ) {
                 items(items, key = { it.key }, contentType = { if (it is RecentItem.Header) 0 else 1 }) { item ->
                     when (item) {
@@ -111,6 +122,7 @@ fun RecentsScreen(state: DialerState, actions: DialerActions, bottomPadding: and
                         is RecentItem.Row -> {
                             val g = item.group
                             val hasNumber = g.number.isNotBlank()
+                            val contact = remember(g.number, contactIndex) { if (hasNumber) contactIndex.find(g.number) else null }
                             val corner = 24.dp
                             val top = if (item.first) corner else 0.dp
                             val bottom = if (item.last) corner else 0.dp
@@ -121,7 +133,7 @@ fun RecentsScreen(state: DialerState, actions: DialerActions, bottomPadding: and
                                 shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
                             ) {
                                 RecentRow(
-                                    group = g, contact = if (hasNumber) contactIndex.find(g.number) else null,
+                                    group = g, contact = contact,
                                     nowMs = state.nowMs, blocked = state.isBlocked(g.number), first = item.first, last = item.last,
                                     onTap = {
                                         when (GestureMapping.tap(settings.tapAction, hasNumber)) {
@@ -138,7 +150,7 @@ fun RecentsScreen(state: DialerState, actions: DialerActions, bottomPadding: and
             }
         }
         // Floating, centred "All / Missed" pill with the same glass lens as the bottom dock.
-        RecentsFilter(missedOnly, { state.missedOnly = it }, Modifier.align(Alignment.TopCenter).padding(top = 2.dp))
+        if (showFilter) RecentsFilter(missedOnly, { state.missedOnly = it }, Modifier.align(Alignment.TopCenter).padding(top = topInset + 2.dp))
     }
 }
 

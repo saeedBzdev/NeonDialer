@@ -146,6 +146,19 @@ class InCallActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // The incoming screen is on: swap a heads-up ringing notification for the quiet one.
+        AppVisibility.inCallVisible = true
+        CallManager.refreshNotification()
+    }
+
+    override fun onStop() {
+        AppVisibility.inCallVisible = false
+        CallManager.refreshNotification()
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         AppVisibility.inForeground = true

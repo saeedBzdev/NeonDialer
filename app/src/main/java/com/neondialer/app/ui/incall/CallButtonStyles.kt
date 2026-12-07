@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.neondialer.app.data.InCallButtonStyle
+import com.neondialer.app.ui.theme.premiumGlassButton
 import com.neondialer.app.ui.theme.GlassCircleButton
 import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.glass
@@ -75,6 +76,7 @@ fun inCallStyleName(s: InCallButtonStyle, strings: com.neondialer.app.i18n.Strin
     InCallButtonStyle.CLASSIC -> strings.inCallStyleClassic
     InCallButtonStyle.HARMONY -> "HarmonyOS"
     InCallButtonStyle.NOTHING -> "Nothing"
+    InCallButtonStyle.PREMIUM_GLASS -> strings.lbPremiumGlass
 }
 
 /** Foreground, its inverse (icon on a selected button) and darkness of the current call palette. */
@@ -99,7 +101,7 @@ fun CallButtonGrid(style: InCallButtonStyle, buttons: List<CallBtnSpec>, small: 
         return
     }
     val rowGap = when (style) {
-        InCallButtonStyle.CLASSIC, InCallButtonStyle.IOS26 -> if (small) 14.dp else 22.dp
+        InCallButtonStyle.CLASSIC, InCallButtonStyle.IOS26, InCallButtonStyle.PREMIUM_GLASS -> if (small) 14.dp else 22.dp
         InCallButtonStyle.HARMONY -> if (small) 16.dp else 26.dp
         InCallButtonStyle.NOTHING -> if (small) 14.dp else 22.dp
     }
@@ -111,6 +113,7 @@ fun CallButtonGrid(style: InCallButtonStyle, buttons: List<CallBtnSpec>, small: 
                         InCallButtonStyle.IOS26, InCallButtonStyle.CLASSIC -> IosButton(b, small, shape)
                         InCallButtonStyle.HARMONY -> HarmonyButton(b, small)
                         InCallButtonStyle.NOTHING -> NothingButton(b, small)
+                        InCallButtonStyle.PREMIUM_GLASS -> PremiumGlassButton(b, small, shape)
                     }
                 }
                 // keep a short last row aligned to the same columns
@@ -135,6 +138,14 @@ fun EndCallButton(style: InCallButtonStyle, small: Boolean, label: String, onCli
                     .clip(CircleShape)
                     .background(Brush.verticalGradient(listOf(Color(0xFFFF5A4F), IosRed, Color(0xFFE5261C))))
                     .liquidRim(CircleShape, dark = true, strength = if (pressed) 1f else 0.85f),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
+        }
+        InCallButtonStyle.PREMIUM_GLASS -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
+            Box(
+                Modifier.fillMaxSize()
+                    .softShadow(CircleShape, IosRed.copy(alpha = 0.38f), blur = 16.dp, dy = 5.dp)
+                    .premiumGlassButton(CircleShape, pressed = pressed, tint = IosRed.copy(alpha = 0.80f)),
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
         }
@@ -215,6 +226,36 @@ private fun IosButton(b: CallBtnSpec, small: Boolean, shape: Shape) {
                     tint = when {
                         !b.enabled -> fg.copy(alpha = 0.35f)
                         b.selected -> inv
+                        else -> fg
+                    },
+                )
+            }
+        }
+        ButtonLabel(b.label, b.enabled, w, fg.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium)
+    }
+}
+
+// ---------------------------------------------------------------- Premium Glass (1.1.0)
+
+/** Translucent, strongly blurred glass button with a bright rim (same glass as the Premium Glass theme). */
+@Composable
+private fun PremiumGlassButton(b: CallBtnSpec, small: Boolean, shape: Shape) {
+    val (fg, _, dark) = callColors()
+    val size = if (small) 66.dp else 76.dp
+    val w = if (small) 84.dp else 96.dp
+    Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
+        PressableCircle(b.onClick, b.label, size, enabled = b.enabled) { pressed ->
+            Box(
+                Modifier.fillMaxSize()
+                    .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.30f else 0.12f), blur = 16.dp, dy = 5.dp)
+                    .premiumGlassButton(shape, pressed = pressed, selected = b.selected),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    b.icon, null, modifier = Modifier.size(size * 0.40f),
+                    tint = when {
+                        !b.enabled -> fg.copy(alpha = 0.35f)
+                        b.selected -> Color(0xFF111114)
                         else -> fg
                     },
                 )

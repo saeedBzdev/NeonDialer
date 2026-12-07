@@ -90,7 +90,7 @@ fun filterContacts(contacts: List<Contact>, query: String): List<Contact> {
 }
 
 @Composable
-fun ContactsScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp, modifier: Modifier = Modifier) {
+fun ContactsScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp, modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
     val s = LocalStrings.current
     val settings = com.neondialer.app.ui.theme.LocalSettings.current
     val filtered = remember(state.contacts, state.contactQuery) { filterContacts(state.contacts, state.contactQuery) }
@@ -120,20 +120,19 @@ fun ContactsScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
+    // The search field lives in the tab header (1.1.0) so it stays in the Premium Glass top bar
+    // while the list scrolls under it ([topInset] = that bar's height; 0 on other backgrounds).
     Column(modifier.fillMaxSize()) {
-        if (settings.showSearchBar || state.searchOpen || state.contactQuery.isNotEmpty()) {
-            SearchField(state.contactQuery, { state.contactQuery = it }, s.searchContacts)
-        }
         when {
-            !state.hasContactsPermission -> EmptyState(Icons.Rounded.Contacts, s.permissionsNeeded) {
+            !state.hasContactsPermission -> EmptyState(Icons.Rounded.Contacts, s.permissionsNeeded, Modifier.padding(top = topInset)) {
                 GlassPillButton(s.grant, { actions.requestPermissions() })
             }
-            filtered.isEmpty() -> EmptyState(Icons.Rounded.Contacts, s.noContacts, Modifier.padding(top = 32.dp))
+            filtered.isEmpty() -> EmptyState(Icons.Rounded.Contacts, if (state.contactQuery.isBlank()) s.noContacts else s.noSearchResults, Modifier.padding(top = topInset + 32.dp))
             else -> Box(Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 14.dp, end = 34.dp, top = 4.dp, bottom = bottomPadding),
+                    contentPadding = PaddingValues(start = 14.dp, end = 34.dp, top = topInset + 4.dp, bottom = bottomPadding),
                 ) {
                     items(
                         items,
@@ -170,7 +169,7 @@ fun ContactsScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp
                 if (letters.size > 1) {
                     AlphabetIndex(
                         letters = letters,
-                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, bottom = bottomPadding / 2),
+                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, top = topInset, bottom = bottomPadding / 2),
                     ) { letter ->
                         val i = items.indexOfFirst { h -> h is ContactItem.Header && h.letter == letter }
                         if (i >= 0) scope.launch { listState.scrollToItem(i) }
@@ -181,8 +180,9 @@ fun ContactsScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp
     }
 }
 
+/** Glass search field shared by Contacts and Recents (shown in the tab header). */
 @Composable
-private fun SearchField(value: String, onChange: (String) -> Unit, hint: String) {
+internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String) {
     val g = LocalGlass.current
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
@@ -278,20 +278,20 @@ private fun AlphabetIndex(letters: List<String>, modifier: Modifier, onLetter: (
 }
 
 @Composable
-fun FavoritesScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp, modifier: Modifier = Modifier) {
+fun FavoritesScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp, modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
     val s = LocalStrings.current
     val settings = com.neondialer.app.ui.theme.LocalSettings.current
     val g = LocalGlass.current
     val favs = remember(state.contacts) { state.contacts.filter { it.starred } }
     when {
-        !state.hasContactsPermission -> EmptyState(Icons.Rounded.Star, s.permissionsNeeded, modifier) {
+        !state.hasContactsPermission -> EmptyState(Icons.Rounded.Star, s.permissionsNeeded, modifier.padding(top = topInset)) {
             GlassPillButton(s.grant, { actions.requestPermissions() })
         }
-        favs.isEmpty() -> EmptyState(Icons.Rounded.StarBorder, s.noFavorites, modifier.padding(top = 40.dp))
+        favs.isEmpty() -> EmptyState(Icons.Rounded.StarBorder, s.noFavorites, modifier.padding(top = topInset + 40.dp))
         else -> LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
             modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = bottomPadding),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = topInset + 8.dp, bottom = bottomPadding),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

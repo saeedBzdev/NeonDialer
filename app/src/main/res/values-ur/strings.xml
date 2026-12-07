@@ -254,6 +254,7 @@
     <string name="lb_pink">گلابی</string>
     <string name="lb_graphite">گہرا گریفائٹ</string>
     <string name="lb_amoled">AMOLED سیاہ</string>
+    <string name="lb_premium_glass">پریمیم گلاس</string>
     <string name="keypad_size">کی پیڈ کا سائز</string>
     <string name="keypad_font">کی پیڈ فونٹ</string>
     <string name="kf_auto">انداز کا ڈیفالٹ</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">ڈاٹ میٹرکس</string>
     <string name="kf_custom">درآمد شدہ فونٹ</string>
     <string name="kf_custom_hint">پہلے ڈسپلے › حسب منشا فونٹ میں فونٹ درآمد کریں</string>
+    <string name="search_recents">حالیہ کالیں تلاش کریں</string>
+    <string name="no_search_results">کوئی نتیجہ نہیں</string>
 </resources>

@@ -132,6 +132,7 @@ lbLavender|Lavender|اسطوخودوسی|Lavendel|خزامى|लैवेंड�
 lbPink|Pink|صورتی|Rosa|وردي|गुलाबी|粉色|분홍|Rose|ピンク|گلابی|ګلابي
 lbGraphite|Dark graphite|گرافیت تیره|Dunkles Graphit|جرافيت داكن|गहरा ग्रेफ़ाइट|深石墨|다크 그래파이트|Graphite foncé|ダークグラファイト|گہرا گریفائٹ|تیاره ګرافیت
 lbAmoled|AMOLED black|سیاه AMOLED|AMOLED-Schwarz|أسود AMOLED|AMOLED काला|AMOLED 纯黑|AMOLED 블랙|Noir AMOLED|AMOLED ブラック|AMOLED سیاہ|AMOLED تور
+lbPremiumGlass|Premium Glass|شیشهٔ پریمیوم|Premium-Glas|زجاج فاخر|प्रीमियम ग्लास|高级玻璃|프리미엄 글래스|Verre premium|プレミアムグラス|پریمیم گلاس|پریمیم ښیښه
 keypadSize|Keypad size|اندازهٔ صفحه‌کلید|Tastaturgröße|حجم لوحة المفاتيح|कीपैड का आकार|键盘大小|키패드 크기|Taille du clavier|キーパッドのサイズ|کی پیڈ کا سائز|د کیپډ کچه
 keypadFont|Keypad font|قلم صفحه‌کلید|Tastatur-Schrift|خط لوحة المفاتيح|कीपैड फ़ॉन्ट|键盘字体|키패드 글꼴|Police du clavier|キーパッドのフォント|کی پیڈ فونٹ|د کیپډ لیکبڼه
 kfAuto|Style default|پیش‌فرض سبک|Stil-Standard|افتراضي النمط|शैली डिफ़ॉल्ट|样式默认|스타일 기본값|Par défaut du style|スタイル既定|انداز کا ڈیفالٹ|د بڼې اصلي
@@ -143,3 +144,5 @@ kfMono|Monospace|تک‌فاصله|Monospace|أحادي المسافة|मोन
 kfDot|Dot matrix|نقطه‌ای|Punktmatrix|مصفوفة نقطية|डॉट मैट्रिक्स|点阵|도트 매트릭스|Matrice de points|ドットマトリクス|ڈاٹ میٹرکس|ټکي‌لرونکی
 kfCustom|Imported font|قلم واردشده|Importierte Schrift|الخط المستورد|आयात किया फ़ॉन्ट|导入的字体|가져온 글꼴|Police importée|読み込んだフォント|درآمد شدہ فونٹ|راوړل شوې لیکبڼه
 kfCustomHint|Import a font first in Display › Custom font|ابتدا در «نمایش › قلم دلخواه» یک قلم وارد کنید|Zuerst unter Anzeige › Eigene Schrift eine Schrift importieren|استورد خطًا أولًا من العرض › خط مخصص|पहले डिस्प्ले › कस्टम फ़ॉन्ट में फ़ॉन्ट आयात करें|请先在“显示 › 自定义字体”中导入字体|먼저 디스플레이 › 사용자 글꼴에서 글꼴을 가져오세요|Importez d’abord une police dans Affichage › Police personnalisée|先に「表示 › カスタムフォント」でフォントを読み込んでください|پہلے ڈسپلے › حسب منشا فونٹ میں فونٹ درآمد کریں|لومړی په ښودنه › خپله لیکبڼه کې لیکبڼه راوړئ
+searchRecents|Search recents|جستجوی تماس‌های اخیر|Anrufliste durchsuchen|البحث في المكالمات الأخيرة|हाल की कॉल खोजें|搜索最近通话|최근 통화 검색|Rechercher dans les appels récents|履歴を検索|حالیہ کالیں تلاش کریں|وروستي زنګونه ولټوئ
+noSearchResults|No results|نتیجه‌ای پیدا نشد|Keine Ergebnisse|لا توجد نتائج|कोई परिणाम नहीं|无结果|결과 없음|Aucun résultat|結果なし|کوئی نتیجہ نہیں|هېڅ پایله نشته

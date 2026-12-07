@@ -107,6 +107,9 @@ import com.neondialer.app.data.IncomingStyle
 import com.neondialer.app.data.KeypadSkin
 import com.neondialer.app.data.KeypadFont
 import com.neondialer.app.data.ListBg
+import dev.chrisbanes.haze.hazeSource
+import androidx.compose.ui.layout.onSizeChanged
+import com.neondialer.app.ui.theme.glassTopBar
 import androidx.compose.material.icons.rounded.FormatPaint
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.ui.graphics.SolidColor
@@ -149,6 +152,7 @@ fun skinName(k: KeypadSkin, s: Strings) = when (k) {
     KeypadSkin.HUAWEI -> "Huawei"
     KeypadSkin.NOTHING -> "Nothing"
     KeypadSkin.CLASSIC -> s.skinClassic
+    KeypadSkin.PREMIUM_GLASS -> s.lbPremiumGlass
 }
 
 fun answerName(a: AnswerStyle) = when (a) {
@@ -222,19 +226,51 @@ fun SettingsRoute(route: Route, state: DialerState, settings: SettingsState, act
 fun SettingsPage(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
     val s = LocalStrings.current
     val g = LocalGlass.current
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val bg = com.neondialer.app.ui.theme.LocalSettings.current.listBg
+    val titleRow = @Composable { m: Modifier ->
+        Row(m.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, s.back, onBack)
             Spacer(Modifier.width(12.dp))
             Text(title, style = MaterialTheme.typography.headlineMedium, color = g.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            content()
-            item { Spacer(Modifier.navigationBarsPadding()) }
+    }
+    if (bg != ListBg.PREMIUM_GLASS) {
+        // every other background: plain title row above the list (no extra backdrop blur)
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            titleRow(Modifier.fillMaxWidth())
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                content()
+                item { Spacer(Modifier.navigationBarsPadding()) }
+            }
+        }
+        return
+    }
+    // Premium Glass: its background also shows behind Settings, and the cards scroll UNDER a
+    // frosted-glass top bar (back button + title) that blurs them live.
+    val haze = com.neondialer.app.ui.theme.LocalHazeState.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var headerH by remember { mutableStateOf(0.dp) }
+    CompositionLocalProvider(com.neondialer.app.ui.theme.LocalPremiumGlass provides true) {
+        Box(Modifier.fillMaxSize()) {
+            com.neondialer.app.ui.theme.ListBackground(bg, if (haze != null) Modifier.hazeSource(haze, zIndex = 0.5f) else Modifier)
+            LazyColumn(
+                Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = headerH + 4.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                content()
+                item { Spacer(Modifier.navigationBarsPadding()) }
+            }
+            titleRow(
+                Modifier.fillMaxWidth().align(Alignment.TopCenter)
+                    .onSizeChanged { headerH = with(density) { it.height.toDp() } }
+                    .glassTopBar()
+                    .statusBarsPadding(),
+            )
         }
     }
 }
@@ -357,7 +393,7 @@ private fun LazyListScope.displayPage(settings: SettingsState, actions: DialerAc
         val g = LocalGlass.current
         Card {
             CardTitle(Icons.Rounded.Call, s.inCallButtonStyle)
-            // 4 looks in a 2 x 2 grid (iOS 26 default, the restored 2.0.1 classic glass panel, HarmonyOS, Nothing)
+            // 5 looks, two per row (iOS 26 default, the restored 2.0.1 classic glass panel, HarmonyOS, Nothing, Premium Glass)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 InCallButtonStyle.entries.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -979,13 +1015,19 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
         )
         InCallButtonStyle.HARMONY -> Box(m.background(if (selected) Color.White else Color.White.copy(alpha = 0.16f)))
         InCallButtonStyle.NOTHING -> Box(m.background(if (selected) Color.White else Color.Transparent).border(1.dp, Color.White, CircleShape))
+        InCallButtonStyle.PREMIUM_GLASS -> Box(
+            m.background(
+                if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.85f)))
+                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.12f))),
+            ).border(1.2.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.25f), Color.White.copy(alpha = 0.85f))), CircleShape),
+        )
     }
 }
 
 @Composable
 private fun MiniEndButton(style: InCallButtonStyle) {
     val c = when (style) {
-        InCallButtonStyle.IOS26, InCallButtonStyle.CLASSIC -> Color(0xFFFF3B30)
+        InCallButtonStyle.IOS26, InCallButtonStyle.CLASSIC, InCallButtonStyle.PREMIUM_GLASS -> Color(0xFFFF3B30)
         InCallButtonStyle.HARMONY -> Color(0xFFF2423A)
         InCallButtonStyle.NOTHING -> Color(0xFFD71921)
     }
@@ -1120,6 +1162,7 @@ fun listBgName(b: ListBg, s: Strings) = when (b) {
     ListBg.GRAPHITE -> s.lbGraphite
     ListBg.AMOLED -> s.lbAmoled
     ListBg.GLASS -> s.styleGlass
+    ListBg.PREMIUM_GLASS -> s.lbPremiumGlass
 }
 
 fun keypadFontName(f: KeypadFont, s: Strings) = when (f) {
@@ -1141,6 +1184,10 @@ private fun ListBgSwatch(b: ListBg, name: String, selected: Boolean, dark: Boole
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val fill: Brush = when {
+            b == ListBg.PREMIUM_GLASS -> Brush.sweepGradient(
+                if (dark) listOf(Color(0xFF7B5CFF), Color(0xFFFF4FA3), Color(0xFFFF9A3D), Color(0xFF13C6B3), Color(0xFF2B8CFF), Color(0xFF7B5CFF))
+                else listOf(Color(0xFFB3A2FF), Color(0xFFFFA6D3), Color(0xFFFFD0A3), Color(0xFF9AEADC), Color(0xFFA6D6FF), Color(0xFFB3A2FF)),
+            )
             b == ListBg.GLASS -> Brush.linearGradient(
                 if (dark) listOf(Color(0xFF1A2550), Color(0xFF3A1F5E), Color(0xFF0D1226)) else listOf(Color(0xFFD6E4FF), Color(0xFFF1E2FF), Color(0xFFE3F6FF)),
             )
@@ -1151,7 +1198,7 @@ private fun ListBgSwatch(b: ListBg, name: String, selected: Boolean, dark: Boole
                 .border(if (selected) 3.dp else 1.dp, if (selected) g.accent else g.text.copy(alpha = 0.16f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (b == ListBg.GLASS) {
+            if (b == ListBg.GLASS || b == ListBg.PREMIUM_GLASS) {
                 Box(Modifier.size(26.dp, 12.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = if (dark) 0.22f else 0.75f)).border(0.8.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(50)))
             }
             if (selected) {

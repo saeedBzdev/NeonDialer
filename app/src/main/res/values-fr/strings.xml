@@ -254,6 +254,7 @@
     <string name="lb_pink">Rose</string>
     <string name="lb_graphite">Graphite foncé</string>
     <string name="lb_amoled">Noir AMOLED</string>
+    <string name="lb_premium_glass">Verre premium</string>
     <string name="keypad_size">Taille du clavier</string>
     <string name="keypad_font">Police du clavier</string>
     <string name="kf_auto">Par défaut du style</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">Matrice de points</string>
     <string name="kf_custom">Police importée</string>
     <string name="kf_custom_hint">Importez d’abord une police dans Affichage › Police personnalisée</string>
+    <string name="search_recents">Rechercher dans les appels récents</string>
+    <string name="no_search_results">Aucun résultat</string>
 </resources>

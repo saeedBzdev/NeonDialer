@@ -254,6 +254,7 @@
     <string name="lb_pink">粉色</string>
     <string name="lb_graphite">深石墨</string>
     <string name="lb_amoled">AMOLED 纯黑</string>
+    <string name="lb_premium_glass">高级玻璃</string>
     <string name="keypad_size">键盘大小</string>
     <string name="keypad_font">键盘字体</string>
     <string name="kf_auto">样式默认</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">点阵</string>
     <string name="kf_custom">导入的字体</string>
     <string name="kf_custom_hint">请先在“显示 › 自定义字体”中导入字体</string>
+    <string name="search_recents">搜索最近通话</string>
+    <string name="no_search_results">无结果</string>
 </resources>

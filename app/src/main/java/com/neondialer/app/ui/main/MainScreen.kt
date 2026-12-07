@@ -57,6 +57,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,6 +87,8 @@ import androidx.compose.material.icons.rounded.Search
 import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.LocalHazeState
 import com.neondialer.app.ui.theme.glass
+import com.neondialer.app.ui.theme.glassTopBar
+import androidx.compose.ui.layout.onSizeChanged
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.delay
@@ -140,75 +143,141 @@ private fun TabsScaffoldBody(state: DialerState, settings: SettingsState, action
     val tab = if (state.tab in tabs) state.tab else (tabs.firstOrNull() ?: Tab.RECENTS)
     val dockHeight = 82.dp
     LaunchedEffect(tab) { if (tab == Tab.RECENTS) actions.markMissedRead() }
-    Box(Modifier.fillMaxSize()) {
-        if (listBg != com.neondialer.app.data.ListBg.DEFAULT) {
-            // over the app background, under the tab content; the dock / pills blur it too
-            com.neondialer.app.ui.theme.ListBackground(listBg, if (haze != null) Modifier.hazeSource(haze, zIndex = 0.5f) else Modifier)
+    // 1.1.0 Premium Glass: the tab content fills the screen and scrolls UNDER a frosted-glass top bar
+    // (Haze blur 30 dp) and the floating glass dock. Every other background keeps the plain layout
+    // (title above the content), so no extra backdrop blur runs there.
+    val premium = listBg == com.neondialer.app.data.ListBg.PREMIUM_GLASS
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var headerH by remember { mutableStateOf(0.dp) }
+    val bottomPad = dockHeight + 28.dp
+    // only recomposes the dock when the count itself changes
+    val missedBadge by remember(state) {
+        derivedStateOf { state.calls.count { it.isNew && it.type == com.neondialer.app.logic.CallType.MISSED } }
+    }
+    val content = @Composable { topInset: androidx.compose.ui.unit.Dp ->
+        AnimatedContent(
+            tab,
+            transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 18 }) togetherWith fadeOut(tween(150)) },
+            label = "tab",
+            modifier = Modifier.fillMaxSize(),
+        ) { t ->
+            when (t) {
+                Tab.KEYPAD -> KeypadScreen(state, actions, Modifier.padding(top = topInset).navigationBarsPadding().padding(bottom = dockHeight + 4.dp))
+                Tab.RECENTS -> RecentsScreen(state, actions, bottomPad + 24.dp, topInset = topInset, showFilter = !premium)
+                Tab.CONTACTS -> ContactsScreen(state, actions, bottomPad + 24.dp, topInset = topInset)
+                Tab.FAVORITES -> FavoritesScreen(state, actions, bottomPad + 24.dp, topInset = topInset)
+            }
         }
-        Column(
-            Modifier.fillMaxSize()
-                .then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)
-                .statusBarsPadding(),
-        ) {
-            val title = when (tab) {
-                Tab.KEYPAD -> s.appName
-                Tab.RECENTS -> s.tabRecents
-                Tab.CONTACTS -> s.tabContacts
-                Tab.FAVORITES -> s.tabFavorites
+    }
+    CompositionLocalProvider(com.neondialer.app.ui.theme.LocalPremiumGlass provides premium) {
+        Box(Modifier.fillMaxSize()) {
+            if (listBg != com.neondialer.app.data.ListBg.DEFAULT) {
+                // over the app background, under the tab content; the dock / top bar blur it too
+                com.neondialer.app.ui.theme.ListBackground(listBg, if (haze != null) Modifier.hazeSource(haze, zIndex = 0.5f) else Modifier)
             }
-            ScreenTitle(title) {
-                when (tab) {
-                    Tab.RECENTS -> if (state.calls.isNotEmpty()) {
-                        GlassIconButton(Icons.Rounded.DeleteSweep, s.clearCallLog, { confirmClear = true })
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Tab.CONTACTS -> {
-                        if (!settings.showSearchBar) {
-                            GlassIconButton(Icons.Rounded.Search, s.search, { state.searchOpen = !state.searchOpen })
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        GlassIconButton(Icons.Rounded.PersonAdd, s.newContact, { actions.newContact() })
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    else -> {}
+            if (premium) {
+                Box(Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)) {
+                    content(headerH)
                 }
-                GlassIconButton(Icons.Rounded.Settings, s.settings, { state.push(Route.SETTINGS) })
-            }
-            if (!state.isDefault) DefaultBanner(actions)
-            if (state.addCallMode && tab == Tab.KEYPAD) {
-                Text(
-                    s.addCall, color = g.accent, style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                TabsHeader(
+                    tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = true,
+                    modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
+                        .onSizeChanged { headerH = with(density) { it.height.toDp() } }
+                        .glassTopBar()
+                        .statusBarsPadding()
+                        .padding(bottom = 6.dp),
                 )
-            }
-            val bottomPad = dockHeight + 28.dp
-            AnimatedContent(
-                tab,
-                transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 18 }) togetherWith fadeOut(tween(150)) },
-                label = "tab",
-                modifier = Modifier.weight(1f),
-            ) { t ->
-                when (t) {
-                    Tab.KEYPAD -> KeypadScreen(state, actions, Modifier.navigationBarsPadding().padding(bottom = dockHeight + 4.dp))
-                    Tab.RECENTS -> RecentsScreen(state, actions, bottomPad + 24.dp)
-                    Tab.CONTACTS -> ContactsScreen(state, actions, bottomPad + 24.dp)
-                    Tab.FAVORITES -> FavoritesScreen(state, actions, bottomPad + 24.dp)
+            } else {
+                Column(
+                    Modifier.fillMaxSize()
+                        .then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)
+                        .statusBarsPadding(),
+                ) {
+                    TabsHeader(tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = false, modifier = Modifier.fillMaxWidth())
+                    Box(Modifier.weight(1f)) { content(0.dp) }
                 }
             }
+            LiquidDock(
+                tabs = tabs,
+                selected = tab,
+                missedBadge = missedBadge,
+                onSelect = { state.tab = it },
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 2.dp),
+                preview = dockPreview,
+            )
         }
-        LiquidDock(
-            tabs = tabs,
-            selected = tab,
-            missedBadge = state.calls.count { it.isNew && it.type == com.neondialer.app.logic.CallType.MISSED },
-            onSelect = { state.tab = it },
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 2.dp),
-            preview = dockPreview,
-        )
     }
     if (confirmClear) {
         GlassDialog(onDismiss = { confirmClear = false }, title = s.clearCallLog) {
             Text(s.clearCallLogConfirm, style = MaterialTheme.typography.bodyLarge, color = g.textDim)
             DialogButtons(s.delete, { confirmClear = false; actions.clearLog() }, s.cancel, { confirmClear = false }, destructive = true)
+        }
+    }
+}
+
+/**
+ * Title row (+ actions), default-app banner, the search field of Contacts / Recents and, under the
+ * Premium Glass bar, the Recents All / Missed pill. Plain on every background except Premium Glass,
+ * where [modifier] makes it the frosted top bar.
+ */
+@Composable
+private fun TabsHeader(
+    tab: Tab, state: DialerState, settings: SettingsState, actions: DialerActions,
+    onClear: () -> Unit, showFilter: Boolean, modifier: Modifier,
+) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    val title = when (tab) {
+        Tab.KEYPAD -> s.appName
+        Tab.RECENTS -> s.tabRecents
+        Tab.CONTACTS -> s.tabContacts
+        Tab.FAVORITES -> s.tabFavorites
+    }
+    val hasCalls = state.calls.isNotEmpty()
+    Column(modifier) {
+        ScreenTitle(title) {
+            when (tab) {
+                Tab.RECENTS -> if (hasCalls) {
+                    if (!settings.showSearchBar && state.hasCallLogPermission) {
+                        GlassIconButton(Icons.Rounded.Search, s.search, {
+                            val open = !state.recentsSearchOpen
+                            state.recentsSearchOpen = open
+                            if (!open) state.recentsQuery = ""
+                        })
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    GlassIconButton(Icons.Rounded.DeleteSweep, s.clearCallLog, onClear)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Tab.CONTACTS -> {
+                    if (!settings.showSearchBar) {
+                        GlassIconButton(Icons.Rounded.Search, s.search, { state.searchOpen = !state.searchOpen })
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    GlassIconButton(Icons.Rounded.PersonAdd, s.newContact, { actions.newContact() })
+                    Spacer(Modifier.width(8.dp))
+                }
+                else -> {}
+            }
+            GlassIconButton(Icons.Rounded.Settings, s.settings, { state.push(Route.SETTINGS) })
+        }
+        if (!state.isDefault) DefaultBanner(actions)
+        if (state.addCallMode && tab == Tab.KEYPAD) {
+            Text(
+                s.addCall, color = g.accent, style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+        }
+        if (tab == Tab.CONTACTS && (settings.showSearchBar || state.searchOpen || state.contactQuery.isNotEmpty())) {
+            SearchField(state.contactQuery, { state.contactQuery = it }, s.searchContacts)
+        }
+        if (tab == Tab.RECENTS && state.hasCallLogPermission && (hasCalls || state.recentsQuery.isNotEmpty()) &&
+            (settings.showSearchBar || state.recentsSearchOpen || state.recentsQuery.isNotEmpty())
+        ) {
+            SearchField(state.recentsQuery, { state.recentsQuery = it }, s.searchRecents)
+        }
+        if (showFilter && tab == Tab.RECENTS && state.hasCallLogPermission && hasCalls) {
+            RecentsFilter(state.missedOnly, { state.missedOnly = it }, Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp))
         }
     }
 }

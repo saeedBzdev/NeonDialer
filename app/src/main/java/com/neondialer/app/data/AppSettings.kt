@@ -44,7 +44,7 @@ enum class Surface { MATTE, FROSTED }
 
 enum class FontSize(val scale: Float) { SMALL(0.88f), MEDIUM(1f), LARGE(1.14f) }
 
-enum class KeypadSkin { IOS, PIXEL, HUAWEI, NOTHING, CLASSIC }
+enum class KeypadSkin { IOS, PIXEL, HUAWEI, NOTHING, CLASSIC, PREMIUM_GLASS }
 
 enum class CallBg { MATTE, PHOTO, WALLPAPER }
 
@@ -57,7 +57,7 @@ enum class ButtonShape { ROUND, SQUIRCLE }
 enum class ButtonFill { GLASS, SOLID }
 
 /** Look of the in-call control buttons (original drawings inspired by each platform). */
-enum class InCallButtonStyle { IOS26, CLASSIC, HARMONY, NOTHING }
+enum class InCallButtonStyle { IOS26, CLASSIC, HARMONY, NOTHING, PREMIUM_GLASS }
 
 /**
  * Background of the Recents / Contacts / Favorites screens (2.0.3). [light]/[dark] are the colours
@@ -75,6 +75,8 @@ enum class ListBg(val light: Long, val dark: Long, val forceDark: Boolean = fals
     GRAPHITE(0xFF2C2E33, 0xFF2C2E33, forceDark = true),
     AMOLED(0xFF000000, 0xFF000000, forceDark = true),
     GLASS(0xFFEAF0FF, 0xFF0D1226),
+    /** 1.1.0 Premium Glass: colourful soft blobs, heavily blurred, under a frosted veil; frosted-glass top bar + dock. */
+    PREMIUM_GLASS(0xFFF3F0FF, 0xFF0A0D1F),
 }
 
 /** Typeface of the dial-pad digits (2.0.3). AUTO = the skin's own (system / dot matrix for Nothing). */

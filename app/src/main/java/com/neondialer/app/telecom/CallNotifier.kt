@@ -28,6 +28,8 @@ import com.neondialer.app.ui.InCallActivity
 object CallNotifier {
     const val CH_INCOMING = "incoming_calls"
     const val CH_ONGOING = "ongoing_calls"
+    /** Ringing call while the full-screen incoming screen is (or is about to be) shown: no heads-up banner. */
+    const val CH_INCOMING_QUIET = "incoming_calls_quiet"
     private const val ID = 4201
 
     const val ACTION_ANSWER = "com.neondialer.app.ANSWER"
@@ -52,7 +54,12 @@ object CallNotifier {
             enableVibration(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
-        nm.createNotificationChannels(listOf(incoming, ongoing))
+        val quiet = NotificationChannel(CH_INCOMING_QUIET, s.incomingCall, NotificationManager.IMPORTANCE_LOW).apply {
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        nm.createNotificationChannels(listOf(incoming, ongoing, quiet))
     }
 
     private fun flags() = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -80,6 +87,34 @@ object CallNotifier {
         }.getOrNull()
     }
 
+    /**
+     * True when the phone is awake and unlocked (the user is using it). Then Android shows a
+     * full-screen-intent notification as a heads-up banner instead of launching the activity.
+     */
+    fun deviceInUse(context: Context): Boolean =
+        context.getSystemService(android.os.PowerManager::class.java)?.isInteractive == true &&
+            context.getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked != true
+
+    /**
+     * Set when the full-screen incoming screen was launched but did not become visible in time
+     * (e.g. the OEM blocks background activity starts): fall back to the heads-up banner so the
+     * call can still be answered. Cleared when no call is ringing.
+     */
+    @Volatile var headsUpFallback = false
+
+    /**
+     * 1.1.0 fix (banner + full screen shown together): the ringing notification uses the quiet,
+     * low-importance channel without a full-screen intent while our incoming screen is visible, or
+     * in "full screen" mode while the phone is in use (the screen is launched directly). Banner
+     * mode in use, the lock screen and screen off keep the high-importance full-screen-intent one.
+     */
+    fun quietIncoming(context: Context): Boolean {
+        if (AppVisibility.inCallVisible) return true
+        if (headsUpFallback) return false
+        val fullScreen = AppSettings.get(context).state.value.incomingStyle == com.neondialer.app.data.IncomingStyle.FULL_SCREEN
+        return fullScreen && deviceInUse(context)
+    }
+
     fun update(service: Service, calls: List<CallUi>) {
         val nm = service.getSystemService(NotificationManager::class.java)
         val live = calls.filter { !it.isEnded }
@@ -100,7 +135,9 @@ object CallNotifier {
         val main = ringing ?: live.firstOrNull() ?: return
         val title = main.name ?: if (main.isConference) s.conference else PhoneFormat.format(main.number).ifEmpty { s.privateNumber }
         val showInfo = AppSettings.get(service).state.value.showCallerInfo
-        val sig = listOf(ringing?.key, main.key, main.state, title, main.photoUri, main.connectTimeMs, s.lang, showInfo).joinToString("|")
+        if (ringing == null) headsUpFallback = false
+        val quiet = ringing != null && quietIncoming(service)
+        val sig = listOf(ringing?.key, main.key, main.state, title, main.photoUri, main.connectTimeMs, s.lang, showInfo, quiet).joinToString("|")
         if (sig == lastSignature && foreground) return
         lastSignature = sig
 
@@ -109,16 +146,17 @@ object CallNotifier {
         }.build()
 
         val n: Notification = if (ringing != null) {
-            NotificationCompat.Builder(service, CH_INCOMING)
+            NotificationCompat.Builder(service, if (quiet) CH_INCOMING_QUIET else CH_INCOMING)
                 .setSmallIcon(R.drawable.ic_stat_call)
                 .setContentTitle(title)
                 .setContentText(if (showInfo && main.name != null && main.number.isNotBlank()) PhoneFormat.format(main.number) else s.incomingCall)
                 .setCategory(NotificationCompat.CATEGORY_CALL)
-                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
                 .setOngoing(true)
+                .setOnlyAlertOnce(quiet)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setContentIntent(inCallIntent(service))
-                .setFullScreenIntent(inCallIntent(service, "fullscreen"), true)
+                .apply { if (!quiet) setFullScreenIntent(inCallIntent(service, "fullscreen"), true) }
                 .setStyle(
                     NotificationCompat.CallStyle.forIncomingCall(
                         person,
@@ -168,6 +206,7 @@ object CallNotifier {
     }
 
     fun reset() {
+        headsUpFallback = false
         foreground = false
         lastSignature = null
     }

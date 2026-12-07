@@ -254,6 +254,7 @@
     <string name="lb_pink">Pink</string>
     <string name="lb_graphite">Dark graphite</string>
     <string name="lb_amoled">AMOLED black</string>
+    <string name="lb_premium_glass">Premium Glass</string>
     <string name="keypad_size">Keypad size</string>
     <string name="keypad_font">Keypad font</string>
     <string name="kf_auto">Style default</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">Dot matrix</string>
     <string name="kf_custom">Imported font</string>
     <string name="kf_custom_hint">Import a font first in Display › Custom font</string>
+    <string name="search_recents">Search recents</string>
+    <string name="no_search_results">No results</string>
 </resources>

@@ -254,6 +254,7 @@
     <string name="lb_pink">صورتی</string>
     <string name="lb_graphite">گرافیت تیره</string>
     <string name="lb_amoled">سیاه AMOLED</string>
+    <string name="lb_premium_glass">شیشهٔ پریمیوم</string>
     <string name="keypad_size">اندازهٔ صفحه‌کلید</string>
     <string name="keypad_font">قلم صفحه‌کلید</string>
     <string name="kf_auto">پیش‌فرض سبک</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">نقطه‌ای</string>
     <string name="kf_custom">قلم واردشده</string>
     <string name="kf_custom_hint">ابتدا در «نمایش › قلم دلخواه» یک قلم وارد کنید</string>
+    <string name="search_recents">جستجوی تماس‌های اخیر</string>
+    <string name="no_search_results">نتیجه‌ای پیدا نشد</string>
 </resources>

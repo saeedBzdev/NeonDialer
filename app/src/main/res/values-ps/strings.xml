@@ -254,6 +254,7 @@
     <string name="lb_pink">ګلابي</string>
     <string name="lb_graphite">تیاره ګرافیت</string>
     <string name="lb_amoled">AMOLED تور</string>
+    <string name="lb_premium_glass">پریمیم ښیښه</string>
     <string name="keypad_size">د کیپډ کچه</string>
     <string name="keypad_font">د کیپډ لیکبڼه</string>
     <string name="kf_auto">د بڼې اصلي</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">ټکي‌لرونکی</string>
     <string name="kf_custom">راوړل شوې لیکبڼه</string>
     <string name="kf_custom_hint">لومړی په ښودنه › خپله لیکبڼه کې لیکبڼه راوړئ</string>
+    <string name="search_recents">وروستي زنګونه ولټوئ</string>
+    <string name="no_search_results">هېڅ پایله نشته</string>
 </resources>

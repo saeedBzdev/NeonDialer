@@ -1,0 +1,169 @@
+# Neon Dialer release build: unit tests, signed release APK, artifact, and (on a v* tag) a GitHub
+# release with the APK attached. Toolchain: JDK 17, Gradle 9.5 (wrapper), AGP 9.3.1, compileSdk 37.2.
+# Signing: repository secrets NEONDIALER_KEYSTORE_BASE64 / _KEYSTORE_PASSWORD / _KEY_ALIAS / _KEY_PASSWORD
+# (the app's own neondialer-release.jks). The build fails instead of falling back to the debug key.
+name: Build release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check signing secrets
+        env:
+          KS: ${{ secrets.NEONDIALER_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.NEONDIALER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NEONDIALER_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.NEONDIALER_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KS" ] || missing="$missing NEONDIALER_KEYSTORE_BASE64"
+          [ -n "$KS_PASS" ] || missing="$missing NEONDIALER_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing NEONDIALER_KEY_ALIAS"
+          [ -n "$KEY_PASS" ] || missing="$missing NEONDIALER_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. The release APK is never signed with the debug key."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The ubuntu runner ships the Android SDK ($ANDROID_HOME, cmdline-tools/latest).
+      - name: Android SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37.2" "build-tools;36.0.0" > /dev/null \
+            || "$SDKM" --install "platforms;android-37" "build-tools;36.0.0" > /dev/null \
+            || echo "::warning::sdkmanager could not preinstall platform 37.2; AGP will download it"
+
+      - name: Version from app/build.gradle.kts
+        id: ver
+        run: |
+          v=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+          c=$(grep -E '^\s*versionCode\s*=' app/build.gradle.kts | head -1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "code=$c" >> "$GITHUB_OUTPUT"
+          echo "Neon Dialer $v ($c)"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$v" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match versionName v$v"
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Test report summary
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          t = f = e = s = 0
+          for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              r = ET.parse(p).getroot()
+              t += int(r.get('tests', 0)); f += int(r.get('failures', 0)); e += int(r.get('errors', 0)); s += int(r.get('skipped', 0))
+          print(f"Unit tests: {t} run, {f} failures, {e} errors, {s} skipped")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: ignore
+
+      - name: Write keystore + key.properties
+        env:
+          KS: ${{ secrets.NEONDIALER_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.NEONDIALER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NEONDIALER_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.NEONDIALER_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 --decode > app/neondialer-release.jks
+          {
+            echo "storePassword=$KS_PASS"
+            echo "keyPassword=$KEY_PASS"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=neondialer-release.jks"
+          } > key.properties
+          keytool -list -v -keystore app/neondialer-release.jks -storepass "$KS_PASS" -alias "$KEY_ALIAS" \
+            | grep -E '^\s*SHA256:' | head -1 | sed -E 's/.*SHA256:[[:space:]]*//; s/://g' | tr 'A-F' 'a-f' > /tmp/expected_cert.txt
+          [ -s /tmp/expected_cert.txt ] || { echo "::error::Could not read the keystore (wrong password/alias?)"; exit 1; }
+
+      - name: Build release APK
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Verify signature and rename
+        id: apk
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          out=NeonDialer-v$v.apk
+          cp app/build/outputs/apk/release/app-release.apk "$out"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$out" | tee /tmp/certs.txt
+          got=$(grep -m1 'certificate SHA-256 digest' /tmp/certs.txt | awk '{print $NF}')
+          want=$(cat /tmp/expected_cert.txt)
+          if grep -q 'CN=Android Debug' /tmp/certs.txt || [ "$got" != "$want" ]; then
+            echo "::error::APK is not signed with the Neon Dialer release key (got $got, want $want)"
+            exit 1
+          fi
+          "$BT/aapt2" dump badging "$out" | grep -E "^package" | tee /tmp/badging.txt
+          grep -q "versionName='$v'" /tmp/badging.txt
+          grep -q "versionCode='${{ steps.ver.outputs.code }}'" /tmp/badging.txt
+          echo "APK size: $(stat -c %s "$out") bytes"
+          sha256sum "$out" | tee "$out.sha256"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+          cp app/build/outputs/mapping/release/mapping.txt "mapping-$v.txt" 2>/dev/null || true
+          rm -f app/neondialer-release.jks key.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeonDialer-v${{ steps.ver.outputs.version }}
+          path: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256
+            mapping-*.txt
+          if-no-files-found: error
+
+      - name: Release notes from CHANGELOG
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          awk -v ver="$v" '
+            $0 ~ "^## " ver "( |$)" {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > release_notes.md
+          [ -s release_notes.md ] || echo "Neon Dialer $v" > release_notes.md
+          cat release_notes.md
+
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Neon Dialer v${{ steps.ver.outputs.version }}
+          body_path: release_notes.md
+          make_latest: 'true'
+          files: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256

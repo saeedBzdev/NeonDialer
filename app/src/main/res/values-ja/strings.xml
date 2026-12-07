@@ -254,6 +254,7 @@
     <string name="lb_pink">ピンク</string>
     <string name="lb_graphite">ダークグラファイト</string>
     <string name="lb_amoled">AMOLED ブラック</string>
+    <string name="lb_premium_glass">プレミアムグラス</string>
     <string name="keypad_size">キーパッドのサイズ</string>
     <string name="keypad_font">キーパッドのフォント</string>
     <string name="kf_auto">スタイル既定</string>
@@ -265,4 +266,6 @@
     <string name="kf_dot">ドットマトリクス</string>
     <string name="kf_custom">読み込んだフォント</string>
     <string name="kf_custom_hint">先に「表示 › カスタムフォント」でフォントを読み込んでください</string>
+    <string name="search_recents">履歴を検索</string>
+    <string name="no_search_results">結果なし</string>
 </resources>

@@ -44,6 +44,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.addOutline
@@ -559,7 +562,7 @@ val LocalListLook = staticCompositionLocalOf { ListLook.PLAIN }
 
 fun listLookOf(b: com.neondialer.app.data.ListBg): ListLook = when (b) {
     com.neondialer.app.data.ListBg.DEFAULT -> ListLook.PLAIN
-    com.neondialer.app.data.ListBg.GLASS -> ListLook.GLASS
+    com.neondialer.app.data.ListBg.GLASS, com.neondialer.app.data.ListBg.PREMIUM_GLASS -> ListLook.GLASS
     else -> ListLook.CARD
 }
 
@@ -572,6 +575,7 @@ fun listLookOf(b: com.neondialer.app.data.ListBg): ListLook = when (b) {
 fun ListBackground(bg: com.neondialer.app.data.ListBg, modifier: Modifier = Modifier) {
     val g = LocalGlass.current
     if (bg == com.neondialer.app.data.ListBg.DEFAULT) return
+    if (bg == com.neondialer.app.data.ListBg.PREMIUM_GLASS) { PremiumGlassBackground(modifier); return }
     if (bg != com.neondialer.app.data.ListBg.GLASS) {
         val c = Color(if (g.dark && !bg.forceDark) bg.dark else bg.light)
         Canvas(modifier.fillMaxSize()) {
@@ -603,5 +607,148 @@ fun ListBackground(bg: com.neondialer.app.data.ListBg, modifier: Modifier = Modi
         }
         // frost veil
         drawRect(if (dark) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.18f))
+    }
+}
+
+
+// ================================================================= Premium Glass (1.1.0)
+
+/** True while the Premium Glass background is shown: chrome (top bar, dock) uses the clearer premium tint. */
+val LocalPremiumGlass = staticCompositionLocalOf { false }
+
+/** Light translucent tint of premium glass chrome (lets the blurred content read through). */
+fun premiumChromeTint(dark: Boolean): Color =
+    if (dark) Color(0xFF161A30).copy(alpha = 0.34f) else Color.White.copy(alpha = 0.26f)
+
+/**
+ * Premium Glass background: several saturated colour blobs, heavily blurred (soft multi-stop radial
+ * falloff, plus a real RenderEffect blur on API 31+), under a frosted white / ink veil with a top sheen.
+ * Static, drawn once per size.
+ */
+@Composable
+fun PremiumGlassBackground(modifier: Modifier = Modifier) {
+    val g = LocalGlass.current
+    val dark = g.dark
+    Box(modifier.fillMaxSize()) {
+        Canvas(
+            Modifier.fillMaxSize()
+                .then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(48.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Rectangle) else Modifier),
+        ) {
+            val w = size.width
+            val h = size.height
+            drawRect(if (dark) Color(0xFF0A0D1F) else Color(0xFFF6F3FF))
+            val blobs = listOf(
+                Triple(Offset(w * 0.05f, h * 0.10f), w * 0.85f, if (dark) Color(0xFF7B5CFF) else Color(0xFF9D86FF)),
+                Triple(Offset(w * 0.98f, h * 0.22f), w * 0.75f, if (dark) Color(0xFFFF4FA3) else Color(0xFFFF8CC6)),
+                Triple(Offset(w * 0.55f, h * 0.48f), w * 0.70f, if (dark) Color(0xFF2B8CFF) else Color(0xFF7CC4FF)),
+                Triple(Offset(w * 0.02f, h * 0.70f), w * 0.80f, if (dark) Color(0xFF13C6B3) else Color(0xFF6FE3D0)),
+                Triple(Offset(w * 0.95f, h * 0.88f), w * 0.80f, if (dark) Color(0xFFFF9A3D) else Color(0xFFFFC38A)),
+            )
+            blobs.forEach { (c, r, col) ->
+                val a = if (dark) 0.62f else 0.70f
+                drawCircle(
+                    Brush.radialGradient(
+                        0f to col.copy(alpha = a), 0.35f to col.copy(alpha = a * 0.75f), 0.7f to col.copy(alpha = a * 0.25f), 1f to col.copy(alpha = 0f),
+                        center = c, radius = r,
+                    ),
+                    radius = r, center = c,
+                )
+            }
+        }
+        Canvas(Modifier.fillMaxSize()) {
+            // frosted veil + soft top sheen
+            drawRect(if (dark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.30f))
+            drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.05f else 0.25f), Color.Transparent), endY = size.height * 0.35f))
+        }
+    }
+}
+
+/**
+ * Frosted-glass top bar (CSS `backdrop-filter: blur()` look): real backdrop blur of whatever scrolls
+ * under it (Haze / RenderEffect on API 31+, translucent fallback on 29-30), a light translucent tint,
+ * a top sheen, a thin bright bottom edge and a soft shadow below.
+ */
+@Composable
+fun Modifier.glassTopBar(): Modifier {
+    val g = LocalGlass.current
+    val haze = LocalHazeState.current
+    val premium = LocalPremiumGlass.current
+    if (g.solid) return this.background(g.bgTop.copy(alpha = 0.94f))
+    val tint = if (premium) premiumChromeTint(g.dark) else (if (g.dark) Color.Black.copy(alpha = 0.50f) else Color.White.copy(alpha = 0.62f))
+    val style = remember(g, tint) {
+        HazeBlurStyle {
+            blurRadius(if (premium) 30.dp else g.blurRadius)
+            noiseFactor(0.05f)
+            backgroundColor(g.bgTop)
+            colorEffects(listOf(HazeColorEffect.tint(tint)))
+            fallbackColorEffect(HazeColorEffect.tint(tint.copy(alpha = 0.92f)))
+        }
+    }
+    val shadow = if (g.dark) Color.Black.copy(alpha = 0.35f) else g.shadow.copy(alpha = 0.10f)
+    return this
+        .drawBehind {
+            // soft shadow under the bar
+            val sh = 14.dp.toPx()
+            drawRect(Brush.verticalGradient(listOf(shadow, Color.Transparent), startY = size.height, endY = size.height + sh), topLeft = Offset(0f, size.height), size = androidx.compose.ui.geometry.Size(size.width, sh))
+        }
+        .then(if (haze != null) Modifier.hazeBlur(HazeInput.Sources(haze), style) else Modifier.background(tint.copy(alpha = 0.92f)))
+        .drawWithContent {
+            drawRect(Brush.verticalGradient(0f to g.highlight.copy(alpha = g.highlight.alpha * 0.6f), 0.6f to Color.Transparent))
+            drawContent()
+            val px = 1.dp.toPx()
+            drawRect(Color.White.copy(alpha = if (g.dark) 0.22f else 0.95f), topLeft = Offset(0f, size.height - px), size = androidx.compose.ui.geometry.Size(size.width, px))
+            drawRect(Color.Black.copy(alpha = if (g.dark) 0.30f else 0.06f), topLeft = Offset(0f, size.height), size = androidx.compose.ui.geometry.Size(size.width, px * 0.8f))
+        }
+}
+
+/**
+ * Premium Glass button (1.1.0, in-call buttons and the Premium Glass keypad skin): translucent,
+ * strongly blurred backdrop (Haze 30 dp; translucent fill on API 29-30 / Material You), a bright
+ * light-catching rim, a top sheen and a soft inner glow. [tint] = a coloured key (call / end).
+ */
+@Composable
+fun Modifier.premiumGlassButton(shape: Shape, pressed: Boolean = false, selected: Boolean = false, tint: Color? = null): Modifier {
+    val g = LocalGlass.current
+    val haze = LocalHazeState.current
+    val dark = g.dark
+    val fill = tint?.let { if (pressed) it.copy(alpha = (it.alpha + 0.12f).coerceAtMost(1f)) else it } ?: when {
+        selected -> Color.White.copy(alpha = if (dark) 0.84f else 0.94f)
+        pressed -> Color.White.copy(alpha = if (dark) 0.28f else 0.58f)
+        dark -> Color.White.copy(alpha = 0.12f)
+        else -> Color.White.copy(alpha = 0.36f)
+    }
+    val style = remember(g, fill) {
+        HazeBlurStyle {
+            blurRadius(30.dp)
+            noiseFactor(0.05f)
+            backgroundColor(g.bgTop)
+            colorEffects(listOf(HazeColorEffect.tint(fill)))
+            fallbackColorEffect(HazeColorEffect.tint(fill.copy(alpha = (fill.alpha + 0.25f).coerceAtMost(0.95f))))
+        }
+    }
+    val base = this.clip(shape)
+    val blurred = if (haze != null && !g.solid) base.hazeBlur(HazeInput.Sources(haze), style)
+    else base.background(fill.copy(alpha = (fill.alpha + 0.22f).coerceAtMost(0.95f)))
+    return blurred.drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val sheen = Brush.verticalGradient(
+            0f to Color.White.copy(alpha = if (dark) 0.24f else 0.55f), 0.5f to Color.Transparent, 1f to Color.Transparent,
+        )
+        val glow = Brush.radialGradient(
+            0.55f to Color.Transparent, 1f to Color.White.copy(alpha = if (dark) 0.14f else 0.22f),
+            center = Offset(size.width / 2f, size.height / 2f), radius = size.minDimension * 0.62f,
+        )
+        // drawn on the clipped edge, so about half of the stroke shows: ~1.1 dp bright rim
+        val rimW = 2.2.dp.toPx()
+        val rim = Brush.linearGradient(
+            0f to Color.White.copy(alpha = 0.98f), 0.45f to Color.White.copy(alpha = if (dark) 0.22f else 0.35f), 1f to Color.White.copy(alpha = 0.80f),
+            start = Offset.Zero, end = Offset(size.width, size.height),
+        )
+        onDrawWithContent {
+            drawOutline(outline, sheen)
+            drawOutline(outline, glow)
+            drawContent()
+            drawOutline(outline, rim, style = Stroke(rimW))
+        }
     }
 }

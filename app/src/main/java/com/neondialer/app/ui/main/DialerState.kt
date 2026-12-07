@@ -42,6 +42,9 @@ class DialerState {
     var nowMs by mutableLongStateOf(System.currentTimeMillis())
     var missedOnly by mutableStateOf(false)
     var contactQuery by mutableStateOf("")
+    /** 1.1.0: Recents search (name / number). */
+    var recentsQuery by mutableStateOf("")
+    var recentsSearchOpen by mutableStateOf(false)
     var addCallMode by mutableStateOf(false)
 
     fun push(r: Route) { if (stack.lastOrNull() != r) stack = stack + r }
