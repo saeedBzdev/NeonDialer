@@ -47,7 +47,11 @@ class DialerState {
     var recentsSearchOpen by mutableStateOf(false)
     var addCallMode by mutableStateOf(false)
 
-    fun push(r: Route) { if (stack.lastOrNull() != r) stack = stack + r }
+    /** 1.2.2: a route already lower in the stack is popped back to (no duplicate pages: each page is keyed by its route). */
+    fun push(r: Route) {
+        val i = stack.indexOf(r)
+        stack = if (i >= 0) stack.take(i + 1) else stack + r
+    }
     fun pop() { if (stack.size > 1) stack = stack.dropLast(1) }
     fun home() { stack = listOf(Route.HOME) }
 

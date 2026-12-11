@@ -146,7 +146,8 @@ fun SheetRow(icon: ImageVector, text: String, onClick: () -> Unit, color: Color?
 @Composable
 fun GlassDialog(onDismiss: () -> Unit, title: String, content: @Composable ColumnScope.() -> Unit) {
     val g = LocalGlass.current
-    Dialog(onDismissRequest = onDismiss) {
+    // a dialog is its own window: never the in-content flat glass (1.2.2)
+    Dialog(onDismissRequest = onDismiss) { androidx.compose.runtime.CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides false) {
         Column(
             Modifier.fillMaxWidth()
                 .glass(RoundedCornerShape(28.dp), strong = true, tint = if (g.dark) Color(0xEE1A1F3D) else Color(0xF2FFFFFF))
@@ -156,7 +157,7 @@ fun GlassDialog(onDismiss: () -> Unit, title: String, content: @Composable Colum
             Text(title, style = MaterialTheme.typography.titleLarge, color = g.text)
             content()
         }
-    }
+    } }
 }
 
 @Composable

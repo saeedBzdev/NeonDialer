@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.2 — 2026-12-11
+
+Built on 1.1.0: the look, the bottom dock, settings and every screen are as in 1.1.0, except the Recents top.
+
+### Changed
+- **Recents top**: no title bar. One floating row over the list (which scrolls under it): a round liquid-glass **search** button (opens the search field), the **All / Missed** liquid-glass segmented pill in the middle, and one liquid-glass pill with **clear call log** and **Settings**. Mirrors in RTL.
+
+### Fixed
+- **Flicker between settings pages**: pages keep their state (and scroll position) while they slide, the page under the top one is not drawn while hidden, the slide position is applied in the same frame as the new page, each page blurs only itself (not the page next to it), and the Premium Glass background is drawn from a cached image instead of a live full-screen blur.
+- Opening a settings page that is already open lower in the stack goes back to it (no duplicate page).
+
+### Smoother
+- Typing on the keypad no longer redraws all twelve keys; the animated background no longer recomposes every frame; stable Recents list keys; glass that only sits on the page background (cards, keys, rows) draws its tint without a live blur — the floating controls, dock, search field, sheets and toast keep the real blur.
+- Recents day sections are built in one pass (big call logs).
+
+versionCode 11 — installs over 1.2.1 (code 10), 1.2.0 and 1.1.0 (same signing key).
+
 ## 1.1.0 — 2026-12-07
 
 ### New

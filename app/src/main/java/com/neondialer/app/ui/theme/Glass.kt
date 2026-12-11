@@ -93,6 +93,15 @@ import kotlin.math.sin
 /** Shared backdrop for frosted glass. Null = no blur (translucent fallback only). */
 val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
 
+/**
+ * 1.2.2 perf: true inside page CONTENT (lists, settings cards, keypad) whose only backdrop is the page's
+ * smooth background. A backdrop blur of a smooth gradient looks the same as the gradient itself, so
+ * glass there draws the same tint without a RenderEffect per element (no per-frame blur of the
+ * animated background behind every card / key). Floating chrome (dock, top rows, search field over a
+ * list, sheets, toast) is outside and keeps the real blur.
+ */
+val LocalFlatGlass = staticCompositionLocalOf { false }
+
 /** Turned off in screenshot tests so the infinite background animation lets Compose idle. */
 val LocalAnimate = staticCompositionLocalOf { true }
 
@@ -113,15 +122,18 @@ fun AppBackground(modifier: Modifier = Modifier, forceFrosted: Boolean = false) 
         Canvas(modifier.fillMaxSize()) { drawRect(Brush.verticalGradient(listOf(g.bgTop, g.bgBottom))) }
         return
     }
-    val t = if (LocalAnimate.current) {
+    // 1.2.2: the drifting phase is read in the DRAW phase only (1.1.0 read it in composition, so the
+    // whole background recomposed 60 times a second while it animated)
+    val phase: androidx.compose.runtime.State<Float>? = if (LocalAnimate.current) {
         val tr = rememberInfiniteTransition(label = "bg")
         tr.animateFloat(
             initialValue = 0f, targetValue = (2 * Math.PI).toFloat(),
             animationSpec = infiniteRepeatable(tween(28_000, easing = LinearEasing), RepeatMode.Restart),
             label = "phase",
-        ).value
-    } else 0.9f
+        )
+    } else null
     Canvas(modifier.fillMaxSize()) {
+        val t = phase?.value ?: 0.9f
         drawRect(Brush.verticalGradient(listOf(g.bgTop, g.bgBottom)))
         val w = size.width
         val h = size.height
@@ -177,6 +189,9 @@ fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, b
     }
     val base = this.clip(shape)
     val blurred = when {
+        // same tint the blur would draw (fallback tint where Haze can't blur, API 29-30)
+        haze != null && blur && LocalFlatGlass.current ->
+            base.background(if (blurSupported) fill else if (tint != null) tint.copy(alpha = 0.85f) else g.glassFallback)
         haze != null && blur -> base.hazeBlur(HazeInput.Sources(haze), style)
         // Small bubbles sitting on an already-frosted panel: translucent fill only.
         !blur -> base.background(
@@ -622,45 +637,101 @@ fun premiumChromeTint(dark: Boolean): Color =
 
 /**
  * Premium Glass background: several saturated colour blobs, heavily blurred (soft multi-stop radial
- * falloff, plus a real RenderEffect blur on API 31+), under a frosted white / ink veil with a top sheen.
+ * falloff, plus a blur of a cached small bitmap), under a frosted white / ink veil with a top sheen.
  * Static, drawn once per size.
  */
 @Composable
 fun PremiumGlassBackground(modifier: Modifier = Modifier) {
     val g = LocalGlass.current
     val dark = g.dark
-    Box(modifier.fillMaxSize()) {
-        Canvas(
-            Modifier.fillMaxSize()
-                .then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(48.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Rectangle) else Modifier),
-        ) {
-            val w = size.width
-            val h = size.height
-            drawRect(if (dark) Color(0xFF0A0D1F) else Color(0xFFF6F3FF))
-            val blobs = listOf(
-                Triple(Offset(w * 0.05f, h * 0.10f), w * 0.85f, if (dark) Color(0xFF7B5CFF) else Color(0xFF9D86FF)),
-                Triple(Offset(w * 0.98f, h * 0.22f), w * 0.75f, if (dark) Color(0xFFFF4FA3) else Color(0xFFFF8CC6)),
-                Triple(Offset(w * 0.55f, h * 0.48f), w * 0.70f, if (dark) Color(0xFF2B8CFF) else Color(0xFF7CC4FF)),
-                Triple(Offset(w * 0.02f, h * 0.70f), w * 0.80f, if (dark) Color(0xFF13C6B3) else Color(0xFF6FE3D0)),
-                Triple(Offset(w * 0.95f, h * 0.88f), w * 0.80f, if (dark) Color(0xFFFF9A3D) else Color(0xFFFFC38A)),
-            )
-            blobs.forEach { (c, r, col) ->
-                val a = if (dark) 0.62f else 0.70f
-                drawCircle(
-                    Brush.radialGradient(
-                        0f to col.copy(alpha = a), 0.35f to col.copy(alpha = a * 0.75f), 0.7f to col.copy(alpha = a * 0.25f), 1f to col.copy(alpha = 0f),
-                        center = c, radius = r,
-                    ),
-                    radius = r, center = c,
+    // 1.2.2 (from 1.2.1): rendered ONCE per size into a small bitmap (blobs + a real box blur in software) and
+    // drawn scaled up. 1.1.0 drew it with a full-screen RenderEffect blur(48 dp) — re-applied on every
+    // frame of every page slide (twice while two pages were on screen) and again inside each
+    // backdrop blur that sampled it.
+    androidx.compose.foundation.layout.Spacer(
+        modifier.fillMaxSize().drawWithCache {
+            val bmp = premiumBackdropBitmap(size.width, size.height, dark)
+            val veil = if (dark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.30f)
+            val sheen = Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.05f else 0.25f), Color.Transparent), endY = size.height * 0.35f)
+            onDrawBehind {
+                drawImage(
+                    bmp, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
                 )
+                // frosted veil + soft top sheen
+                drawRect(veil)
+                drawRect(sheen)
+            }
+        },
+    )
+}
+
+/** The Premium Glass blobs at 1/8 scale, blurred (3-pass box blur ≈ gaussian 48 dp), cached per size + theme. */
+private val premiumCache = LruCache<String, ImageBitmap>(4)
+
+private fun premiumBackdropBitmap(fullW: Float, fullH: Float, dark: Boolean): ImageBitmap {
+    val sw = (fullW / 8f).toInt().coerceIn(8, 400)
+    val sh = (fullH / 8f).toInt().coerceIn(8, 800)
+    val key = "${sw}x$sh-$dark"
+    premiumCache.get(key)?.let { return it }
+    val bmp = androidx.core.graphics.createBitmap(sw, sh)
+    val c = android.graphics.Canvas(bmp)
+    val w = sw.toFloat()
+    val h = sh.toFloat()
+    c.drawColor((if (dark) Color(0xFF0A0D1F) else Color(0xFFF6F3FF)).toArgb())
+    val blobs = listOf(
+        Triple(Offset(w * 0.05f, h * 0.10f), w * 0.85f, if (dark) Color(0xFF7B5CFF) else Color(0xFF9D86FF)),
+        Triple(Offset(w * 0.98f, h * 0.22f), w * 0.75f, if (dark) Color(0xFFFF4FA3) else Color(0xFFFF8CC6)),
+        Triple(Offset(w * 0.55f, h * 0.48f), w * 0.70f, if (dark) Color(0xFF2B8CFF) else Color(0xFF7CC4FF)),
+        Triple(Offset(w * 0.02f, h * 0.70f), w * 0.80f, if (dark) Color(0xFF13C6B3) else Color(0xFF6FE3D0)),
+        Triple(Offset(w * 0.95f, h * 0.88f), w * 0.80f, if (dark) Color(0xFFFF9A3D) else Color(0xFFFFC38A)),
+    )
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    blobs.forEach { (ctr, r, col) ->
+        val a = if (dark) 0.62f else 0.70f
+        paint.shader = android.graphics.RadialGradient(
+            ctr.x, ctr.y, r,
+            intArrayOf(col.copy(alpha = a).toArgb(), col.copy(alpha = a * 0.75f).toArgb(), col.copy(alpha = a * 0.25f).toArgb(), col.copy(alpha = 0f).toArgb()),
+            floatArrayOf(0f, 0.35f, 0.7f, 1f), android.graphics.Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(ctr.x, ctr.y, r, paint)
+    }
+    boxBlur(bmp, radius = 6, passes = 3)
+    return bmp.asImageBitmap().also { premiumCache.put(key, it) }
+}
+
+/** Separable box blur, [passes] times (≈ gaussian). Small bitmaps only. */
+internal fun boxBlur(bmp: Bitmap, radius: Int, passes: Int) {
+    val w = bmp.width
+    val h = bmp.height
+    val px = IntArray(w * h)
+    bmp.getPixels(px, 0, w, 0, 0, w, h)
+    val tmp = IntArray(w * h)
+    fun pass(src: IntArray, dst: IntArray, len: Int, lines: Int, step: Int, lineStep: Int) {
+        val win = radius * 2 + 1
+        for (l in 0 until lines) {
+            val base = l * lineStep
+            var a = 0; var r = 0; var gg = 0; var b = 0
+            for (k in -radius..radius) {
+                val p = src[base + k.coerceIn(0, len - 1) * step]
+                a += p ushr 24; r += (p shr 16) and 255; gg += (p shr 8) and 255; b += p and 255
+            }
+            for (i in 0 until len) {
+                dst[base + i * step] = ((a / win) shl 24) or ((r / win) shl 16) or ((gg / win) shl 8) or (b / win)
+                val out = src[base + (i - radius).coerceIn(0, len - 1) * step]
+                val inn = src[base + (i + radius + 1).coerceIn(0, len - 1) * step]
+                a += (inn ushr 24) - (out ushr 24)
+                r += ((inn shr 16) and 255) - ((out shr 16) and 255)
+                gg += ((inn shr 8) and 255) - ((out shr 8) and 255)
+                b += (inn and 255) - (out and 255)
             }
         }
-        Canvas(Modifier.fillMaxSize()) {
-            // frosted veil + soft top sheen
-            drawRect(if (dark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.30f))
-            drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.05f else 0.25f), Color.Transparent), endY = size.height * 0.35f))
-        }
     }
+    repeat(passes) {
+        pass(px, tmp, w, h, 1, w)   // horizontal
+        pass(tmp, px, h, w, w, 1)   // vertical
+    }
+    bmp.setPixels(px, 0, w, 0, 0, w, h)
 }
 
 /**
@@ -727,8 +798,13 @@ fun Modifier.premiumGlassButton(shape: Shape, pressed: Boolean = false, selected
         }
     }
     val base = this.clip(shape)
-    val blurred = if (haze != null && !g.solid) base.hazeBlur(HazeInput.Sources(haze), style)
-    else base.background(fill.copy(alpha = (fill.alpha + 0.22f).coerceAtMost(0.95f)))
+    val blurred = when {
+        // 1.2.2: over a smooth page background only (keypad): the blur's own tint, no RenderEffect
+        haze != null && !g.solid && LocalFlatGlass.current ->
+            base.background(if (blurSupported) fill else fill.copy(alpha = (fill.alpha + 0.25f).coerceAtMost(0.95f)))
+        haze != null && !g.solid -> base.hazeBlur(HazeInput.Sources(haze), style)
+        else -> base.background(fill.copy(alpha = (fill.alpha + 0.22f).coerceAtMost(0.95f)))
+    }
     return blurred.drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
         val sheen = Brush.verticalGradient(

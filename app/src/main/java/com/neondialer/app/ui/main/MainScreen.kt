@@ -88,6 +88,8 @@ import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.LocalHazeState
 import com.neondialer.app.ui.theme.glass
 import com.neondialer.app.ui.theme.glassTopBar
+import com.neondialer.app.ui.theme.liquidRim
+import com.neondialer.app.ui.theme.softShadow
 import androidx.compose.ui.layout.onSizeChanged
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -97,21 +99,29 @@ import kotlinx.coroutines.delay
 @Composable
 fun MainScreen(state: DialerState, settings: SettingsState, actions: DialerActions, dockPreview: DockPreview? = null) {
     val haze = rememberHazeState()
+    // 1.2.2: every page paints its own background and is its own blur backdrop (see IosNavHost);
+    // the sheets, dialogs and toast blur whatever page is on top.
+    var topHaze by remember { mutableStateOf<dev.chrisbanes.haze.HazeState?>(null) }
     CompositionLocalProvider(LocalHazeState provides haze) {
         Box(Modifier.fillMaxSize()) {
-            AppBackground(Modifier.hazeSource(haze, zIndex = 0f))
             if (!settings.onboarded && !state.isDefault) {
+                AppBackground(Modifier.hazeSource(haze, zIndex = 0f))
                 OnboardingScreen(actions)
                 return@Box
             }
-            IosNavHost(state.stack, onPop = { state.pop() }, animate = settings.pageAnimations && LocalAnimate.current) { route ->
+            IosNavHost(
+                state.stack, onPop = { state.pop() }, animate = settings.pageAnimations && LocalAnimate.current,
+                onTopHaze = { if (topHaze !== it) topHaze = it },
+            ) { route ->
                 if (route == Route.HOME) TabsScaffold(state, settings, actions, dockPreview)
                 else SettingsRoute(route, state, settings, actions)
             }
-            CallDetailsSheet(state, actions)
-            ContactDetailsSheet(state, actions)
-            SimPickerDialog(state, actions)
-            Toast(state)
+            CompositionLocalProvider(LocalHazeState provides (topHaze ?: haze)) {
+                CallDetailsSheet(state, actions)
+                ContactDetailsSheet(state, actions)
+                SimPickerDialog(state, actions)
+                Toast(state)
+            }
         }
     }
 }
@@ -154,47 +164,71 @@ private fun TabsScaffoldBody(state: DialerState, settings: SettingsState, action
     val missedBadge by remember(state) {
         derivedStateOf { state.calls.count { it.isNew && it.type == com.neondialer.app.logic.CallType.MISSED } }
     }
-    val content = @Composable { topInset: androidx.compose.ui.unit.Dp ->
-        AnimatedContent(
-            tab,
-            transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 18 }) togetherWith fadeOut(tween(150)) },
-            label = "tab",
-            modifier = Modifier.fillMaxSize(),
-        ) { t ->
-            when (t) {
-                Tab.KEYPAD -> KeypadScreen(state, actions, Modifier.padding(top = topInset).navigationBarsPadding().padding(bottom = dockHeight + 4.dp))
-                Tab.RECENTS -> RecentsScreen(state, actions, bottomPad + 24.dp, topInset = topInset, showFilter = !premium)
-                Tab.CONTACTS -> ContactsScreen(state, actions, bottomPad + 24.dp, topInset = topInset)
-                Tab.FAVORITES -> FavoritesScreen(state, actions, bottomPad + 24.dp, topInset = topInset)
-            }
-        }
-    }
+    // 1.2.2: Recents has no top bar: ONE floating row of liquid-glass controls (search, All / Missed,
+    // clear-log + settings) over the list, which scrolls under it (every background).
+    val recentsTop = tab == Tab.RECENTS
+    val floating = premium || recentsTop
+    val topInset = if (floating) headerH else 0.dp
     CompositionLocalProvider(com.neondialer.app.ui.theme.LocalPremiumGlass provides premium) {
         Box(Modifier.fillMaxSize()) {
             if (listBg != com.neondialer.app.data.ListBg.DEFAULT) {
                 // over the app background, under the tab content; the dock / top bar blur it too
                 com.neondialer.app.ui.theme.ListBackground(listBg, if (haze != null) Modifier.hazeSource(haze, zIndex = 0.5f) else Modifier)
             }
-            if (premium) {
-                Box(Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)) {
-                    content(headerH)
-                }
-                TabsHeader(
-                    tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = true,
-                    modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
-                        .onSizeChanged { headerH = with(density) { it.height.toDp() } }
-                        .glassTopBar()
-                        .statusBarsPadding()
-                        .padding(bottom = 6.dp),
+            // One layout for every mode, so the tab content keeps its place in the composition (its
+            // tab animation) when the header switches between stacked (1.1.0 plain title) and floating.
+            androidx.compose.ui.layout.Layout(
+                content = {
+                    Box(Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)) {
+                        CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides true) {
+                            AnimatedContent(
+                                tab,
+                                transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 18 }) togetherWith fadeOut(tween(150)) },
+                                label = "tab",
+                                modifier = Modifier.fillMaxSize(),
+                            ) { t ->
+                                when (t) {
+                                    Tab.KEYPAD -> KeypadScreen(state, actions, Modifier.padding(top = topInset).navigationBarsPadding().padding(bottom = dockHeight + 4.dp))
+                                    Tab.RECENTS -> RecentsScreen(state, actions, bottomPad + 24.dp, topInset = topInset, showFilter = false)
+                                    Tab.CONTACTS -> ContactsScreen(state, actions, bottomPad + 24.dp, topInset = topInset)
+                                    Tab.FAVORITES -> FavoritesScreen(state, actions, bottomPad + 24.dp, topInset = topInset)
+                                }
+                            }
+                        }
+                    }
+                    val measureHeader = Modifier.fillMaxWidth().onSizeChanged { headerH = with(density) { it.height.toDp() } }
+                    when {
+                        recentsTop -> RecentsTopRow(
+                            state, actions, onClear = { confirmClear = true },
+                            modifier = measureHeader.statusBarsPadding(),
+                        )
+                        premium -> TabsHeader(
+                            tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = true,
+                            modifier = measureHeader.glassTopBar().statusBarsPadding().padding(bottom = 6.dp),
+                        )
+                        else -> CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides true) {
+                            TabsHeader(
+                                tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = false,
+                                modifier = measureHeader
+                                    .then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)
+                                    .statusBarsPadding(),
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            ) { measurables, constraints ->
+                val header = measurables[1].measure(constraints.copy(minHeight = 0))
+                val w = constraints.maxWidth
+                val h = constraints.maxHeight
+                // floating: content under the header; stacked: content below it (1.1.0 Column)
+                val y = if (floating) 0 else header.height
+                val body = measurables[0].measure(
+                    androidx.compose.ui.unit.Constraints.fixed(w, (h - y).coerceAtLeast(0)),
                 )
-            } else {
-                Column(
-                    Modifier.fillMaxSize()
-                        .then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)
-                        .statusBarsPadding(),
-                ) {
-                    TabsHeader(tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = false, modifier = Modifier.fillMaxWidth())
-                    Box(Modifier.weight(1f)) { content(0.dp) }
+                layout(w, h) {
+                    body.place(0, y)
+                    header.place(0, 0)
                 }
             }
             LiquidDock(
@@ -279,6 +313,66 @@ private fun TabsHeader(
         if (showFilter && tab == Tab.RECENTS && state.hasCallLogPermission && hasCalls) {
             RecentsFilter(state.missedOnly, { state.missedOnly = it }, Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp))
         }
+    }
+}
+
+/**
+ * 1.2.2 Recents top: one floating row, no bar (the list scrolls under it): a round liquid-glass
+ * Search button at the start (opens the search field), the All / Missed liquid-glass segmented pill
+ * in the middle, and one liquid-glass pill at the end with clear-log and Settings. Row order follows
+ * the layout direction, so it mirrors in RTL. Default-app banner and the search field float below.
+ */
+@Composable
+private fun RecentsTopRow(state: DialerState, actions: DialerActions, onClear: () -> Unit, modifier: Modifier) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    val hasCalls = state.calls.isNotEmpty()
+    val perm = state.hasCallLogPermission
+    val canSearch = perm && (hasCalls || state.recentsQuery.isNotEmpty())
+    val searchShown = canSearch && (state.recentsSearchOpen || state.recentsQuery.isNotEmpty())
+    var focusTick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    Column(modifier) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 6.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (canSearch) GlassIconButton(Icons.Rounded.Search, s.search, {
+                    val open = !searchShown
+                    state.recentsSearchOpen = open
+                    if (open) focusTick++ else state.recentsQuery = ""
+                }, size = 48)
+            }
+            Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                if (perm && hasCalls) RecentsFilter(state.missedOnly, { state.missedOnly = it }, pillH = 44.dp)
+            }
+            val pill = RoundedCornerShape(50)
+            Row(
+                Modifier.height(48.dp)
+                    .then(if (g.solid) Modifier else Modifier.softShadow(pill, g.shadow, blur = 10.dp, dy = 3.dp))
+                    .glass(pill)
+                    .then(if (g.solid) Modifier else Modifier.liquidRim(pill, g.dark, 0.8f))
+                    .padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (hasCalls) PillIconButton(Icons.Rounded.DeleteSweep, s.clearCallLog, onClear)
+                PillIconButton(Icons.Rounded.Settings, s.settings) { state.push(Route.SETTINGS) }
+            }
+        }
+        if (!state.isDefault) DefaultBanner(actions)
+        if (searchShown) SearchField(state.recentsQuery, { state.recentsQuery = it }, s.searchRecents, focusTick)
+    }
+}
+
+/** Icon button inside a shared glass pill (no glass of its own). */
+@Composable
+private fun PillIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val g = LocalGlass.current
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, tint = g.text, modifier = Modifier.size(22.dp))
     }
 }
 

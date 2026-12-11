@@ -72,9 +72,19 @@ fun KeypadScreen(state: DialerState, actions: DialerActions, modifier: Modifier 
         else T9.rank(state.contacts, number, 3, { it.name }, { c -> c.phones.map { it.number } })
     }
 
-    fun type(c: Char) {
-        actions.keyFeedback(c)
-        state.number = state.number + c
+    // 1.2.2 (from 1.2.1): one callbacks object for the life of the screen (it reads the number when a
+    // key fires), so typing a digit no longer recomposes all twelve keys — only the display and links.
+    val callbacks = remember(state, actions) {
+        PadCallbacks(
+            onKey = { c -> actions.keyFeedback(c); state.number = state.number + c },
+            onLongKey = { k ->
+                if (k == '0') { actions.keyFeedback('+'); state.number = state.number + '+' }
+                else if (k == '1') actions.call("voicemail:")
+            },
+            onCall = { val n = state.number; if (n.isNotEmpty()) actions.call(n) },
+            onBackspace = { actions.keyFeedback('<'); state.number = state.number.dropLast(1) },
+            onClear = { state.number = "" },
+        )
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -142,16 +152,7 @@ fun KeypadScreen(state: DialerState, actions: DialerActions, modifier: Modifier 
                 keySize = keySize,
                 showBackspace = number.isNotEmpty(),
                 labels = s.call to s.backspace,
-                cb = PadCallbacks(
-                    onKey = { type(it) },
-                    onLongKey = { k ->
-                        if (k == '0') { actions.keyFeedback('+'); state.number = state.number + '+' }
-                        else if (k == '1') actions.call("voicemail:")
-                    },
-                    onCall = { if (number.isNotEmpty()) actions.call(number) },
-                    onBackspace = { actions.keyFeedback('<'); state.number = state.number.dropLast(1) },
-                    onClear = { state.number = "" },
-                ),
+                cb = callbacks,
             )
             Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
         }

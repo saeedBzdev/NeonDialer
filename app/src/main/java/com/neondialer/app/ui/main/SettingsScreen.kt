@@ -235,16 +235,19 @@ fun SettingsPage(title: String, onBack: () -> Unit, content: LazyListScope.() ->
         }
     }
     if (bg != ListBg.PREMIUM_GLASS) {
-        // every other background: plain title row above the list (no extra backdrop blur)
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            titleRow(Modifier.fillMaxWidth())
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                content()
-                item { Spacer(Modifier.navigationBarsPadding()) }
+        // every other background: plain title row above the list (no extra backdrop blur);
+        // everything here sits on the page background only -> flat glass (1.2.2)
+        CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides true) {
+            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                titleRow(Modifier.fillMaxWidth())
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    content()
+                    item { Spacer(Modifier.navigationBarsPadding()) }
+                }
             }
         }
         return
@@ -257,13 +260,15 @@ fun SettingsPage(title: String, onBack: () -> Unit, content: LazyListScope.() ->
     CompositionLocalProvider(com.neondialer.app.ui.theme.LocalPremiumGlass provides true) {
         Box(Modifier.fillMaxSize()) {
             com.neondialer.app.ui.theme.ListBackground(bg, if (haze != null) Modifier.hazeSource(haze, zIndex = 0.5f) else Modifier)
-            LazyColumn(
-                Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = headerH + 4.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                content()
-                item { Spacer(Modifier.navigationBarsPadding()) }
+            CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides true) {
+                LazyColumn(
+                    Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier),
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = headerH + 4.dp, bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    content()
+                    item { Spacer(Modifier.navigationBarsPadding()) }
+                }
             }
             titleRow(
                 Modifier.fillMaxWidth().align(Alignment.TopCenter)

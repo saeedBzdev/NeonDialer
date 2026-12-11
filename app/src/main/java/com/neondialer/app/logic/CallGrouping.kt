@@ -90,17 +90,15 @@ object CallGrouping {
     /** Groups then splits into day sections, preserving order. */
     fun sections(entries: List<CallEntry>, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): List<RecentsSection> {
         val groups = group(entries, zone)
-        val out = ArrayList<RecentsSection>()
+        // 1.2.2: groups collected in place (was a full list copy per call group: O(n²) on big logs)
+        val buckets = ArrayList<DayBucket>()
+        val lists = ArrayList<ArrayList<CallGroup>>()
         for (g in groups) {
             val b = bucket(g.latest.date, nowMs, zone)
-            val last = out.lastOrNull()
-            if (last != null && last.bucket == b) {
-                out[out.size - 1] = last.copy(groups = last.groups + g)
-            } else {
-                out.add(RecentsSection(b, listOf(g)))
-            }
+            if (buckets.isNotEmpty() && buckets.last() == b) lists.last().add(g)
+            else { buckets.add(b); lists.add(arrayListOf(g)) }
         }
-        return out
+        return buckets.indices.map { RecentsSection(buckets[it], lists[it]) }
     }
 
     /** Filters for the Recents "Missed" chip. */

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.lazy.items
 import com.neondialer.app.ui.theme.listCell
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -182,8 +183,11 @@ fun ContactsScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp
 
 /** Glass search field shared by Contacts and Recents (shown in the tab header). */
 @Composable
-internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String) {
+internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String, focusTick: Int = 0) {
     val g = LocalGlass.current
+    // 1.2.2: focused when opened from a search button (focusTick > 0)
+    val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(focusTick) { if (focusTick > 0) runCatching { focus.requestFocus() } }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
             .glass(RoundedCornerShape(50)).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -197,7 +201,7 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String
                 value = value, onValueChange = onChange, singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = g.text),
                 cursorBrush = SolidColor(g.accent),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
         }
         if (value.isNotEmpty()) {

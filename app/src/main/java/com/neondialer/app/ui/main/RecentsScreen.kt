@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -95,8 +96,12 @@ fun RecentsScreen(
         // 1.1.0 search: contact / cached name or number, Persian & English digits alike
         val src = com.neondialer.app.logic.CallSearch.filter(typed, query) { n -> contactIndex.find(n)?.name }
         buildList<RecentItem> {
+            // 1.2.2: header key = its bucket (stable while new calls arrive); a bucket that repeats
+            // (call log not in date order) gets a counter so keys stay unique
+            val seen = HashMap<DayBucket, Int>()
             CallGrouping.sections(src, state.nowMs).forEach { sec ->
-                add(RecentItem.Header(sec.bucket, "h_${sec.bucket}_${sec.groups.firstOrNull()?.key}"))
+                val n = seen.merge(sec.bucket, 1, Int::plus) ?: 1
+                add(RecentItem.Header(sec.bucket, if (n == 1) "h_${sec.bucket}" else "h_${sec.bucket}_$n"))
                 sec.groups.forEachIndexed { i, g -> add(RecentItem.Row(g, i == 0, i == sec.groups.lastIndex)) }
             }
         }
@@ -155,12 +160,12 @@ fun RecentsScreen(
 }
 
 @Composable
-fun RecentsFilter(missedOnly: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, preview: com.neondialer.app.ui.main.DockPreview? = null) {
+fun RecentsFilter(missedOnly: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, preview: com.neondialer.app.ui.main.DockPreview? = null, pillH: androidx.compose.ui.unit.Dp = 40.dp) {
     val s = LocalStrings.current
     val labels = listOf(s.all, s.missed)
     LiquidLensBar(
         count = 2, selectedIndex = if (missedOnly) 1 else 0, onSelect = { onChange(it == 1) }, labels = labels,
-        modifier = modifier.width(228.dp), pillH = 40.dp, margin = 4.dp, preview = preview, tabRole = false,
+        modifier = modifier.widthIn(max = 228.dp).fillMaxWidth(), pillH = pillH, margin = 4.dp, preview = preview, tabRole = false,
     ) { i, tint, bold ->
         Text(
             labels.getOrElse(i) { "" }, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis,
