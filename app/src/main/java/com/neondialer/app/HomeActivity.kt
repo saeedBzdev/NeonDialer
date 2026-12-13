@@ -38,6 +38,7 @@ import com.neondialer.app.data.SettingsState
 import com.neondialer.app.data.ThemeMode
 import com.neondialer.app.data.hasPerm
 import com.neondialer.app.i18n.Lang
+import com.neondialer.app.logic.CallGroup
 import com.neondialer.app.logic.PhoneFormat
 import com.neondialer.app.telecom.AppVisibility
 import com.neondialer.app.telecom.CallNotifier
@@ -60,6 +61,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import java.io.File
 import com.neondialer.app.ui.theme.NeonTheme
 import com.neondialer.app.compat.DefaultDialer
+import com.neondialer.app.compat.IncomingPermissions
 import com.neondialer.app.compat.OemCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -426,6 +428,41 @@ class HomeActivity : ComponentActivity(), DialerActions {
         }
     }
 
+    override fun loadNumberHistory(group: CallGroup) {
+        lifecycleScope.launch {
+            val (calls, sims) = withContext(Dispatchers.IO) {
+                CallLogRepository.numberHistory(applicationContext, group) to simLabels()
+            }
+            if (state.historyGroup?.key == group.key) {
+                state.historyCalls = calls
+                state.historySims = sims
+            }
+        }
+    }
+
+    /** PHONE_ACCOUNT_ID -> "SIM 1" / carrier label, only on dual-SIM phones (empty otherwise). */
+    @SuppressLint("MissingPermission") // READ_PHONE_STATE checked first; failures are caught
+    private fun simLabels(): Map<String, String> {
+        if (!hasPerm(Manifest.permission.READ_PHONE_STATE)) return emptyMap()
+        return runCatching {
+            val tm = getSystemService(TelecomManager::class.java) ?: return@runCatching emptyMap()
+            val accounts = tm.callCapablePhoneAccounts
+            if (accounts.size < 2) return@runCatching emptyMap()
+            accounts.mapIndexed { i, h ->
+                val label = runCatching { tm.getPhoneAccount(h)?.label?.toString() }.getOrNull()?.takeIf { it.isNotBlank() }
+                h.id to (label ?: "${strings.sim} ${i + 1}")
+            }.toMap()
+        }.getOrDefault(emptyMap())
+    }
+
+    override fun deleteNumberHistory(group: CallGroup) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { CallLogRepository.deleteNumberHistory(applicationContext, group) }
+            if (state.historyGroup?.key == group.key) { state.historyGroup = null; state.historyCalls = emptyList() }
+            reload()
+        }
+    }
+
     override fun clearLog() {
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { CallLogRepository.clearAll(applicationContext) }
@@ -461,6 +498,13 @@ class HomeActivity : ComponentActivity(), DialerActions {
     override fun openAutostartSettings() {
         if (!OemCompat.openAutostartSettings(this)) toast(strings.actionUnavailable)
     }
+
+    override fun openIncomingPermission(what: IncomingPermissions.Missing) {
+        if (!IncomingPermissions.open(this, what)) toast(strings.actionUnavailable)
+    }
+
+    override fun incomingPermissionMissing(fullScreen: Boolean): IncomingPermissions.Missing =
+        IncomingPermissions.missing(this, fullScreen)
 
     override fun requestPermissions() {
         val missing = RUNTIME_PERMS.filter { !hasPerm(it) }

@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">Lancement auto</string>
     <string name="not_now">Plus tard</string>
     <string name="action_unavailable">Ce paramètre n’est pas disponible sur votre téléphone</string>
+    <string name="fs_hint_fsi">Les notifications plein écran sont désactivées : l’écran d’appel ne peut pas s’ouvrir sur l’écran verrouillé. Autorisez-les pour Neon Dialer.</string>
+    <string name="fs_hint_overlay">Votre téléphone bloque l’écran d’appel quand vous utilisez d’autres applis. Autorisez « Superposition sur d’autres applis » (fenêtres pop-up en arrière-plan) pour Neon Dialer.</string>
+    <string name="delete_number_history">Supprimer l’historique de ce numéro</string>
+    <string name="view_full_history">Voir tout l’historique</string>
+    <string name="call_history_title">Historique des appels</string>
 </resources>

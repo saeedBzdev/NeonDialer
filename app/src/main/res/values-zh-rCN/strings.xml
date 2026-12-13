@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">自启动</string>
     <string name="not_now">暂不</string>
     <string name="action_unavailable">您的手机不支持此设置</string>
+    <string name="fs_hint_fsi">全屏通知已关闭，锁屏时无法打开通话界面。请为 Neon Dialer 允许全屏通知。</string>
+    <string name="fs_hint_overlay">使用其他应用时，您的手机会阻止通话界面。请为 Neon Dialer 允许“显示在其他应用上层”（后台弹出界面）。</string>
+    <string name="delete_number_history">删除此号码的通话记录</string>
+    <string name="view_full_history">查看完整记录</string>
+    <string name="call_history_title">通话记录</string>
 </resources>

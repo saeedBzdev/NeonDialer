@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">Auto-launch</string>
     <string name="not_now">Not now</string>
     <string name="action_unavailable">This setting isn\'t available on your phone</string>
+    <string name="fs_hint_fsi">Full-screen notifications are off, so the call screen can\'t open on the lock screen. Allow them for Neon Dialer.</string>
+    <string name="fs_hint_overlay">Your phone blocks the call screen while you use other apps. Allow “Display over other apps” (pop-up windows while running in background) for Neon Dialer.</string>
+    <string name="delete_number_history">Delete this number\'s history</string>
+    <string name="view_full_history">View full history</string>
+    <string name="call_history_title">Call history</string>
 </resources>

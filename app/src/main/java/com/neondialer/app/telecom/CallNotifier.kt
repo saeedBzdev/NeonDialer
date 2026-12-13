@@ -29,8 +29,15 @@ import com.neondialer.app.ui.InCallActivity
 object CallNotifier {
     const val CH_INCOMING = "incoming_calls"
     const val CH_ONGOING = "ongoing_calls"
-    /** Ringing call while the full-screen incoming screen is (or is about to be) shown: no heads-up banner. */
-    const val CH_INCOMING_QUIET = "incoming_calls_quiet"
+    /**
+     * Ringing call while the full-screen incoming screen is (or is about to be) shown: no heads-up
+     * banner. 1.3.0: a new id at IMPORTANCE_DEFAULT (silent). The old "incoming_calls_quiet" channel
+     * was IMPORTANCE_LOW, which ColorOS / EMUI / MIUI file under "silent" notifications, collapsed,
+     * with the Answer / Decline buttons hidden. A channel's importance cannot change after creation,
+     * hence the new id; the old channel is deleted.
+     */
+    const val CH_INCOMING_QUIET = "incoming_calls_quiet_v2"
+    private const val CH_INCOMING_QUIET_OLD = "incoming_calls_quiet"
     private const val ID = 4201
 
     const val ACTION_ANSWER = "com.neondialer.app.ANSWER"
@@ -62,11 +69,14 @@ object CallNotifier {
             enableVibration(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
-        val quiet = NotificationChannel(CH_INCOMING_QUIET, s.incomingCall, NotificationManager.IMPORTANCE_LOW).apply {
+        val quiet = NotificationChannel(CH_INCOMING_QUIET, s.incomingCall, NotificationManager.IMPORTANCE_DEFAULT).apply {
+            // DEFAULT importance never peeks as a heads-up, but stays expanded in the shade with its buttons.
             setSound(null, null)
             enableVibration(false)
+            enableLights(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
+        runCatching { nm.deleteNotificationChannel(CH_INCOMING_QUIET_OLD) }
         nm.createNotificationChannels(listOf(incoming, ongoing, quiet))
     }
 
@@ -118,16 +128,67 @@ object CallNotifier {
 
     /**
      * 1.1.0 fix (banner + full screen shown together): the ringing notification uses the quiet,
-     * low-importance channel without a full-screen intent while our incoming screen is visible, or
+     * silent default-importance channel (no heads-up) without a full-screen intent while our incoming screen is visible, or
      * in "full screen" mode while the phone is in use (the screen is launched directly). Banner
      * mode in use, the lock screen and screen off keep the high-importance full-screen-intent one.
      */
     fun quietIncoming(context: Context): Boolean {
-        if (AppVisibility.inCallVisible) return true
-        if (headsUpFallback) return false
-        val fullScreen = AppSettings.get(context).state.value.incomingStyle == com.neondialer.app.data.IncomingStyle.FULL_SCREEN
-        return fullScreen && deviceInUse(context)
+        val fullScreen = AppSettings.get(context).current().incomingStyle == com.neondialer.app.data.IncomingStyle.FULL_SCREEN
+        return quietIncoming(AppVisibility.inCallVisible, headsUpFallback, fullScreen, deviceInUse(context))
     }
+
+    /**
+     * The decision behind [quietIncoming], from plain inputs (unit tested). Quiet = silent channel,
+     * no full-screen intent, no heads-up; still with Answer / Decline. Never quiet when the incoming
+     * screen failed to open (fallback) unless it is visible after all.
+     */
+    fun quietIncoming(inCallVisible: Boolean, headsUpFallback: Boolean, fullScreenStyle: Boolean, inUse: Boolean): Boolean {
+        if (inCallVisible) return true
+        if (headsUpFallback) return false
+        return fullScreenStyle && inUse
+    }
+
+    /**
+     * The ringing CallStyle notification. Always carries exactly two actions, Decline and Answer
+     * (on Android 12+ the platform CallStyle adds them; below that NotificationCompat adds them as
+     * plain actions). The loud version has the full-screen intent; the quiet one does not.
+     */
+    fun buildRinging(
+        context: Context,
+        person: Person,
+        title: String,
+        text: String,
+        key: Int,
+        quiet: Boolean,
+        callStyle: Boolean = true,
+    ): Notification =
+        NotificationCompat.Builder(context, if (quiet) CH_INCOMING_QUIET else CH_INCOMING)
+            .setSmallIcon(R.drawable.ic_stat_call)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            // Android 7.x has no channels: DEFAULT keeps it out of the heads-up yet expanded in the shade.
+            .setPriority(if (quiet) NotificationCompat.PRIORITY_DEFAULT else NotificationCompat.PRIORITY_MAX)
+            .setOngoing(true)
+            .setOnlyAlertOnce(quiet)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(inCallIntent(context))
+            .apply { if (!quiet) setFullScreenIntent(inCallIntent(context, "fullscreen"), true) }
+            .apply {
+                val decline = broadcast(context, ACTION_DECLINE, key)
+                val answer = inCallIntent(context, ACTION_ANSWER, key)
+                if (callStyle) {
+                    setStyle(NotificationCompat.CallStyle.forIncomingCall(person, decline, answer))
+                } else {
+                    // Android 12+ rejects a CallStyle that is neither a foreground-service nor a
+                    // full-screen-intent notification: plain actions keep the buttons in that case.
+                    val s = AppSettings.get(context).state.value.strings
+                    addPerson(person)
+                    addAction(NotificationCompat.Action.Builder(R.drawable.ic_stat_call, s.decline, decline).build())
+                    addAction(NotificationCompat.Action.Builder(R.drawable.ic_stat_call, s.answer, answer).build())
+                }
+            }
+            .build()
 
     fun update(service: Service, calls: List<CallUi>) {
         val nm = service.getSystemService(NotificationManager::class.java)
@@ -160,25 +221,8 @@ object CallNotifier {
         }.build()
 
         val n: Notification = if (ringing != null) {
-            NotificationCompat.Builder(service, if (quiet) CH_INCOMING_QUIET else CH_INCOMING)
-                .setSmallIcon(R.drawable.ic_stat_call)
-                .setContentTitle(title)
-                .setContentText(if (showInfo && main.name != null && main.number.isNotBlank()) PhoneFormat.format(main.number) else s.incomingCall)
-                .setCategory(NotificationCompat.CATEGORY_CALL)
-                .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
-                .setOngoing(true)
-                .setOnlyAlertOnce(quiet)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setContentIntent(inCallIntent(service))
-                .apply { if (!quiet) setFullScreenIntent(inCallIntent(service, "fullscreen"), true) }
-                .setStyle(
-                    NotificationCompat.CallStyle.forIncomingCall(
-                        person,
-                        broadcast(service, ACTION_DECLINE, ringing.key),
-                        inCallIntent(service, ACTION_ANSWER, ringing.key),
-                    ),
-                )
-                .build()
+            val text = if (showInfo && main.name != null && main.number.isNotBlank()) PhoneFormat.format(main.number) else s.incomingCall
+            buildRinging(service, person, title, text, ringing.key, quiet)
         } else {
             val text = when {
                 main.isHeld -> s.onHold
@@ -213,7 +257,14 @@ object CallNotifier {
                 )
             }.isSuccess
             foreground = ok
-            if (!ok) runCatching { nm.notify(ID, n) }
+            if (!ok) {
+                // Not a foreground service: a quiet (no full-screen intent) CallStyle would be dropped on 12+.
+                val plain = if (ringing != null && quiet && Build.VERSION.SDK_INT >= 31) {
+                    val text = if (showInfo && main.name != null && main.number.isNotBlank()) PhoneFormat.format(main.number) else s.incomingCall
+                    buildRinging(service, person, title, text, ringing.key, quiet = true, callStyle = false)
+                } else n
+                runCatching { nm.notify(ID, plain) }
+            }
         } else {
             runCatching { nm.notify(ID, n) }
         }

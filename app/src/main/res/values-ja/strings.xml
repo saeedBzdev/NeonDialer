@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">自動起動</string>
     <string name="not_now">後で</string>
     <string name="action_unavailable">この設定はお使いの端末では利用できません</string>
+    <string name="fs_hint_fsi">全画面通知がオフのため、ロック画面で通話画面を開けません。Neon Dialer に許可してください。</string>
+    <string name="fs_hint_overlay">他のアプリの使用中、端末が通話画面をブロックしています。Neon Dialer に「他のアプリの上に重ねて表示」（バックグラウンドでのポップアップ表示）を許可してください。</string>
+    <string name="delete_number_history">この番号の履歴を削除</string>
+    <string name="view_full_history">すべての履歴を表示</string>
+    <string name="call_history_title">通話履歴</string>
 </resources>

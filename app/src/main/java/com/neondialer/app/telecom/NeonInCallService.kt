@@ -1,6 +1,7 @@
 package com.neondialer.app.telecom
 
 import android.content.Intent
+import com.neondialer.app.compat.IncomingPermissions
 import com.neondialer.app.data.AppSettings
 import com.neondialer.app.data.IncomingStyle
 import android.telecom.Call
@@ -31,7 +32,9 @@ class NeonInCallService : InCallService() {
         // a heads-up banner, see CallNotifier.quietIncoming); "banner" shows only the heads-up
         // CallStyle notification while the phone is unlocked and in use. On the lock screen / with
         // the screen off the full-screen intent (and the activity) take over in both modes.
-        val banner = AppSettings.get(this).state.value.incomingStyle == IncomingStyle.BANNER
+        // current(): the stored value even when Telecom cold-started the process and the first
+        // settings read had not finished (the defaults must not decide the style).
+        val banner = AppSettings.get(this).current().incomingStyle == IncomingStyle.BANNER
         val inUse = CallNotifier.deviceInUse(this)
         if (shouldLaunchInCall(ringing, banner, inUse)) {
             val ok = runCatching {
@@ -41,16 +44,31 @@ class NeonInCallService : InCallService() {
                 )
             }.isSuccess
             if (ringing && inUse) {
-                // The incoming screen must appear; if the OEM blocked the start, bring the banner back.
-                val check = Runnable {
-                    if (!AppVisibility.inCallVisible && CallManager.calls.value.any { it.isRinging }) {
-                        CallNotifier.headsUpFallback = true
-                        CallManager.refreshNotification()
-                    }
-                }
-                if (!ok) check.run() else handler.postDelayed(check, 2500)
+                // The incoming screen must appear; if the OEM blocked the start (ColorOS / MIUI / EMUI
+                // without the pop-up permission: startActivity returns normally and nothing opens),
+                // bring the heads-up banner with Answer / Decline back.
+                handler.removeCallbacksAndMessages(LAUNCH_CHECK)
+                if (!ok) fallBackToBanner() else scheduleLaunchCheck(IncomingPermissions.backgroundStartLikelyBlocked(this), 0)
             }
         }
+    }
+
+    private fun scheduleLaunchCheck(likelyBlocked: Boolean, attempt: Int) {
+        val delay = launchCheckDelayMs(likelyBlocked, attempt)
+        handler.postAtTime({
+            val ringingNow = CallManager.calls.value.any { it.isRinging }
+            when (launchCheck(AppVisibility.inCallVisible, AppVisibility.inCallCreated, ringingNow, attempt)) {
+                LaunchCheck.DONE -> Unit
+                LaunchCheck.WAIT -> scheduleLaunchCheck(likelyBlocked, attempt + 1)
+                LaunchCheck.FALLBACK -> fallBackToBanner()
+            }
+        }, LAUNCH_CHECK, android.os.SystemClock.uptimeMillis() + delay)
+    }
+
+    private fun fallBackToBanner() {
+        if (AppVisibility.inCallVisible || CallManager.calls.value.none { it.isRinging }) return
+        CallNotifier.headsUpFallback = true
+        CallManager.refreshNotification()
     }
 
     override fun onCallRemoved(call: Call) {
@@ -79,6 +97,31 @@ object AppVisibility {
     @Volatile var inForeground: Boolean = false
     /** InCallActivity is started (visible): the ringing notification must not peek as a banner. */
     @Volatile var inCallVisible: Boolean = false
+    /** InCallActivity exists (onCreate ran): a start that is merely slow, not blocked. */
+    @Volatile var inCallCreated: Boolean = false
+}
+
+private val LAUNCH_CHECK = Any()
+
+enum class LaunchCheck { DONE, WAIT, FALLBACK }
+
+/**
+ * After starting the incoming screen while the phone is in use: [LaunchCheck.DONE] when it is
+ * visible or nothing rings any more; [LaunchCheck.WAIT] when the activity was created but is still
+ * starting (a cold start can take over 2.5 s; falling back then showed the banner AND the full
+ * screen together), at most twice; otherwise [LaunchCheck.FALLBACK] to the heads-up with buttons.
+ */
+fun launchCheck(visible: Boolean, created: Boolean, ringing: Boolean, attempt: Int): LaunchCheck = when {
+    visible || !ringing -> LaunchCheck.DONE
+    created && attempt < 2 -> LaunchCheck.WAIT
+    else -> LaunchCheck.FALLBACK
+}
+
+/** First check after 2.5 s (1.2 s when the firmware is known to block the start), then every second. */
+fun launchCheckDelayMs(likelyBlocked: Boolean, attempt: Int): Long = when {
+    attempt > 0 -> 1_000L
+    likelyBlocked -> 1_200L
+    else -> 2_500L
 }
 
 /**

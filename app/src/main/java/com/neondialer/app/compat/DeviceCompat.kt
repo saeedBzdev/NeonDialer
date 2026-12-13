@@ -74,6 +74,14 @@ object OemCompat {
     val isXiaomi: Boolean get() = isAny("xiaomi", "redmi", "poco")
     val isVivo: Boolean get() = isAny("vivo", "iqoo")
 
+    /**
+     * OEMs whose firmware silently drops activity starts from the background unless the app has the
+     * "display pop-up windows while running in background" / "display over other apps" permission
+     * (ColorOS, MIUI, EMUI, Funtouch). Then the full-screen incoming screen cannot open while the
+     * phone is in use.
+     */
+    val blocksBackgroundStarts: Boolean get() = isHuawei || isColorOs || isXiaomi || isVivo
+
     /** OEMs known to stop background apps (calls may not show): the one-time background tip is offered there. */
     val killsBackgroundApps: Boolean get() = isHuawei || isColorOs || isXiaomi || isVivo || isAny("meizu", "asus", "tecno", "infinix", "itel")
 
@@ -132,4 +140,60 @@ object OemCompat {
         }
         return false
     }
+}
+
+/**
+ * 1.3.0 (full-screen incoming fix): what the "Full screen" incoming style needs from the system.
+ * On Android 14+ USE_FULL_SCREEN_INTENT can be revoked (then the lock-screen call screen does not
+ * open); on ColorOS / MIUI / EMUI / Funtouch the "pop-up windows / display over other apps"
+ * permission is needed to open it while the phone is in use.
+ */
+object IncomingPermissions {
+
+    enum class Missing { NONE, FULL_SCREEN_INTENT, OVERLAY }
+
+    /** False only on Android 14+ when the user / OEM revoked USE_FULL_SCREEN_INTENT. */
+    fun canUseFullScreenIntent(context: Context): Boolean = runCatching {
+        if (Build.VERSION.SDK_INT >= 34) fsiAllowed34(context) else true
+    }.getOrDefault(true)
+
+    @RequiresApi(34)
+    private fun fsiAllowed34(context: Context): Boolean =
+        context.getSystemService(android.app.NotificationManager::class.java)?.canUseFullScreenIntent() != false
+
+    fun canDrawOverlays(context: Context): Boolean = runCatching { Settings.canDrawOverlays(context) }.getOrDefault(false)
+
+    /**
+     * True when an activity start from the InCallService (phone in use) is likely to be dropped by
+     * the firmware: a known blocking OEM without the overlay permission.
+     */
+    fun backgroundStartLikelyBlocked(context: Context): Boolean =
+        OemCompat.blocksBackgroundStarts && !canDrawOverlays(context)
+
+    /** The first missing permission for the "Full screen" style, decided from plain inputs (tested). */
+    fun missing(fullScreenStyle: Boolean, fsiAllowed: Boolean, blockingOem: Boolean, overlayGranted: Boolean): Missing = when {
+        !fullScreenStyle -> Missing.NONE
+        !fsiAllowed -> Missing.FULL_SCREEN_INTENT
+        blockingOem && !overlayGranted -> Missing.OVERLAY
+        else -> Missing.NONE
+    }
+
+    fun missing(context: Context, fullScreenStyle: Boolean): Missing =
+        missing(fullScreenStyle, canUseFullScreenIntent(context), OemCompat.blocksBackgroundStarts, canDrawOverlays(context))
+
+    /** Opens the screen that grants [what]; falls back to App info. Never throws. */
+    fun open(context: Context, what: Missing): Boolean {
+        val pkg = Uri.fromParts("package", context.packageName, null)
+        val list = mutableListOf<Intent>()
+        when (what) {
+            Missing.FULL_SCREEN_INTENT -> if (Build.VERSION.SDK_INT >= 34) list += fsiSettingsIntent(pkg)
+            Missing.OVERLAY -> list += Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg)
+            Missing.NONE -> {}
+        }
+        list += Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+        return OemCompat.startFirst(context, *list.toTypedArray())
+    }
+
+    @RequiresApi(34)
+    private fun fsiSettingsIntent(pkg: Uri): Intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg)
 }

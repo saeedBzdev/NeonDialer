@@ -10,6 +10,8 @@ import android.provider.CallLog
 import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 import com.neondialer.app.logic.CallEntry
+import com.neondialer.app.logic.CallGroup
+import com.neondialer.app.logic.NumberHistory
 import com.neondialer.app.logic.PhoneFormat
 
 data class PhoneItem(val number: String, val type: Int, val label: String?)
@@ -160,6 +162,79 @@ object CallLogRepository {
                 CallLog.Calls.CONTENT_URI, CallLog.Calls._ID + " IN (" + ids.joinToString(",") + ")", null,
             )
         }.getOrDefault(0)
+    }
+
+    /**
+     * 1.3.0: deletes the whole history of [group]'s number (every row of the call log, not only the
+     * loaded / grouped ones; "+98 912…" and "0912…" match). A private number deletes only the
+     * group's rows. Returns the number of deleted rows; 0 on a missing permission or a
+     * SecurityException (never throws).
+     */
+    fun deleteNumberHistory(context: Context, group: CallGroup): Int {
+        if (!context.hasPerm(Manifest.permission.WRITE_CALL_LOG)) return 0
+        val rows = if (NumberHistory.isPrivate(group.number)) emptyList() else allRows(context)
+        val ids = NumberHistory.idsToDelete(group, rows)
+        var deleted = 0
+        for (chunk in ids.chunked(400)) {
+            deleted += try {
+                context.contentResolver.delete(
+                    CallLog.Calls.CONTENT_URI, CallLog.Calls._ID + " IN (" + chunk.joinToString(",") + ")", null,
+                )
+            } catch (_: SecurityException) {
+                return deleted
+            } catch (_: RuntimeException) {
+                0
+            }
+        }
+        return deleted
+    }
+
+    /**
+     * 1.3.0: every call-log entry of [group]'s number (whole log, no limit), newest first; a private
+     * number gives only the group's own entries. Never throws.
+     */
+    fun numberHistory(context: Context, group: CallGroup): List<CallEntry> {
+        if (NumberHistory.isPrivate(group.number)) return NumberHistory.historyFor(group, emptyList())
+        val all = ArrayList<CallEntry>()
+        if (context.hasPerm(Manifest.permission.READ_CALL_LOG)) {
+            val proj = arrayOf(
+                CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE,
+                CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.CACHED_PHOTO_URI,
+                CallLog.Calls.PHONE_ACCOUNT_ID, CallLog.Calls.CACHED_NORMALIZED_NUMBER,
+            )
+            try {
+                context.contentResolver.query(CallLog.Calls.CONTENT_URI, proj, null, null, CallLog.Calls.DATE + " DESC")?.use { c ->
+                    while (c.moveToNext()) {
+                        val row = NumberHistory.Row(c.getLong(0), c.getString(1), c.getString(8))
+                        if (!NumberHistory.matches(group.number, row)) continue
+                        all += CallEntry(
+                            id = row.id, number = row.number.orEmpty(), name = c.getString(2), type = c.getInt(3),
+                            date = c.getLong(4), durationSec = c.getLong(5), photoUri = c.getString(6), accountId = c.getString(7),
+                        )
+                    }
+                }
+            } catch (_: SecurityException) {
+            } catch (_: RuntimeException) {
+            }
+        }
+        return NumberHistory.historyFor(group, all)
+    }
+
+    /** Id, number and normalized number of every call-log row (no limit). */
+    private fun allRows(context: Context): List<NumberHistory.Row> {
+        if (!context.hasPerm(Manifest.permission.READ_CALL_LOG)) return emptyList()
+        val out = ArrayList<NumberHistory.Row>()
+        try {
+            context.contentResolver.query(
+                CallLog.Calls.CONTENT_URI,
+                arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NORMALIZED_NUMBER), null, null, null,
+            )?.use { c ->
+                while (c.moveToNext()) out += NumberHistory.Row(c.getLong(0), c.getString(1), c.getString(2))
+            }
+        } catch (_: SecurityException) {
+        } catch (_: RuntimeException) {
+        }
+        return out
     }
 
     fun clearAll(context: Context): Int {

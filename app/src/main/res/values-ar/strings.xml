@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">التشغيل التلقائي</string>
     <string name="not_now">ليس الآن</string>
     <string name="action_unavailable">هذا الإعداد غير متاح على هاتفك</string>
+    <string name="fs_hint_fsi">إشعارات ملء الشاشة متوقفة، لذا لا يمكن فتح شاشة المكالمة على شاشة القفل. اسمح بها لـ Neon Dialer.</string>
+    <string name="fs_hint_overlay">يحظر هاتفك شاشة المكالمة أثناء استخدام تطبيقات أخرى. اسمح لـ Neon Dialer بـ «الظهور فوق التطبيقات الأخرى» (النوافذ المنبثقة أثناء العمل في الخلفية).</string>
+    <string name="delete_number_history">حذف سجل هذا الرقم</string>
+    <string name="view_full_history">عرض السجل الكامل</string>
+    <string name="call_history_title">سجل المكالمات</string>
 </resources>

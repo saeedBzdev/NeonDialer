@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">خودکار آغاز</string>
     <string name="not_now">ابھی نہیں</string>
     <string name="action_unavailable">یہ سیٹنگ آپ کے فون پر دستیاب نہیں</string>
+    <string name="fs_hint_fsi">فل اسکرین نوٹیفکیشنز بند ہیں، اس لیے لاک اسکرین پر کال اسکرین نہیں کھل سکتی۔ Neon Dialer کے لیے انہیں اجازت دیں۔</string>
+    <string name="fs_hint_overlay">دوسری ایپس استعمال کرتے وقت آپ کا فون کال اسکرین روک دیتا ہے۔ Neon Dialer کے لیے “دوسری ایپس کے اوپر دکھائیں” (پس منظر میں پاپ اپ ونڈوز) کی اجازت دیں۔</string>
+    <string name="delete_number_history">اس نمبر کی ہسٹری حذف کریں</string>
+    <string name="view_full_history">مکمل ہسٹری دیکھیں</string>
+    <string name="call_history_title">کال ہسٹری</string>
 </resources>

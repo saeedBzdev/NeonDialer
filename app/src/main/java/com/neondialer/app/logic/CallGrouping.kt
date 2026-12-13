@@ -104,3 +104,53 @@ object CallGrouping {
     /** Filters for the Recents "Missed" chip. */
     fun missedOnly(groups: List<CallGroup>) = groups.filter { it.isMissed }
 }
+
+/**
+ * 1.3.0: "Delete from history" on a Recents entry removes the whole call history of that number,
+ * not only the row or the group of consecutive calls. Pure so the matching is unit tested.
+ */
+object NumberHistory {
+
+    /** One call-log row: its id, the dialled / caller number and Android's E.164 normalized number. */
+    data class Row(val id: Long, val number: String?, val normalized: String? = null)
+
+    /**
+     * Private / unknown / payphone callers: empty, or Telecom's negative placeholders ("-1", "-2",
+     * "-3") some OEM logs store. Their history cannot be matched by number.
+     */
+    fun isPrivate(number: String?): Boolean {
+        if (number.isNullOrBlank()) return true
+        val t = number.trim()
+        return t.startsWith("-") || PhoneFormat.digitsOnly(t).isEmpty() && PhoneFormat.normalize(t).isEmpty()
+    }
+
+    /**
+     * Whether a call-log row belongs to [number]: the same number written any way (+98 912…,
+     * 0912…, spaces / dashes, Persian digits), compared on the number and on the normalized one.
+     */
+    fun matches(number: String, row: Row): Boolean {
+        if (isPrivate(number) || isPrivate(row.number) && row.normalized.isNullOrBlank()) return false
+        return PhoneFormat.sameNumber(number, row.number) ||
+            (!row.normalized.isNullOrBlank() && PhoneFormat.sameNumber(number, row.normalized))
+    }
+
+    /**
+     * Ids to delete for [group]: every row of the whole log with the group's number; for a private
+     * number only the group's own rows (never every private call).
+     */
+    /**
+     * The full history shown for [group] ("View full history"), newest first: every entry of the
+     * log with the group's number; for a private number only the group's own entries.
+     */
+    fun historyFor(group: CallGroup, all: List<CallEntry>): List<CallEntry> {
+        val picked = if (isPrivate(group.number)) group.calls
+        else group.calls + all.filter { matches(group.number, Row(it.id, it.number)) }
+        return picked.distinctBy { it.id }.sortedByDescending { it.date }
+    }
+
+    fun idsToDelete(group: CallGroup, allRows: List<Row>): List<Long> {
+        val own = group.calls.map { it.id }
+        if (isPrivate(group.number)) return own
+        return (own + allRows.filter { matches(group.number, it) }.map { it.id }).distinct()
+    }
+}

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.SimCard
@@ -136,8 +138,84 @@ fun CallDetailsSheet(state: DialerState, actions: DialerActions) {
                     }
                 }
             }
-            SheetRow(Icons.Rounded.Delete, s.deleteFromLog, {
-                actions.deleteCalls(group.calls.map { it.id }); state.detailsGroup = null
+            // 1.3.0: every call with this number on its own glass sheet.
+            SheetRow(Icons.Rounded.History, s.viewFullHistory, {
+                state.historyCalls = com.neondialer.app.logic.NumberHistory.historyFor(group, emptyList())
+                state.historySims = emptyMap()
+                state.historyGroup = group
+                state.detailsGroup = null
+                actions.loadNumberHistory(group)
+            })
+            // 1.3.0: deletes the number's whole history (all its calls), not only this entry.
+            val privateNumber = com.neondialer.app.logic.NumberHistory.isPrivate(group.number)
+            SheetRow(Icons.Rounded.Delete, if (privateNumber) s.deleteFromLog else s.deleteNumberHistory, {
+                actions.deleteNumberHistory(group); state.detailsGroup = null
+            }, color = g.red)
+        }
+    }
+}
+
+/**
+ * 1.3.0 "View full history": every call-log entry of one number (private numbers: the grouped
+ * entries only), newest first, with type, date and time, duration and the SIM on dual-SIM phones.
+ * A call button on top, "Delete this number's history" at the bottom. Mirrors in RTL; the number
+ * itself stays LTR.
+ */
+@Composable
+fun NumberHistorySheet(state: DialerState, actions: DialerActions) {
+    val group: CallGroup? = state.historyGroup
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    val close = { state.historyGroup = null; state.historyCalls = emptyList() }
+    GlassSheet(visible = group != null, onDismiss = close) {
+        if (group != null) {
+            val privateNumber = com.neondialer.app.logic.NumberHistory.isPrivate(group.number)
+            val contact = if (privateNumber) null else state.contactFor(group.number)
+            SheetHeader(contact?.name ?: group.name, group.number, contact?.photoUri ?: group.latest.photoUri)
+            if (!privateNumber) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
+                    GlassAction(Icons.Rounded.Call, s.call, { actions.call(group.number); close() }, size = 56.dp, tint = g.green.copy(alpha = 0.92f), labelWidth = 74.dp)
+                }
+            }
+            Text(
+                s.callHistoryTitle + "  ·  " + s.digits(state.historyCalls.size.toString()),
+                style = MaterialTheme.typography.titleSmall, color = g.textDim, modifier = Modifier.padding(horizontal = 8.dp),
+            )
+            val jalali = com.neondialer.app.ui.theme.LocalSettings.current.jalali
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).glass(RoundedCornerShape(20.dp), blur = false).padding(vertical = 4.dp)) {
+                state.historyCalls.forEach { c ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val tint = when {
+                            CallType.isMissedLike(c.type) -> g.red
+                            c.type == CallType.OUTGOING -> g.accent
+                            else -> g.green
+                        }
+                        Icon(typeIcon(c.type), null, tint = tint, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(typeLabel(c.type, s), style = MaterialTheme.typography.bodyMedium, color = g.text)
+                            Text(
+                                DateText.full(c.date, s, jalali),
+                                style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        val sim = c.accountId?.let { state.historySims[it] }
+                        if (sim != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.SimCard, null, tint = g.textDim, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(2.dp))
+                                Text(sim, style = MaterialTheme.typography.labelSmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 72.dp))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                        }
+                        if (c.durationSec > 0) {
+                            Text(s.digits(PhoneFormat.formatDuration(c.durationSec)), style = MaterialTheme.typography.bodySmall, color = g.textDim)
+                        }
+                    }
+                }
+            }
+            SheetRow(Icons.Rounded.Delete, if (privateNumber) s.deleteFromLog else s.deleteNumberHistory, {
+                actions.deleteNumberHistory(group); close()
             }, color = g.red)
         }
     }

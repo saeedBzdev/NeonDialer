@@ -119,6 +119,7 @@ fun MainScreen(state: DialerState, settings: SettingsState, actions: DialerActio
             }
             CompositionLocalProvider(LocalHazeState provides (topHaze ?: haze)) {
                 CallDetailsSheet(state, actions)
+                NumberHistorySheet(state, actions)
                 ContactDetailsSheet(state, actions)
                 SimPickerDialog(state, actions)
                 DefaultHintDialog(state, actions)

@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">اجرای خودکار</string>
     <string name="not_now">الان نه</string>
     <string name="action_unavailable">این تنظیم در گوشی شما در دسترس نیست</string>
+    <string name="fs_hint_fsi">اعلان‌های تمام‌صفحه خاموش است، بنابراین صفحهٔ تماس روی صفحهٔ قفل باز نمی‌شود. آن را برای Neon Dialer مجاز کنید.</string>
+    <string name="fs_hint_overlay">گوشی شما هنگام استفاده از برنامه‌های دیگر جلوی صفحهٔ تماس را می‌گیرد. «نمایش روی برنامه‌های دیگر» (پنجره‌های بازشو در پس‌زمینه) را برای Neon Dialer مجاز کنید.</string>
+    <string name="delete_number_history">حذف تاریخچهٔ این شماره</string>
+    <string name="view_full_history">مشاهدهٔ کل تاریخچه</string>
+    <string name="call_history_title">تاریخچهٔ تماس</string>
 </resources>

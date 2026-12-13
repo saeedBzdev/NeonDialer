@@ -285,6 +285,11 @@ class Strings(val lang: Lang, r: Resources) {
     val bgTipAutostart: String = r.getString(R.string.bg_tip_autostart)
     val notNow: String = r.getString(R.string.not_now)
     val actionUnavailable: String = r.getString(R.string.action_unavailable)
+    val fsHintFsi: String = r.getString(R.string.fs_hint_fsi)
+    val fsHintOverlay: String = r.getString(R.string.fs_hint_overlay)
+    val deleteNumberHistory: String = r.getString(R.string.delete_number_history)
+    val viewFullHistory: String = r.getString(R.string.view_full_history)
+    val callHistoryTitle: String = r.getString(R.string.call_history_title)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */

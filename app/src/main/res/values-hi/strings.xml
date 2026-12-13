@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">ऑटो-लॉन्च</string>
     <string name="not_now">अभी नहीं</string>
     <string name="action_unavailable">यह सेटिंग आपके फ़ोन पर उपलब्ध नहीं है</string>
+    <string name="fs_hint_fsi">फ़ुल-स्क्रीन सूचनाएं बंद हैं, इसलिए लॉक स्क्रीन पर कॉल स्क्रीन नहीं खुल सकती। Neon Dialer के लिए इन्हें अनुमति दें।</string>
+    <string name="fs_hint_overlay">दूसरे ऐप इस्तेमाल करते समय आपका फ़ोन कॉल स्क्रीन रोक देता है। Neon Dialer के लिए “दूसरे ऐप के ऊपर दिखाएं” (बैकग्राउंड में पॉप-अप विंडो) की अनुमति दें।</string>
+    <string name="delete_number_history">इस नंबर का इतिहास हटाएं</string>
+    <string name="view_full_history">पूरा इतिहास देखें</string>
+    <string name="call_history_title">कॉल इतिहास</string>
 </resources>

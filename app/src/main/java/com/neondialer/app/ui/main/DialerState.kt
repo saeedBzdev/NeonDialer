@@ -34,6 +34,10 @@ class DialerState {
     var stack by mutableStateOf(listOf(Route.HOME))
     var searchOpen by mutableStateOf(false)
     var detailsGroup by mutableStateOf<CallGroup?>(null)
+    /** 1.3.0 "View full history": the entry it was opened from, every call of its number, SIM labels (dual-SIM only). */
+    var historyGroup by mutableStateOf<CallGroup?>(null)
+    var historyCalls by mutableStateOf<List<com.neondialer.app.logic.CallEntry>>(emptyList())
+    var historySims by mutableStateOf<Map<String, String>>(emptyMap())
     var detailsContact by mutableStateOf<Contact?>(null)
     /** Contact waiting for the "Delete contact?" confirmation. */
     var confirmDeleteContact by mutableStateOf<Contact?>(null)
@@ -84,11 +88,19 @@ interface DialerActions {
     fun unblock(number: String) {}
     fun toggleStar(contact: Contact) {}
     fun deleteCalls(ids: List<Long>) {}
+    /** 1.3.0: loads every call of the group's number into [DialerState.historyCalls]. */
+    fun loadNumberHistory(group: com.neondialer.app.logic.CallGroup) {}
+    /** 1.3.0: every call with this number (the group's rows only for a private number). */
+    fun deleteNumberHistory(group: com.neondialer.app.logic.CallGroup) { deleteCalls(group.calls.map { it.id }) }
     fun clearLog() {}
     fun requestDefault() {}
     fun openDefaultAppsSettings() {}
     fun openBatterySettings() {}
     fun openAutostartSettings() {}
+    /** 1.3.0: opens the system screen that grants what the "Full screen" incoming style is missing. */
+    fun openIncomingPermission(what: com.neondialer.app.compat.IncomingPermissions.Missing) {}
+    fun incomingPermissionMissing(fullScreen: Boolean): com.neondialer.app.compat.IncomingPermissions.Missing =
+        com.neondialer.app.compat.IncomingPermissions.Missing.NONE
     fun requestPermissions() {}
     fun pasteText(): String? = null
     fun keyFeedback(c: Char) {}

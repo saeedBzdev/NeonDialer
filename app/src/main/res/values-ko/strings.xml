@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">자동 실행</string>
     <string name="not_now">나중에</string>
     <string name="action_unavailable">이 설정은 휴대전화에서 사용할 수 없습니다</string>
+    <string name="fs_hint_fsi">전체 화면 알림이 꺼져 있어 잠금 화면에서 통화 화면을 열 수 없습니다. Neon Dialer에 허용하세요.</string>
+    <string name="fs_hint_overlay">다른 앱을 사용하는 동안 휴대전화가 통화 화면을 차단합니다. Neon Dialer에 ‘다른 앱 위에 표시’(백그라운드에서 팝업 창 표시)를 허용하세요.</string>
+    <string name="delete_number_history">이 번호의 기록 삭제</string>
+    <string name="view_full_history">전체 기록 보기</string>
+    <string name="call_history_title">통화 기록</string>
 </resources>

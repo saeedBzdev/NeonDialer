@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">Autostart</string>
     <string name="not_now">Nicht jetzt</string>
     <string name="action_unavailable">Diese Einstellung ist auf deinem Telefon nicht verfügbar</string>
+    <string name="fs_hint_fsi">Vollbild-Benachrichtigungen sind aus, daher kann sich der Anrufbildschirm auf dem Sperrbildschirm nicht öffnen. Erlaube sie für Neon Dialer.</string>
+    <string name="fs_hint_overlay">Dein Telefon blockiert den Anrufbildschirm, während du andere Apps nutzt. Erlaube „Über anderen Apps einblenden“ (Pop-up-Fenster im Hintergrund) für Neon Dialer.</string>
+    <string name="delete_number_history">Verlauf dieser Nummer löschen</string>
+    <string name="view_full_history">Gesamten Verlauf anzeigen</string>
+    <string name="call_history_title">Anrufverlauf</string>
 </resources>

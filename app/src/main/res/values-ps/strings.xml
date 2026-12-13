@@ -277,4 +277,9 @@
     <string name="bg_tip_autostart">خپلکاره پیل</string>
     <string name="not_now">اوس نه</string>
     <string name="action_unavailable">دا ترتیب ستاسو په تلیفون کې شتون نه لري</string>
+    <string name="fs_hint_fsi">بشپړ پردې خبرتیاوې بندې دي، نو د زنګ پرده په قلف پرده نه پرانیستل کېږي. Neon Dialer ته یې اجازه ورکړئ.</string>
+    <string name="fs_hint_overlay">ستاسو تلیفون د نورو اپونو د کارولو پر مهال د زنګ پرده بندوي. Neon Dialer ته «د نورو اپونو له پاسه ښودل» (په شالید کې پاپ‌اپ کړکۍ) اجازه ورکړئ.</string>
+    <string name="delete_number_history">د دې شمېرې تاریخچه ړنګه کړئ</string>
+    <string name="view_full_history">بشپړه تاریخچه وګورئ</string>
+    <string name="call_history_title">د زنګونو تاریخچه</string>
 </resources>

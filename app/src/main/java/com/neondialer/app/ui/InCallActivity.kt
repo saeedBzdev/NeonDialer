@@ -76,6 +76,8 @@ class InCallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(AColor.TRANSPARENT), SystemBarStyle.dark(AColor.TRANSPARENT))
         super.onCreate(savedInstanceState)
+        // The service's launch check waits for a slow start instead of falling back to the banner.
+        AppVisibility.inCallCreated = true
         window.setBackgroundDrawableResource(com.neondialer.app.R.color.incall_bg)
         // Back during a live call keeps the call screen (sends it behind) instead of destroying it.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -174,6 +176,11 @@ class InCallActivity : ComponentActivity() {
         AppVisibility.inCallVisible = false
         CallManager.refreshNotification()
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        AppVisibility.inCallCreated = false
+        super.onDestroy()
     }
 
     override fun onResume() {

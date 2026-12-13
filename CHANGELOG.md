@@ -15,8 +15,12 @@ Android 7.0+ support and Huawei / Realme compatibility. The look is unchanged on
 ### Fixed
 - Dual-SIM: no crash when the SIM / calling-account list is empty or restricted; the SIM picker on the call screen uses the accounts attached to the call when the list cannot be read.
 - Placing a call or opening a system screen never crashes on a SecurityException or a missing screen; a short message is shown instead.
+- **Incoming calls: "Full screen" works again and the notification always has Answer / Decline.** The ringing notification shown while the call screen opens now uses a silent normal-priority channel instead of a low-priority one, which Realme / OPPO (ColorOS), Huawei and Xiaomi collapsed into "silent" notifications without buttons. If the phone blocks the call screen, the banner with Answer / Decline appears instead (never both at once); the incoming style is read from the saved settings even right after the phone wakes the app. Settings › Calls shows a short hint with a button when "Full screen" needs the full-screen-notification permission (Android 14+) or "display over other apps / pop-up windows" (ColorOS, MIUI, EMUI).
+- **Recents: a number's whole history.** Long-press › *View full history* opens a glass sheet with every call of that number (newest first: type, date and time, duration, SIM on dual-SIM phones), a call button and *Delete this number's history*. Deleting from the long-press menu now removes every call of the number, not just the one entry (the same number written as +98… or 0… matches; for a private number only that entry's calls).
 
 فارسی: نسخهٔ ۱.۳.۰ حالا روی اندروید ۷ به بالا اجرا می‌شود و با گوشی‌های هواوی و ریلمی (پیش‌فرض‌کردن برنامه، باتری و اجرای خودکار) سازگارتر است.
+فارسی: تماس ورودی «تمام‌صفحه» دوباره کار می‌کند و اعلان تماس همیشه دکمه‌های پاسخ و رد دارد (در ریلمی/اوپو، هواوی و شیائومی اعلان کم‌اهمیت بدون دکمه جمع می‌شد). اگر گوشی جلوی صفحهٔ تماس را بگیرد، بنر با دکمه‌های پاسخ/رد نمایش داده می‌شود (هرگز هر دو با هم). در تنظیمات › تماس‌ها، اگر «تمام‌صفحه» به مجوز اعلان تمام‌صفحه یا «نمایش روی برنامه‌های دیگر» نیاز داشته باشد، راهنمای کوتاهی با دکمه نشان داده می‌شود.
+فارسی: در تماس‌های اخیر، با نگه‌داشتن روی یک شماره، «مشاهدهٔ کل تاریخچه» همهٔ تماس‌های آن شماره را (با نوع، تاریخ و ساعت، مدت و سیم‌کارت در گوشی‌های دوسیم) نشان می‌دهد، و حذف تاریخچه حالا همهٔ تماس‌های آن شماره را پاک می‌کند، نه فقط یک مورد را.
 
 versionCode 12 — installs over 1.2.2 (code 11) and earlier (same signing key).
 

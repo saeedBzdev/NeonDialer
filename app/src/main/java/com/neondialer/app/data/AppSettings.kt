@@ -181,14 +181,32 @@ class AppSettings private constructor(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + errors)
     private val safeData = ds.data.catch { e -> Log.w("NeonSettings", "settings read failed", e); emit(emptyPreferences()) }
 
+    /** True once the stored settings were read (not just the defaults after a timed-out first read). */
+    @Volatile private var loaded = false
+    @Volatile private var retried = false
+
+    private fun readBlocking(timeoutMs: Long): SettingsState? =
+        runCatching { runBlocking { withTimeoutOrNull(timeoutMs) { parse(safeData.first()) } } }.getOrNull()
+
     // The first read blocks once (tiny file) so the very first frame already has the right theme.
-    private val _state = MutableStateFlow(
-        runCatching { runBlocking { withTimeoutOrNull(2_000) { parse(safeData.first()) } } }.getOrNull() ?: SettingsState(),
-    )
+    private val _state = MutableStateFlow(readBlocking(2_000)?.also { loaded = true } ?: SettingsState())
     val state: StateFlow<SettingsState> = _state.asStateFlow()
 
     init {
-        scope.launch { safeData.collect { _state.value = parse(it) } }
+        scope.launch { safeData.collect { _state.value = parse(it); loaded = true } }
+    }
+
+    /**
+     * The stored settings for decisions made outside the UI (incoming call: full screen or banner).
+     * When the process was cold-started by Telecom and the first read timed out, [state] still holds
+     * the defaults: read the file once more, synchronously, instead of acting on them.
+     */
+    fun current(): SettingsState {
+        if (!loaded && !retried) {
+            retried = true
+            readBlocking(1_500)?.let { fresh -> loaded = true; _state.value = fresh }
+        }
+        return _state.value
     }
 
     private fun update(block: MutablePreferences.() -> Unit) {

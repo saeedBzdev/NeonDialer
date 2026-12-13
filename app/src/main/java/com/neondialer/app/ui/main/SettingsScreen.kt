@@ -105,6 +105,10 @@ import com.neondialer.app.data.InCallButtonStyle
 import com.neondialer.app.data.CallButton
 import com.neondialer.app.data.FontSize
 import com.neondialer.app.data.IncomingStyle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.neondialer.app.compat.IncomingPermissions
 import com.neondialer.app.data.KeypadSkin
 import com.neondialer.app.data.KeypadFont
 import com.neondialer.app.data.ListBg
@@ -573,6 +577,18 @@ private fun LazyListScope.callsPage(settings: SettingsState, actions: DialerActi
                 actions.updateSettings { setIncomingStyle(if (i == 0) IncomingStyle.FULL_SCREEN else IncomingStyle.BANNER) }
             }
             Text(s.bannerHint, style = MaterialTheme.typography.bodySmall, color = g.textDim, modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp))
+            // 1.3.0: "Full screen" needs the full-screen-intent permission (Android 14+ can revoke it)
+            // and, on ColorOS / MIUI / EMUI, the pop-up / overlay permission. Re-checked on resume.
+            val fullScreen = settings.incomingStyle == IncomingStyle.FULL_SCREEN
+            var missing by remember { mutableStateOf(actions.incomingPermissionMissing(fullScreen)) }
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { missing = actions.incomingPermissionMissing(fullScreen) }
+            LaunchedEffect(fullScreen) { missing = actions.incomingPermissionMissing(fullScreen) }
+            if (missing != IncomingPermissions.Missing.NONE) {
+                FullScreenPermissionHint(
+                    if (missing == IncomingPermissions.Missing.FULL_SCREEN_INTENT) s.fsHintFsi else s.fsHintOverlay,
+                    s.openSettings,
+                ) { actions.openIncomingPermission(missing) }
+            }
         }
     }
     item {
@@ -1232,5 +1248,30 @@ private fun KeypadFontChip(f: KeypadFont, name: String, selected: Boolean, onCli
         KeypadSample(f, fg)
         Spacer(Modifier.width(8.dp))
         Text(name, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1)
+    }
+}
+
+/** 1.3.0: short glass hint row with a button (Settings > Calls, "Full screen" needs a permission). */
+@Composable
+private fun FullScreenPermissionHint(text: String, button: String, onClick: () -> Unit) {
+    val g = LocalGlass.current
+    Column(
+        Modifier.padding(top = 10.dp).fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(g.accent.copy(alpha = 0.10f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Info, null, tint = g.accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(text, style = MaterialTheme.typography.bodySmall, color = g.text, modifier = Modifier.weight(1f))
+        }
+        Text(
+            button, color = g.accent, style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.align(Alignment.End).padding(top = 4.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        )
     }
 }
