@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">پہلے ڈسپلے › حسب منشا فونٹ میں فونٹ درآمد کریں</string>
     <string name="search_recents">حالیہ کالیں تلاش کریں</string>
     <string name="no_search_results">کوئی نتیجہ نہیں</string>
+    <string name="default_hint_title">ڈیفالٹ فون ایپ بنائیں</string>
+    <string name="default_hint_body">آپ کے فون نے درخواست نہیں دکھائی۔ سیٹنگز میں ڈیفالٹ ایپس › فون ایپ کھولیں اور Neon Dialer منتخب کریں۔ اگر آپشن غیر فعال ہو تو پہلے ایپ کی معلومات › ⋮ › محدود سیٹنگز کی اجازت دیں کھولیں۔</string>
+    <string name="open_settings">سیٹنگز کھولیں</string>
+    <string name="bg_tip_title">پس منظر اور خودکار آغاز</string>
+    <string name="bg_tip_body">کچھ فون (ہواوے، ریئل می وغیرہ) پس منظر میں ایپس بند کر دیتے ہیں، اس لیے آنے والی کالز شاید نظر نہ آئیں۔ Neon Dialer کو بیٹری آپٹیمائزیشن سے مستثنیٰ کریں اور خودکار آغاز کی اجازت دیں۔</string>
+    <string name="bg_tip_battery">بیٹری</string>
+    <string name="bg_tip_autostart">خودکار آغاز</string>
+    <string name="not_now">ابھی نہیں</string>
+    <string name="action_unavailable">یہ سیٹنگ آپ کے فون پر دستیاب نہیں</string>
 </resources>

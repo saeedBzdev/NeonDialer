@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.os.Build
 import android.net.Uri
 import android.util.Log
 import java.io.File
@@ -67,8 +68,8 @@ object WallpaperStore {
     }
 
     private fun decodeUri(context: Context, uri: Uri, target: Int): Bitmap? {
-        // 1) ImageDecoder: applies EXIF rotation, handles HEIF/AVIF/Ultra HDR; sampled while decoding.
-        try {
+        // 1) ImageDecoder (Android 9+): applies EXIF rotation, handles HEIF/AVIF/Ultra HDR; sampled while decoding.
+        if (Build.VERSION.SDK_INT >= 28) try {
             val src = ImageDecoder.createSource(context.contentResolver, uri)
             return ImageDecoder.decodeBitmap(src) { d, info, _ ->
                 val sz = info.size

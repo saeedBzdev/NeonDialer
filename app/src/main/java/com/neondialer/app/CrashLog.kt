@@ -38,7 +38,7 @@ object CrashLog {
         e.printStackTrace(PrintWriter(sw))
         val v = runCatching {
             val pi = context.packageManager.getPackageInfo(context.packageName, 0)
-            "${pi.versionName} (${pi.longVersionCode})"
+            "${pi.versionName} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(pi)})"
         }.getOrDefault("?")
         return buildString {
             appendLine("Neon Dialer crash report")

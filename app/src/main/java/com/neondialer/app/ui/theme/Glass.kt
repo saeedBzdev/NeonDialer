@@ -340,12 +340,17 @@ fun rememberContactPhoto(uri: String?): ImageBitmap? {
         if (bmp == null) {
             bmp = withContext(Dispatchers.IO) {
                 runCatching {
-                    val src = ImageDecoder.createSource(ctx.contentResolver, uri.toUri())
-                    val b: Bitmap = ImageDecoder.decodeBitmap(src) { d, info, _ ->
-                        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                        val s = info.size
-                        val scale = 256f / maxOf(s.width, s.height).coerceAtLeast(1)
-                        if (scale < 1f) d.setTargetSize((s.width * scale).toInt().coerceAtLeast(1), (s.height * scale).toInt().coerceAtLeast(1))
+                    val b: Bitmap = if (android.os.Build.VERSION.SDK_INT >= 28) {
+                        val src = ImageDecoder.createSource(ctx.contentResolver, uri.toUri())
+                        ImageDecoder.decodeBitmap(src) { d, info, _ ->
+                            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                            val s = info.size
+                            val scale = 256f / maxOf(s.width, s.height).coerceAtLeast(1)
+                            if (scale < 1f) d.setTargetSize((s.width * scale).toInt().coerceAtLeast(1), (s.height * scale).toInt().coerceAtLeast(1))
+                        }
+                    } else {
+                        // Android 7-8.1 (no ImageDecoder): sampled BitmapFactory decode.
+                        decodeSampled(ctx, uri, 256) ?: return@runCatching null
                     }
                     b.asImageBitmap().also { photoCache.put(uri, it) }
                 }.getOrNull()
@@ -353,6 +358,19 @@ fun rememberContactPhoto(uri: String?): ImageBitmap? {
         }
     }
     return bmp
+}
+
+/** BitmapFactory decode scaled down to about [maxPx] (power-of-two sampling); null when unreadable. */
+internal fun decodeSampled(ctx: android.content.Context, uri: String, maxPx: Int): Bitmap? {
+    val cr = ctx.contentResolver
+    val u = uri.toUri()
+    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    cr.openInputStream(u)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxPx) sample *= 2
+    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+    return cr.openInputStream(u)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
 }
 
 private fun avatarColors(seed: String, g: GlassColors): List<Color> {

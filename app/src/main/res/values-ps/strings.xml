@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">لومړی په ښودنه › خپله لیکبڼه کې لیکبڼه راوړئ</string>
     <string name="search_recents">وروستي زنګونه ولټوئ</string>
     <string name="no_search_results">هېڅ پایله نشته</string>
+    <string name="default_hint_title">د تلیفون د ډیفالټ اپ په توګه وټاکئ</string>
+    <string name="default_hint_body">ستاسو تلیفون غوښتنه ونه ښوده. په ترتیباتو کې ډیفالټ اپونه › د تلیفون اپ پرانیزئ او Neon Dialer وټاکئ. که انتخاب غیرفعال وي، لومړی د اپ معلومات › ⋮ › محدودو ترتیباتو ته اجازه ورکړئ پرانیزئ.</string>
+    <string name="open_settings">ترتیبات پرانیزئ</string>
+    <string name="bg_tip_title">شالید او خپلکاره پیل</string>
+    <string name="bg_tip_body">ځینې تلیفونونه (هواوي، ریلمي او نور) په شالید کې اپونه بندوي، نو راتلونکي زنګونه ښايي ونه ښودل شي. Neon Dialer ته اجازه ورکړئ چې د بیټرۍ له اصلاح څخه مستثنا شي او په خپله پیل شي.</string>
+    <string name="bg_tip_battery">بیټري</string>
+    <string name="bg_tip_autostart">خپلکاره پیل</string>
+    <string name="not_now">اوس نه</string>
+    <string name="action_unavailable">دا ترتیب ستاسو په تلیفون کې شتون نه لري</string>
 </resources>

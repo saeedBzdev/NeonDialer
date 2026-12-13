@@ -83,8 +83,7 @@ class InCallActivity : ComponentActivity() {
                 if (CallManager.calls.value.any { !it.isEnded }) moveTaskToBack(true) else closeCallScreen()
             }
         })
-        setShowWhenLocked(true)
-        setTurnScreenOn(true)
+        showOverLockScreen()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         CallManager.attach(this)
         handleIntent(intent)
@@ -116,6 +115,24 @@ class InCallActivity : ComponentActivity() {
                 fade.animateTo(0f, tween(220))
                 closeCallScreen()
             }
+        }
+    }
+
+    /**
+     * Over the lock screen + screen on for incoming calls: activity APIs on 8.1+ (plus the manifest
+     * attributes), window flags on 7.0-8.0. The keyguard itself is never dismissed.
+     */
+    private fun showOverLockScreen() {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON,
+            )
         }
     }
 

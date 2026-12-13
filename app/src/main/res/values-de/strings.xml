@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">Zuerst unter Anzeige › Eigene Schrift eine Schrift importieren</string>
     <string name="search_recents">Anrufliste durchsuchen</string>
     <string name="no_search_results">Keine Ergebnisse</string>
+    <string name="default_hint_title">Als Standard-Telefon-App festlegen</string>
+    <string name="default_hint_body">Dein Telefon hat die Anfrage nicht angezeigt. Öffne in den Einstellungen Standard-Apps › Telefon-App und wähle Neon Dialer. Ist die Option ausgegraut, öffne zuerst App-Info › ⋮ › Eingeschränkte Einstellungen zulassen.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="bg_tip_title">Hintergrund &amp; Autostart</string>
+    <string name="bg_tip_body">Manche Telefone (Huawei, Realme u. a.) beenden Apps im Hintergrund, dann erscheinen eingehende Anrufe eventuell nicht. Nimm Neon Dialer von der Akku-Optimierung aus und erlaube den Autostart.</string>
+    <string name="bg_tip_battery">Akku</string>
+    <string name="bg_tip_autostart">Autostart</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="action_unavailable">Diese Einstellung ist auf deinem Telefon nicht verfügbar</string>
 </resources>

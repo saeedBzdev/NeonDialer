@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">先に「表示 › カスタムフォント」でフォントを読み込んでください</string>
     <string name="search_recents">履歴を検索</string>
     <string name="no_search_results">結果なし</string>
+    <string name="default_hint_title">デフォルトの電話アプリに設定</string>
+    <string name="default_hint_body">端末にリクエストが表示されませんでした。設定で「デフォルトのアプリ › 電話アプリ」を開き、Neon Dialer を選んでください。グレー表示の場合は、先に「アプリ情報 › ⋮ › 制限付き設定を許可」を開いてください。</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="bg_tip_title">バックグラウンドと自動起動</string>
+    <string name="bg_tip_body">一部の端末（Huawei、Realme など）はバックグラウンドのアプリを停止するため、着信が表示されないことがあります。Neon Dialer の電池の最適化を解除し、自動起動を許可してください。</string>
+    <string name="bg_tip_battery">電池</string>
+    <string name="bg_tip_autostart">自動起動</string>
+    <string name="not_now">後で</string>
+    <string name="action_unavailable">この設定はお使いの端末では利用できません</string>
 </resources>

@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">पहले डिस्प्ले › कस्टम फ़ॉन्ट में फ़ॉन्ट आयात करें</string>
     <string name="search_recents">हाल की कॉल खोजें</string>
     <string name="no_search_results">कोई परिणाम नहीं</string>
+    <string name="default_hint_title">डिफ़ॉल्ट फ़ोन ऐप बनाएं</string>
+    <string name="default_hint_body">आपके फ़ोन ने अनुरोध नहीं दिखाया। सेटिंग्स में डिफ़ॉल्ट ऐप › फ़ोन ऐप खोलें और Neon Dialer चुनें। अगर विकल्प धूसर है, तो पहले ऐप जानकारी › ⋮ › प्रतिबंधित सेटिंग्स की अनुमति दें खोलें।</string>
+    <string name="open_settings">सेटिंग्स खोलें</string>
+    <string name="bg_tip_title">बैकग्राउंड और ऑटो-लॉन्च</string>
+    <string name="bg_tip_body">कुछ फ़ोन (Huawei, Realme आदि) बैकग्राउंड में ऐप बंद कर देते हैं, जिससे इनकमिंग कॉल शायद न दिखें। Neon Dialer को बैटरी ऑप्टिमाइज़ेशन से छूट और ऑटो-लॉन्च की अनुमति दें।</string>
+    <string name="bg_tip_battery">बैटरी</string>
+    <string name="bg_tip_autostart">ऑटो-लॉन्च</string>
+    <string name="not_now">अभी नहीं</string>
+    <string name="action_unavailable">यह सेटिंग आपके फ़ोन पर उपलब्ध नहीं है</string>
 </resources>

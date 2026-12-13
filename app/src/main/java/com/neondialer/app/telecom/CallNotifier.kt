@@ -13,6 +13,7 @@ import android.graphics.ImageDecoder
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
+import androidx.core.graphics.scale
 import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -41,7 +42,14 @@ object CallNotifier {
     private var lastSignature: String? = null
 
     fun createChannels(context: Context) {
-        val nm = context.getSystemService(NotificationManager::class.java)
+        // Channels exist from Android 8.0; on 7.x the priority set on each notification is used.
+        if (Build.VERSION.SDK_INT < 26) return
+        runCatching { createChannels26(context) }
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    private fun createChannels26(context: Context) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val s = AppSettings.get(context).state.value.strings
         val incoming = NotificationChannel(CH_INCOMING, s.incomingCall, NotificationManager.IMPORTANCE_HIGH).apply {
             // Telecom itself plays the ringtone; the channel must stay silent to avoid a double ring.
@@ -81,8 +89,14 @@ object CallNotifier {
     private fun loadIcon(context: Context, uri: String?): IconCompat? {
         if (uri == null) return null
         return runCatching {
-            val src = ImageDecoder.createSource(context.contentResolver, uri.toUri())
-            val bmp = ImageDecoder.decodeBitmap(src) { d, _, _ -> d.setTargetSize(192, 192); d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+            val bmp = if (Build.VERSION.SDK_INT >= 28) {
+                val src = ImageDecoder.createSource(context.contentResolver, uri.toUri())
+                ImageDecoder.decodeBitmap(src) { d, _, _ -> d.setTargetSize(192, 192); d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+            } else {
+                // Android 7-8.1 (no ImageDecoder): sampled decode, then the same 192 px square.
+                val raw = com.neondialer.app.ui.theme.decodeSampled(context, uri, 192) ?: return@runCatching null
+                raw.scale(192, 192)
+            }
             IconCompat.createWithAdaptiveBitmap(bmp.copy(Bitmap.Config.ARGB_8888, false))
         }.getOrNull()
     }

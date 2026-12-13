@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">ابتدا در «نمایش › قلم دلخواه» یک قلم وارد کنید</string>
     <string name="search_recents">جستجوی تماس‌های اخیر</string>
     <string name="no_search_results">نتیجه‌ای پیدا نشد</string>
+    <string name="default_hint_title">تنظیم به‌عنوان برنامهٔ تلفن پیش‌فرض</string>
+    <string name="default_hint_body">گوشی شما درخواست را نشان نداد. در تنظیمات، «برنامه‌های پیش‌فرض › برنامهٔ تلفن» را باز کنید و Neon Dialer را انتخاب کنید. اگر گزینه غیرفعال است، ابتدا «اطلاعات برنامه › ⋮ › اجازهٔ تنظیمات محدودشده» را بزنید.</string>
+    <string name="open_settings">باز کردن تنظیمات</string>
+    <string name="bg_tip_title">پس‌زمینه و اجرای خودکار</string>
+    <string name="bg_tip_body">بعضی گوشی‌ها (هواوی، ریلمی و…) برنامه‌ها را در پس‌زمینه می‌بندند و ممکن است تماس ورودی نمایش داده نشود. به Neon Dialer اجازه دهید از بهینه‌سازی باتری مستثنا باشد و خودکار اجرا شود.</string>
+    <string name="bg_tip_battery">باتری</string>
+    <string name="bg_tip_autostart">اجرای خودکار</string>
+    <string name="not_now">الان نه</string>
+    <string name="action_unavailable">این تنظیم در گوشی شما در دسترس نیست</string>
 </resources>

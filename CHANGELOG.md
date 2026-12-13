@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.0 — 2026-12-13
+
+Android 7.0+ support and Huawei / Realme compatibility. The look is unchanged on modern phones.
+
+### New
+- **Runs on Android 7.0 and newer** (minSdk 24, was Android 10). On Android 7.x, 8.x and 9 the app uses the matching older system APIs instead of crashing: default-phone-app request through Telecom on 7–9 (RoleManager on 10+), notification channels only on 8.0+, contact photos and wallpapers decoded without ImageDecoder on 7–8.1, keypad vibration without predefined effects, custom fonts checked with the old Typeface API, call direction / Bluetooth device name / Bluetooth routing fall back gracefully, java.time via core library desugaring.
+- **Lock-screen incoming call on older Android**: the call screen shows over the lock screen and turns the screen on with window flags on 7.0–8.0 (activity APIs on 8.1+). The keyguard is never dismissed.
+- **Classic launcher icons** for Android 7.x (adaptive icons on 8.0+ are unchanged).
+- **Default phone app on Huawei (EMUI) and Realme / OPPO (ColorOS)**: if the system request does not appear, Neon Dialer explains how to set it by hand and opens Settings › Default apps.
+- **Background & auto-launch tip** (shown once, optional; also in Settings on these phones only): opens "ignore battery optimization" and Huawei *App launch* / Realme *Auto-launch* when the phone has them, otherwise App info.
+- Works without Google Play services (no GMS dependency).
+
+### Fixed
+- Dual-SIM: no crash when the SIM / calling-account list is empty or restricted; the SIM picker on the call screen uses the accounts attached to the call when the list cannot be read.
+- Placing a call or opening a system screen never crashes on a SecurityException or a missing screen; a short message is shown instead.
+
+فارسی: نسخهٔ ۱.۳.۰ حالا روی اندروید ۷ به بالا اجرا می‌شود و با گوشی‌های هواوی و ریلمی (پیش‌فرض‌کردن برنامه، باتری و اجرای خودکار) سازگارتر است.
+
+versionCode 12 — installs over 1.2.2 (code 11) and earlier (same signing key).
+
 ## 1.2.2 — 2026-12-11
 
 Built on 1.1.0: the look, the bottom dock, settings and every screen are as in 1.1.0, except the Recents top.

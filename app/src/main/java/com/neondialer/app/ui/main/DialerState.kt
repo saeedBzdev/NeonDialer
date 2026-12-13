@@ -46,6 +46,12 @@ class DialerState {
     var recentsQuery by mutableStateOf("")
     var recentsSearchOpen by mutableStateOf(false)
     var addCallMode by mutableStateOf(false)
+    /** 1.3.0: the system default-phone-app request did not appear (EMUI / ColorOS): manual steps dialog. */
+    var defaultHint by mutableStateOf(false)
+    /** 1.3.0: one-time battery / auto-launch tip (phones that stop background apps). */
+    var backgroundTip by mutableStateOf(false)
+    /** 1.3.0: Settings shows the "Background & auto-launch" row (Huawei, Realme and similar phones only). */
+    var showBackgroundRow by mutableStateOf(false)
 
     /** 1.2.2: a route already lower in the stack is popped back to (no duplicate pages: each page is keyed by its route). */
     fun push(r: Route) {
@@ -80,6 +86,9 @@ interface DialerActions {
     fun deleteCalls(ids: List<Long>) {}
     fun clearLog() {}
     fun requestDefault() {}
+    fun openDefaultAppsSettings() {}
+    fun openBatterySettings() {}
+    fun openAutostartSettings() {}
     fun requestPermissions() {}
     fun pasteText(): String? = null
     fun keyFeedback(c: Char) {}

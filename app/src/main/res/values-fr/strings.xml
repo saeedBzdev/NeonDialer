@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">Importez d’abord une police dans Affichage › Police personnalisée</string>
     <string name="search_recents">Rechercher dans les appels récents</string>
     <string name="no_search_results">Aucun résultat</string>
+    <string name="default_hint_title">Définir comme app Téléphone par défaut</string>
+    <string name="default_hint_body">Votre téléphone n’a pas affiché la demande. Dans Paramètres, ouvrez Applications par défaut › Application Téléphone et choisissez Neon Dialer. Si l’option est grisée, ouvrez d’abord Infos sur l’appli › ⋮ › Autoriser les paramètres restreints.</string>
+    <string name="open_settings">Ouvrir les paramètres</string>
+    <string name="bg_tip_title">Arrière-plan et lancement auto</string>
+    <string name="bg_tip_body">Certains téléphones (Huawei, Realme, etc.) arrêtent les applis en arrière-plan : les appels entrants peuvent ne pas s’afficher. Autorisez Neon Dialer à ignorer l’optimisation de la batterie et à se lancer automatiquement.</string>
+    <string name="bg_tip_battery">Batterie</string>
+    <string name="bg_tip_autostart">Lancement auto</string>
+    <string name="not_now">Plus tard</string>
+    <string name="action_unavailable">Ce paramètre n’est pas disponible sur votre téléphone</string>
 </resources>

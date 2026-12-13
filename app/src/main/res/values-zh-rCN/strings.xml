@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">请先在“显示 › 自定义字体”中导入字体</string>
     <string name="search_recents">搜索最近通话</string>
     <string name="no_search_results">无结果</string>
+    <string name="default_hint_title">设为默认电话应用</string>
+    <string name="default_hint_body">您的手机没有显示请求。请在设置中打开 默认应用 › 电话应用，然后选择 Neon Dialer。如果该选项为灰色，请先打开 应用信息 › ⋮ › 允许受限制的设置。</string>
+    <string name="open_settings">打开设置</string>
+    <string name="bg_tip_title">后台与自启动</string>
+    <string name="bg_tip_body">部分手机（华为、真我等）会在后台关闭应用，可能导致来电无法显示。请允许 Neon Dialer 忽略电池优化并自动启动。</string>
+    <string name="bg_tip_battery">电池</string>
+    <string name="bg_tip_autostart">自启动</string>
+    <string name="not_now">暂不</string>
+    <string name="action_unavailable">您的手机不支持此设置</string>
 </resources>

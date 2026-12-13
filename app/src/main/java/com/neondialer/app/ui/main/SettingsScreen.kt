@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Call
@@ -315,6 +316,8 @@ private fun LazyListScope.settingsHub(state: DialerState, settings: SettingsStat
             NavRow(Icons.Rounded.Apps, s.appIcon, iconName(settings.appIcon, s)) { state.push(Route.APP_ICON) }
             NavRow(Icons.Rounded.Block, s.blockedNumbers, if (state.blocked.isEmpty()) s.noBlocked else s.digits(state.blocked.size.toString())) { state.push(Route.BLOCKED) }
             LinkRow(Icons.Rounded.Settings, s.callSettings) { actions.openCallSettings() }
+            // 1.3.0: only on phones that stop background apps (Huawei, Realme, ...); reopens the tip.
+            if (state.showBackgroundRow) LinkRow(Icons.Rounded.BatteryChargingFull, s.bgTipTitle) { state.backgroundTip = true }
             NavRow(Icons.Rounded.Info, s.about, "${s.version} ${s.digits(BuildConfig.VERSION_NAME)}") { state.push(Route.ABOUT) }
         }
     }

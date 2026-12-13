@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">Import a font first in Display › Custom font</string>
     <string name="search_recents">Search recents</string>
     <string name="no_search_results">No results</string>
+    <string name="default_hint_title">Set as default phone app</string>
+    <string name="default_hint_body">Your phone didn\'t show the request. In Settings, open Default apps › Phone app and choose Neon Dialer. If it is greyed out, first open App info › ⋮ › Allow restricted settings.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="bg_tip_title">Background &amp; auto-launch</string>
+    <string name="bg_tip_body">Some phones (Huawei, Realme and others) stop apps in the background, so incoming calls may not appear. Let Neon Dialer ignore battery optimization and launch automatically.</string>
+    <string name="bg_tip_battery">Battery</string>
+    <string name="bg_tip_autostart">Auto-launch</string>
+    <string name="not_now">Not now</string>
+    <string name="action_unavailable">This setting isn\'t available on your phone</string>
 </resources>

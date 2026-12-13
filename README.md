@@ -8,7 +8,7 @@
 **برنامهٔ تلفن و شماره‌گیر شیشه‌ای برای اندروید**
 
 [![Version](https://img.shields.io/badge/version-1.0.1-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-Android%2010%2B%20%28API%2029%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%28API%2024%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Kotlin](https://img.shields.io/badge/Kotlin%20%2B%20Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/compose)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff4081?style=flat-square)](LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-@saeedbzdev-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/saeedbzdev)
@@ -62,7 +62,7 @@
 
 Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.0.1.apk`).
 
-**Requirements:** Android 10 (API 29) or newer. The APK is **universal** (all CPU architectures).
+**Requirements:** Android 7.0 (API 24) or newer. The APK is **universal** (all CPU architectures). Works without Google Play services (e.g. Huawei phones with HMS only). On Huawei (EMUI), Realme / OPPO (ColorOS / Realme UI) and similar phones, if the "set as default" request does not appear, set Neon Dialer in Settings › Default apps › Phone app, and allow it to ignore battery optimization / auto-launch so calls always show.
 
 On first launch, set Neon Dialer as your **default phone app**.
 
@@ -147,7 +147,7 @@ Bugs & ideas: [open an issue](https://github.com/saeedBzdev/NeonDialer/issues/ne
 
 آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.1.apk`) و نصب کنید.
 
-**پیش‌نیاز:** اندروید ۱۰ (API 29) یا بالاتر. فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
+**پیش‌نیاز:** اندروید ۷٫۰ (API 24) یا بالاتر؛ بدون سرویس‌های گوگل هم کار می‌کند (مثلاً گوشی‌های هواوی). فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
 
 پس از نصب، در اولین اجرا نئون تماس را به‌عنوان **برنامهٔ تلفن پیش‌فرض** انتخاب کنید.
 

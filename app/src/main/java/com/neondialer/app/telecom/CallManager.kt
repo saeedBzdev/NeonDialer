@@ -75,6 +75,8 @@ object CallManager {
     private val rawCalls = ArrayList<Call>()
     private val lookups = ConcurrentHashMap<String, ContactsRepository.Lookup>()
     private val lookupMisses = ConcurrentHashMap.newKeySet<String>()
+    /** Android 7-9 have no Call.Details.callDirection: calls first seen ringing are incoming. */
+    private val seenRinging = ConcurrentHashMap.newKeySet<Int>()
 
     private val _calls = MutableStateFlow<List<CallUi>>(emptyList())
     val calls: StateFlow<List<CallUi>> = _calls.asStateFlow()
@@ -106,6 +108,7 @@ object CallManager {
 
     internal fun onCallAdded(call: Call) {
         if (rawCalls.none { it === call }) rawCalls += call
+        if (stateOf(call) == Call.STATE_RINGING) seenRinging += System.identityHashCode(call)
         call.registerCallback(callback)
         publish()
     }
@@ -114,14 +117,15 @@ object CallManager {
         call.unregisterCallback(callback)
         snapshot(call)?.let { if (call.parent == null) _lastEnded.value = it.copy(state = Call.STATE_DISCONNECTED) }
         rawCalls.removeAll { it === call }
+        seenRinging -= System.identityHashCode(call)
         publish()
     }
 
     internal fun onAudioStateChanged(state: CallAudioState?) {
         if (state == null) return
-        val bt = state.activeBluetoothDevice
+        // activeBluetoothDevice exists from Android 9; older versions just show "Bluetooth".
         @SuppressLint("MissingPermission")
-        val btName = runCatching { bt?.name }.getOrNull()
+        val btName = if (Build.VERSION.SDK_INT >= 28) runCatching { state.activeBluetoothDevice?.name }.getOrNull() else null
         _audio.value = AudioUi(state.isMuted, state.route, state.supportedRouteMask, btName)
         updateProximity()
     }
@@ -151,11 +155,16 @@ object CallManager {
             } else null
         }.getOrNull()
         val suggested: List<PhoneAccountHandle> = if (stateOf(call) == Call.STATE_SELECT_PHONE_ACCOUNT && ctx != null) {
+            // READ_PHONE_STATE may be missing / restricted (some EMUI dual-SIM builds): then use the
+            // accounts Telecom attached to the call itself. Empty is fine (the picker offers End call).
             runCatching {
                 @SuppressLint("MissingPermission")
                 val l = ctx.getSystemService(TelecomManager::class.java).callCapablePhoneAccounts
                 l
-            }.getOrDefault(emptyList())
+            }.getOrNull()?.takeIf { it.isNotEmpty() } ?: runCatching {
+                @Suppress("DEPRECATION") // still what Telecom puts on a SELECT_PHONE_ACCOUNT call
+                d.extras?.let { androidx.core.os.BundleCompat.getParcelableArrayList(it, Call.AVAILABLE_PHONE_ACCOUNTS, PhoneAccountHandle::class.java) }
+            }.getOrNull().orEmpty()
         } else emptyList()
         return CallUi(
             key = System.identityHashCode(call),
@@ -171,12 +180,16 @@ object CallManager {
             canMergeConference = d.can(Call.Details.CAPABILITY_MERGE_CONFERENCE),
             canSwapConference = d.can(Call.Details.CAPABILITY_SWAP_CONFERENCE),
             hasConferenceable = call.conferenceableCalls.isNotEmpty(),
-            isIncoming = d.callDirection == Call.Details.DIRECTION_INCOMING,
+            isIncoming = isIncoming(call, d),
             accountLabel = label,
             suggestedAccounts = suggested,
             disconnectLabel = d.disconnectCause?.label?.toString(),
         )
     }
+
+    private fun isIncoming(call: Call, d: Call.Details): Boolean =
+        if (Build.VERSION.SDK_INT >= 29) d.callDirection == Call.Details.DIRECTION_INCOMING
+        else System.identityHashCode(call) in seenRinging || stateOf(call) == Call.STATE_RINGING
 
     private fun requestLookup(number: String) {
         val ctx = appContext ?: return
@@ -251,11 +264,13 @@ object CallManager {
 
     fun setRoute(route: Int) {
         val s = service ?: return
-        if (route == CallAudioState.ROUTE_BLUETOOTH) {
-            val dev = s.callAudioState?.supportedBluetoothDevices?.firstOrNull()
-            if (dev != null) { s.requestBluetoothAudio(dev); return }
+        if (route == CallAudioState.ROUTE_BLUETOOTH && Build.VERSION.SDK_INT >= 28) {
+            @Suppress("DEPRECATION")
+            val dev = runCatching { s.callAudioState?.supportedBluetoothDevices?.firstOrNull() }.getOrNull()
+            @Suppress("DEPRECATION")
+            if (dev != null && runCatching { s.requestBluetoothAudio(dev) }.isSuccess) return
         }
-        @Suppress("DEPRECATION") s.setAudioRoute(route)
+        runCatching { @Suppress("DEPRECATION") s.setAudioRoute(route) }
     }
 
     fun toggleSpeaker() {
@@ -294,7 +309,7 @@ object CallManager {
     }
 
     fun selectAccount(key: Int, handle: PhoneAccountHandle) {
-        find(key)?.phoneAccountSelected(handle, false)
+        runCatching { find(key)?.phoneAccountSelected(handle, false) }
     }
 
     fun clearEnded() { _lastEnded.value = null }

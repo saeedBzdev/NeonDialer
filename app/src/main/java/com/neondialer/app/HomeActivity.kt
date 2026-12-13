@@ -2,7 +2,6 @@ package com.neondialer.app
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -60,6 +59,8 @@ import android.provider.OpenableColumns
 import androidx.activity.result.PickVisualMediaRequest
 import java.io.File
 import com.neondialer.app.ui.theme.NeonTheme
+import com.neondialer.app.compat.DefaultDialer
+import com.neondialer.app.compat.OemCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -79,7 +80,8 @@ class HomeActivity : ComponentActivity(), DialerActions {
             add(Manifest.permission.READ_CONTACTS)
             add(Manifest.permission.WRITE_CONTACTS)
             add(Manifest.permission.READ_PHONE_STATE)
-            add(Manifest.permission.READ_PHONE_NUMBERS)
+            // READ_PHONE_NUMBERS exists from Android 8.0; on 7.x asking for it is always "denied".
+            if (Build.VERSION.SDK_INT >= 26) add(Manifest.permission.READ_PHONE_NUMBERS)
             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
@@ -90,9 +92,17 @@ class HomeActivity : ComponentActivity(), DialerActions {
     private var toneGen: ToneGenerator? = null
     private var pendingCall: String? = null
 
+    /** When the default-dialer request was launched (to tell "dialog never shown" from "user said no"). */
+    private var roleRequestAt = 0L
+
     private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         refreshDefault()
         settings.setOnboarded()
+        // EMUI / ColorOS sometimes drop the system request without showing it (returns at once):
+        // then explain how to do it by hand and offer the Default apps page.
+        if (!state.isDefault && android.os.SystemClock.elapsedRealtime() - roleRequestAt < 1_200) {
+            state.defaultHint = true
+        }
         requestPermissions()
     }
 
@@ -232,8 +242,15 @@ class HomeActivity : ComponentActivity(), DialerActions {
     }
 
     private fun refreshDefault() {
-        val rm = getSystemService(RoleManager::class.java)
-        state.isDefault = rm?.isRoleHeld(RoleManager.ROLE_DIALER) == true
+        state.isDefault = DefaultDialer.isDefault(this)
+        state.showBackgroundRow = OemCompat.killsBackgroundApps
+        // 1.3.0: one-time optional tip on phones that stop background apps (Huawei, Realme, ...).
+        if (state.isDefault && OemCompat.killsBackgroundApps && !settings.state.value.backgroundTipShown &&
+            !OemCompat.isIgnoringBatteryOptimizations(this)
+        ) {
+            settings.setBackgroundTipShown()
+            state.backgroundTip = true
+        }
     }
 
     private fun reload() {
@@ -304,7 +321,10 @@ class HomeActivity : ComponentActivity(), DialerActions {
             getSystemService(TelecomManager::class.java).placeCall(uri, extras)
             if (state.addCallMode) { state.addCallMode = false; moveTaskToBack(true) }
             state.number = ""
-        } catch (e: SecurityException) {
+        } catch (_: SecurityException) {
+            toast(strings.noPermission)
+        } catch (_: RuntimeException) {
+            // e.g. a restricted / removed PhoneAccount on some dual-SIM firmwares
             toast(strings.noPermission)
         }
     }
@@ -414,12 +434,32 @@ class HomeActivity : ComponentActivity(), DialerActions {
     }
 
     override fun requestDefault() {
-        val rm = getSystemService(RoleManager::class.java) ?: return
-        if (rm.isRoleAvailable(RoleManager.ROLE_DIALER) && !rm.isRoleHeld(RoleManager.ROLE_DIALER)) {
-            roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_DIALER))
-        } else {
-            requestPermissions()
+        if (DefaultDialer.isDefault(this)) { refreshDefault(); requestPermissions(); return }
+        val intent = DefaultDialer.requestIntent(this)
+        val launched = intent != null && try {
+            roleRequestAt = android.os.SystemClock.elapsedRealtime()
+            roleLauncher.launch(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
         }
+        // No system request on this firmware: show how to pick the phone app in Settings.
+        if (!launched) state.defaultHint = true
+    }
+
+    override fun openDefaultAppsSettings() {
+        state.defaultHint = false
+        if (!DefaultDialer.openDefaultAppsSettings(this)) toast(strings.actionUnavailable)
+    }
+
+    override fun openBatterySettings() {
+        if (!OemCompat.openBatterySettings(this)) toast(strings.actionUnavailable)
+    }
+
+    override fun openAutostartSettings() {
+        if (!OemCompat.openAutostartSettings(this)) toast(strings.actionUnavailable)
     }
 
     override fun requestPermissions() {
@@ -450,7 +490,12 @@ class HomeActivity : ComponentActivity(), DialerActions {
         val st = settings.state.value
         if (st.keypadVibration) {
             runCatching {
-                getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+                val v = getSystemService(Vibrator::class.java)
+                when {
+                    Build.VERSION.SDK_INT >= 29 -> v?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+                    Build.VERSION.SDK_INT >= 26 -> v?.vibrate(VibrationEffect.createOneShot(12, VibrationEffect.DEFAULT_AMPLITUDE))
+                    else -> @Suppress("DEPRECATION") v?.vibrate(12)
+                }
             }
         }
         if (st.keypadTone) {
@@ -551,7 +596,11 @@ class HomeActivity : ComponentActivity(), DialerActions {
                         }
                     }
                 } ?: error("no stream")
-                Typeface.Builder(dest).build() != null && Typeface.Builder(dest).build() != Typeface.DEFAULT
+                if (Build.VERSION.SDK_INT >= 26) {
+                    Typeface.Builder(dest).build() != null && Typeface.Builder(dest).build() != Typeface.DEFAULT
+                } else {
+                    Typeface.createFromFile(dest) != null // throws for a file Android cannot read
+                }
             }.getOrDefault(false)
         }
         if (!ok) {

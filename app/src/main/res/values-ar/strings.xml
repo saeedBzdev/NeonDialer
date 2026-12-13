@@ -268,4 +268,13 @@
     <string name="kf_custom_hint">استورد خطًا أولًا من العرض › خط مخصص</string>
     <string name="search_recents">البحث في المكالمات الأخيرة</string>
     <string name="no_search_results">لا توجد نتائج</string>
+    <string name="default_hint_title">التعيين كتطبيق الهاتف الافتراضي</string>
+    <string name="default_hint_body">لم يعرض هاتفك الطلب. افتح في الإعدادات التطبيقات الافتراضية › تطبيق الهاتف واختر Neon Dialer. إذا كان الخيار غير متاح، افتح أولاً معلومات التطبيق › ⋮ › السماح بالإعدادات المقيدة.</string>
+    <string name="open_settings">فتح الإعدادات</string>
+    <string name="bg_tip_title">الخلفية والتشغيل التلقائي</string>
+    <string name="bg_tip_body">بعض الهواتف (هواوي وريلمي وغيرها) توقف التطبيقات في الخلفية، فقد لا تظهر المكالمات الواردة. اسمح لـ Neon Dialer بتجاهل تحسين البطارية وبالتشغيل التلقائي.</string>
+    <string name="bg_tip_battery">البطارية</string>
+    <string name="bg_tip_autostart">التشغيل التلقائي</string>
+    <string name="not_now">ليس الآن</string>
+    <string name="action_unavailable">هذا الإعداد غير متاح على هاتفك</string>
 </resources>

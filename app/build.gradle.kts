@@ -22,10 +22,10 @@ android {
 
     defaultConfig {
         applicationId = "com.neondialer.app"
-        minSdk = 29
+        minSdk = 24
         targetSdk = 37
-        versionCode = 11
-        versionName = "1.2.2"
+        versionCode = 12
+        versionName = "1.3.0"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -53,6 +53,8 @@ android {
     }
 
     compileOptions {
+        // 1.3.0: java.time (Recents day groups, Jalali dates) on Android 7.x (API 24-25).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -113,6 +115,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation(composeBom)

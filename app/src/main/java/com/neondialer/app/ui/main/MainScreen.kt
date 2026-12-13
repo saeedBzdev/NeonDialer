@@ -107,6 +107,7 @@ fun MainScreen(state: DialerState, settings: SettingsState, actions: DialerActio
             if (!settings.onboarded && !state.isDefault) {
                 AppBackground(Modifier.hazeSource(haze, zIndex = 0f))
                 OnboardingScreen(actions)
+                DefaultHintDialog(state, actions)
                 return@Box
             }
             IosNavHost(
@@ -120,6 +121,8 @@ fun MainScreen(state: DialerState, settings: SettingsState, actions: DialerActio
                 CallDetailsSheet(state, actions)
                 ContactDetailsSheet(state, actions)
                 SimPickerDialog(state, actions)
+                DefaultHintDialog(state, actions)
+                BackgroundTipDialog(state, actions)
                 Toast(state)
             }
         }

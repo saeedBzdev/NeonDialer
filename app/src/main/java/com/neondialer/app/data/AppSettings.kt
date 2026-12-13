@@ -145,6 +145,8 @@ data class SettingsState(
     val swipeRight: SwipeAction = SwipeAction.CALL,
     val appIcon: AppIcon = AppIcon.GLASS_WHITE,
     val onboarded: Boolean = false,
+    /** 1.3.0: the one-time battery / autostart tip (Huawei, Realme and other OEM task killers) was shown. */
+    val backgroundTipShown: Boolean = false,
 ) {
     val strings: Strings get() = Strings.of(lang)
 
@@ -245,6 +247,7 @@ class AppSettings private constructor(context: Context) {
             swipeRight = GestureMapping.parse(p[stringPreferencesKey(K_SWIPE_R)], d.swipeRight),
             appIcon = p.enum(K_ICON, d.appIcon),
             onboarded = p[booleanPreferencesKey(K_ONBOARDED)] ?: d.onboarded,
+            backgroundTipShown = p[booleanPreferencesKey(K_BG_TIP)] ?: d.backgroundTipShown,
         )
     }
 
@@ -311,6 +314,7 @@ class AppSettings private constructor(context: Context) {
     fun setSwipeRight(a: SwipeAction) = set({ it.copy(swipeRight = a) }) { str(K_SWIPE_R, a.name) }
     fun setAppIcon(i: AppIcon) = set({ it.copy(appIcon = i) }) { str(K_ICON, i.name) }
     fun setOnboarded() = set({ it.copy(onboarded = true) }) { this[booleanPreferencesKey(K_ONBOARDED)] = true }
+    fun setBackgroundTipShown() = set({ it.copy(backgroundTipShown = true) }) { this[booleanPreferencesKey(K_BG_TIP)] = true }
 
     companion object {
         // v1 keys (migrated from SharedPreferences): lang, theme, keypad_vibration, keypad_tone, onboarded
@@ -319,6 +323,7 @@ class AppSettings private constructor(context: Context) {
         private const val K_VIB = "keypad_vibration"
         private const val K_TONE = "keypad_tone"
         private const val K_ONBOARDED = "onboarded"
+        private const val K_BG_TIP = "background_tip_shown"
         private const val K_STYLE = "ui_style"
         private const val K_ACCENT = "accent"
         private const val K_SURFACE = "surface"

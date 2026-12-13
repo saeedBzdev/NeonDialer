@@ -624,7 +624,7 @@ private fun AccountPicker(c: CallUi, actions: InCallActions) {
     ) {
         CallerHeader(c, s.chooseSim, 96)
         Spacer(Modifier.height(24.dp))
-        Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().glass(RoundedCornerShape(28.dp)).padding(8.dp)) {
+        if (c.suggestedAccounts.isNotEmpty()) Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().glass(RoundedCornerShape(28.dp)).padding(8.dp)) {
             c.suggestedAccounts.forEachIndexed { i, h ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { actions.selectAccount(c.key, h) }.padding(14.dp),

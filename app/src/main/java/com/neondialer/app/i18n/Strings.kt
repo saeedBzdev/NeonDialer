@@ -276,6 +276,15 @@ class Strings(val lang: Lang, r: Resources) {
     val kfCustomHint: String = r.getString(R.string.kf_custom_hint)
     val searchRecents: String = r.getString(R.string.search_recents)
     val noSearchResults: String = r.getString(R.string.no_search_results)
+    val defaultHintTitle: String = r.getString(R.string.default_hint_title)
+    val defaultHintBody: String = r.getString(R.string.default_hint_body)
+    val openSettings: String = r.getString(R.string.open_settings)
+    val bgTipTitle: String = r.getString(R.string.bg_tip_title)
+    val bgTipBody: String = r.getString(R.string.bg_tip_body)
+    val bgTipBattery: String = r.getString(R.string.bg_tip_battery)
+    val bgTipAutostart: String = r.getString(R.string.bg_tip_autostart)
+    val notNow: String = r.getString(R.string.not_now)
+    val actionUnavailable: String = r.getString(R.string.action_unavailable)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */

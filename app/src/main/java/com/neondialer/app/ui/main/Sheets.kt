@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -244,6 +245,43 @@ fun SimPickerDialog(state: DialerState, actions: DialerActions) {
                     o.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = g.textDim) }
                 }
             }
+        }
+    }
+}
+
+/** 1.3.0: the system "default phone app" request was not shown (EMUI / ColorOS): manual steps. */
+@Composable
+fun DefaultHintDialog(state: DialerState, actions: DialerActions) {
+    if (!state.defaultHint) return
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassDialog(onDismiss = { state.defaultHint = false }, title = s.defaultHintTitle) {
+        Text(s.defaultHintBody, style = MaterialTheme.typography.bodyMedium, color = g.textDim)
+        DialogButtons(s.openSettings, { actions.openDefaultAppsSettings() }, s.cancel, { state.defaultHint = false })
+    }
+}
+
+/** 1.3.0: one-time optional tip for phones that stop background apps (Huawei, Realme, ...). */
+@Composable
+fun BackgroundTipDialog(state: DialerState, actions: DialerActions) {
+    if (!state.backgroundTip) return
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassDialog(onDismiss = { state.backgroundTip = false }, title = s.bgTipTitle) {
+        Text(s.bgTipBody, style = MaterialTheme.typography.bodyMedium, color = g.textDim)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+            Text(
+                s.notNow, color = g.textDim, style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clickable(role = Role.Button) { state.backgroundTip = false }.padding(12.dp),
+            )
+            Text(
+                s.bgTipAutostart, color = g.accent, style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clickable(role = Role.Button) { actions.openAutostartSettings() }.padding(12.dp),
+            )
+            Text(
+                s.bgTipBattery, color = g.accent, style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clickable(role = Role.Button) { actions.openBatterySettings() }.padding(12.dp),
+            )
         }
     }
 }

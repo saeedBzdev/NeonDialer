@@ -5,7 +5,7 @@ Native Android app: **Kotlin + Jetpack Compose**, single module `:app`, no NDK /
 | | |
 |---|---|
 | Package | `com.neondialer.app` |
-| minSdk / targetSdk / compileSdk | 29 / 37 / 37.2 |
+| minSdk / targetSdk / compileSdk | 24 / 37 / 37.2 |
 | Gradle | 9.5.0 (wrapper included) |
 | Android Gradle Plugin | 9.3.1 (built-in Kotlin) |
 | Kotlin Compose compiler plugin | 2.4.20 |
