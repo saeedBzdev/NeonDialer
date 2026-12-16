@@ -122,6 +122,13 @@ interface DialerActions {
     fun finishOnboarding() {}
     fun markMissedRead() {}
     fun settings(): SettingsState = SettingsState()
+    /** 1.3.4 call recording: turning it on asks for the microphone (and storage on Android 7-9). */
+    fun setCallRecording(enabled: Boolean) { updateSettings { setRecordCalls(enabled) } }
+    fun pickRecordingFolder() {}
+    fun resetRecordingFolder() { updateSettings { setRecordingTreeUri(null) } }
+    fun recordingFolderLabel(treeUri: String?): String = treeUri ?: "Recordings/Neon Dialer"
+    fun recordingHelperEnabled(): Boolean = false
+    fun openAccessibilitySettings() {}
 }
 
 object NoopActions : DialerActions

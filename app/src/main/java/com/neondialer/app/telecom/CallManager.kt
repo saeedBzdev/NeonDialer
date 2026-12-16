@@ -213,6 +213,11 @@ object CallManager {
         service?.let { CallNotifier.update(it, list) }
         updateProximity()
         updateFlash(list)
+        // 1.3.4: pause / resume / stop a running recording, start auto-recording.
+        appContext?.let { ctx ->
+            runCatching { com.neondialer.app.recording.CallRecorder.onCalls(ctx, list) }
+                .onFailure { com.neondialer.app.CrashLog.nonFatal(ctx, "recording: onCalls failed", it) }
+        }
     }
 
     private fun find(key: Int): Call? = rawCalls.firstOrNull { System.identityHashCode(it) == key }

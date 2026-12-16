@@ -12,6 +12,7 @@ import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -90,6 +91,8 @@ class HomeActivity : ComponentActivity(), DialerActions {
 
     private val state = DialerState()
     private lateinit var settings: AppSettings
+    /** True when onCreate handed off to the safe crash screen; the rest of the lifecycle does nothing. */
+    private var redirected = false
     private val handler = Handler(Looper.getMainLooper())
     private var toneGen: ToneGenerator? = null
     private var pendingCall: String? = null
@@ -123,6 +126,26 @@ class HomeActivity : ComponentActivity(), DialerActions {
         if (uri != null) lifecycleScope.launch { importWallpaperFrom(uri) }
     }
 
+    // 1.3.4 call recording: microphone (+ storage on Android 7-9) when the toggle is turned on.
+    private val recordPermLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+        val mic = res[Manifest.permission.RECORD_AUDIO] == true || hasPerm(Manifest.permission.RECORD_AUDIO)
+        if (!mic) {
+            settings.setRecordCalls(false)
+            toast(strings.recordingNoMic)
+        }
+    }
+
+    // Any folder for recordings; the grant is persisted (and the previous one released).
+    private val recordFolderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        if (com.neondialer.app.recording.RecordingStorage.persistTree(this, uri)) {
+            val old = settings.state.value.recordingTreeUri
+            settings.setRecordingTreeUri(uri.toString())
+            com.neondialer.app.recording.CallRecorder.folderLostShown = false
+            if (old != null && old != uri.toString()) com.neondialer.app.recording.RecordingStorage.releaseTree(this, old.toUri())
+        } else toast(strings.recordingFolderLost)
+    }
+
     private var pendingDelete: Contact? = null
     private val contactsWriteLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val c = pendingDelete
@@ -141,6 +164,13 @@ class HomeActivity : ComponentActivity(), DialerActions {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // 1.3.1: right after a crash, open the safe crash screen once instead of the full UI.
+        if (savedInstanceState == null && CrashLog.takePending(this)) {
+            redirected = true
+            startActivity(Intent(this, CrashReportActivity::class.java))
+            finish()
+            return
+        }
         settings = AppSettings.get(this)
         CallNotifier.createChannels(this)
         if (savedInstanceState == null) {
@@ -211,6 +241,7 @@ class HomeActivity : ComponentActivity(), DialerActions {
 
     override fun onStart() {
         super.onStart()
+        if (redirected) return
         reload()
         runCatching {
             contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, observer)
@@ -225,6 +256,7 @@ class HomeActivity : ComponentActivity(), DialerActions {
 
     override fun onResume() {
         super.onResume()
+        if (redirected) return
         AppVisibility.inForeground = true
         // The language may have been changed in Android's per-app language settings.
         runCatching { I18n.systemAppLang()?.let { if (it != settings.state.value.lang) settings.setLang(it) } }
@@ -260,11 +292,13 @@ class HomeActivity : ComponentActivity(), DialerActions {
         state.hasCallLogPermission = hasPerm(Manifest.permission.READ_CALL_LOG)
         lifecycleScope.launch {
             val ctx = applicationContext
+            val isDefault = state.isDefault
+            // 1.3.1: a failure reading the phone's call log / contacts must never close the app.
             val (contacts, calls, blocked) = withContext(Dispatchers.IO) {
                 Triple(
-                    ContactsRepository.load(ctx),
-                    CallLogRepository.load(ctx),
-                    if (BlockedRepository.canBlock(ctx) && state.isDefault) BlockedRepository.list(ctx) else emptyList(),
+                    runCatching { ContactsRepository.load(ctx) }.onFailure { Log.w("NeonDialer", "contacts", it) }.getOrDefault(emptyList()),
+                    runCatching { CallLogRepository.load(ctx) }.onFailure { Log.w("NeonDialer", "call log", it) }.getOrDefault(emptyList()),
+                    runCatching { if (BlockedRepository.canBlock(ctx) && isDefault) BlockedRepository.list(ctx) else emptyList() }.getOrDefault(emptyList()),
                 )
             }
             state.contacts = contacts
@@ -383,10 +417,10 @@ class HomeActivity : ComponentActivity(), DialerActions {
         }
     }
 
-    override fun hasCrashLog(): Boolean = CrashLog.read(this) != null
+    override fun hasCrashLog(): Boolean = CrashLog.readAll(this) != null
 
     override fun copyCrashLog() {
-        val log = CrashLog.read(this)
+        val log = CrashLog.readAll(this)
         if (log == null) { toast(strings.noCrashLog); return }
         getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Neon Dialer crash log", log))
         toast(strings.crashLogCopied)
@@ -573,6 +607,39 @@ class HomeActivity : ComponentActivity(), DialerActions {
     }
 
     override fun updateSettings(block: AppSettings.() -> Unit) = settings.block()
+
+    override fun setCallRecording(enabled: Boolean) {
+        settings.setRecordCalls(enabled)
+        if (!enabled) return
+        val need = buildList {
+            if (!hasPerm(Manifest.permission.RECORD_AUDIO)) add(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT < 29 && !hasPerm(Manifest.permission.WRITE_EXTERNAL_STORAGE)) add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            if (Build.VERSION.SDK_INT >= 33 && !hasPerm(Manifest.permission.POST_NOTIFICATIONS)) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (need.isNotEmpty()) runCatching { recordPermLauncher.launch(need.toTypedArray()) }
+            .onFailure { CrashLog.nonFatal(this, "recording: permission request failed", it); settings.setRecordCalls(false) }
+    }
+
+    override fun pickRecordingFolder() {
+        runCatching { recordFolderPicker.launch(settings.state.value.recordingTreeUri?.toUri()) }
+            .onFailure { CrashLog.nonFatal(this, "recording: folder picker unavailable", it); toast(strings.actionUnavailable) }
+    }
+
+    override fun resetRecordingFolder() {
+        val old = settings.state.value.recordingTreeUri ?: return
+        settings.setRecordingTreeUri(null)
+        com.neondialer.app.recording.RecordingStorage.releaseTree(this, old.toUri())
+    }
+
+    override fun recordingFolderLabel(treeUri: String?): String =
+        com.neondialer.app.recording.RecordingStorage.currentFolderLabel(this, treeUri)
+
+    override fun recordingHelperEnabled(): Boolean = com.neondialer.app.recording.RecordingHelper.isEnabled(this)
+
+    override fun openAccessibilitySettings() {
+        runCatching { startActivity(com.neondialer.app.recording.RecordingHelper.settingsIntent()) }
+            .onFailure { safeStart(Intent(android.provider.Settings.ACTION_SETTINGS)) }
+    }
 
     override fun hasFlash(): Boolean = FlashAlert.hasFlash(this)
 

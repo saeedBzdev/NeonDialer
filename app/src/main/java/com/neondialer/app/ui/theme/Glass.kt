@@ -192,7 +192,7 @@ fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, b
         // same tint the blur would draw (fallback tint where Haze can't blur, API 29-30)
         haze != null && blur && LocalFlatGlass.current ->
             base.background(if (blurSupported) fill else if (tint != null) tint.copy(alpha = 0.85f) else g.glassFallback)
-        haze != null && blur -> base.hazeBlur(HazeInput.Sources(haze), style)
+        haze != null && blur && liveBlur -> base.hazeBlur(HazeInput.Sources(haze), style)
         // Small bubbles sitting on an already-frosted panel: translucent fill only.
         !blur -> base.background(
             if (tint != null) Brush.verticalGradient(listOf(tint, tint.copy(alpha = tint.alpha * 0.85f)))
@@ -425,6 +425,9 @@ fun onTint(c: Color): Color = if (c.luminance() > 0.6f) Color(0xFF07122B) else C
 
 /** True when real backdrop blur is available. */
 val blurSupported: Boolean get() = Build.VERSION.SDK_INT >= 31
+
+/** 1.3.1: false on phones whose GPU driver streaks the RenderEffect blur (see BlurPolicy). */
+private val liveBlur: Boolean get() = com.neondialer.app.compat.BlurPolicy.enabled
 
 /** Avatars are circles, except in Material You Expressive where they use the 9-sided cookie shape. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
@@ -780,7 +783,7 @@ fun Modifier.glassTopBar(): Modifier {
             val sh = 14.dp.toPx()
             drawRect(Brush.verticalGradient(listOf(shadow, Color.Transparent), startY = size.height, endY = size.height + sh), topLeft = Offset(0f, size.height), size = androidx.compose.ui.geometry.Size(size.width, sh))
         }
-        .then(if (haze != null) Modifier.hazeBlur(HazeInput.Sources(haze), style) else Modifier.background(tint.copy(alpha = 0.92f)))
+        .then(if (haze != null && liveBlur) Modifier.hazeBlur(HazeInput.Sources(haze), style) else Modifier.background(tint.copy(alpha = 0.92f)))
         .drawWithContent {
             drawRect(Brush.verticalGradient(0f to g.highlight.copy(alpha = g.highlight.alpha * 0.6f), 0.6f to Color.Transparent))
             drawContent()
@@ -820,7 +823,7 @@ fun Modifier.premiumGlassButton(shape: Shape, pressed: Boolean = false, selected
         // 1.2.2: over a smooth page background only (keypad): the blur's own tint, no RenderEffect
         haze != null && !g.solid && LocalFlatGlass.current ->
             base.background(if (blurSupported) fill else fill.copy(alpha = (fill.alpha + 0.25f).coerceAtMost(0.95f)))
-        haze != null && !g.solid -> base.hazeBlur(HazeInput.Sources(haze), style)
+        haze != null && !g.solid && liveBlur -> base.hazeBlur(HazeInput.Sources(haze), style)
         else -> base.background(fill.copy(alpha = (fill.alpha + 0.22f).coerceAtMost(0.95f)))
     }
     return blurred.drawWithCache {

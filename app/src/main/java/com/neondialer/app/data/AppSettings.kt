@@ -147,6 +147,14 @@ data class SettingsState(
     val onboarded: Boolean = false,
     /** 1.3.0: the one-time battery / autostart tip (Huawei, Realme and other OEM task killers) was shown. */
     val backgroundTipShown: Boolean = false,
+    /** 1.3.4: call recording (off by default); shows the Record button on the call screen. */
+    val recordCalls: Boolean = false,
+    /** 1.3.4: start recording automatically when a call connects (only with [recordCalls]). */
+    val autoRecord: Boolean = false,
+    /** 1.3.4: folder picked with ACTION_OPEN_DOCUMENT_TREE (persisted permission); null = default "Neon Dialer". */
+    val recordingTreeUri: String? = null,
+    /** 1.3.4: the one-time "recording may need consent" notice was confirmed. */
+    val recordingNoticeShown: Boolean = false,
 ) {
     val strings: Strings get() = Strings.of(lang)
 
@@ -266,6 +274,10 @@ class AppSettings private constructor(context: Context) {
             appIcon = p.enum(K_ICON, d.appIcon),
             onboarded = p[booleanPreferencesKey(K_ONBOARDED)] ?: d.onboarded,
             backgroundTipShown = p[booleanPreferencesKey(K_BG_TIP)] ?: d.backgroundTipShown,
+            recordCalls = p[booleanPreferencesKey(K_REC)] ?: d.recordCalls,
+            autoRecord = p[booleanPreferencesKey(K_REC_AUTO)] ?: d.autoRecord,
+            recordingTreeUri = p[stringPreferencesKey(K_REC_TREE)],
+            recordingNoticeShown = p[booleanPreferencesKey(K_REC_NOTICE)] ?: d.recordingNoticeShown,
         )
     }
 
@@ -332,6 +344,10 @@ class AppSettings private constructor(context: Context) {
     fun setSwipeRight(a: SwipeAction) = set({ it.copy(swipeRight = a) }) { str(K_SWIPE_R, a.name) }
     fun setAppIcon(i: AppIcon) = set({ it.copy(appIcon = i) }) { str(K_ICON, i.name) }
     fun setOnboarded() = set({ it.copy(onboarded = true) }) { this[booleanPreferencesKey(K_ONBOARDED)] = true }
+    fun setRecordCalls(v: Boolean) = set({ it.copy(recordCalls = v) }) { this[booleanPreferencesKey(K_REC)] = v }
+    fun setAutoRecord(v: Boolean) = set({ it.copy(autoRecord = v) }) { this[booleanPreferencesKey(K_REC_AUTO)] = v }
+    fun setRecordingTreeUri(uri: String?) = set({ it.copy(recordingTreeUri = uri) }) { str(K_REC_TREE, uri) }
+    fun setRecordingNoticeShown() = set({ it.copy(recordingNoticeShown = true) }) { this[booleanPreferencesKey(K_REC_NOTICE)] = true }
     fun setBackgroundTipShown() = set({ it.copy(backgroundTipShown = true) }) { this[booleanPreferencesKey(K_BG_TIP)] = true }
 
     companion object {
@@ -375,6 +391,10 @@ class AppSettings private constructor(context: Context) {
         private const val K_LIST_BG = "list_background"
         private const val K_KEYPAD_SCALE = "keypad_scale"
         private const val K_KEYPAD_FONT = "keypad_font"
+        private const val K_REC = "record_calls"
+        private const val K_REC_AUTO = "record_auto"
+        private const val K_REC_TREE = "record_tree_uri"
+        private const val K_REC_NOTICE = "record_notice_shown"
 
         @Volatile private var instance: AppSettings? = null
         fun get(context: Context): AppSettings =

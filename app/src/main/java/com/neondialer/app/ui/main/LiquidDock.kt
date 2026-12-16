@@ -1,9 +1,6 @@
 package com.neondialer.app.ui.main
 
-import android.graphics.RenderEffect
-import android.graphics.RuntimeShader
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -56,7 +53,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
@@ -90,8 +86,8 @@ import kotlin.math.roundToInt
 /** Fixed lens state for screenshot previews: [slot] in tab units from the start edge, [velocity] px/s. */
 data class DockPreview(val slot: Float, val pressed: Boolean = false, val velocity: Float = 0f)
 
-/** Turned off where RuntimeShader is unavailable (and in tests that should not depend on it). */
-val LocalLensShader = staticCompositionLocalOf { true }
+/** Turned off where the AGSL shader API is unavailable (and in tests that should not depend on it). */
+val LocalLensShader = staticCompositionLocalOf { com.neondialer.app.compat.BlurPolicy.enabled }
 
 fun tabIcon(t: Tab): ImageVector = when (t) {
     Tab.FAVORITES -> Icons.Rounded.Star
@@ -103,7 +99,7 @@ fun tabIcon(t: Tab): ImageVector = when (t) {
 /**
  * iOS 26 "Liquid Glass" tab bar: a white translucent pill floating above the content; the selected
  * tab sits inside a glass lens capsule that springs (and stretches with its speed) between tabs.
- * The lens magnifies and refracts what is under it (AGSL RuntimeShader on Android 13+, a scaled
+ * The lens magnifies and refracts what is under it (AGSL shader on Android 13+, a scaled
  * copy below), has a faint chromatic rim while moving, and tints the icon + label under it.
  * Press and drag across the bar: the lens follows the finger and snaps to the nearest tab.
  */
@@ -197,7 +193,9 @@ fun LiquidLensBar(
         val lens = RoundRect(cx - lensW / 2, cy - lensH / 2, cx + lensW / 2, cy + lensH / 2, CornerRadius(lensH / 2))
         val lensPath = remember { Path() }.apply { reset(); addRoundRect(lens) }
 
-        val shader = remember(useShader) { if (useShader) runCatching { LensShader.create() }.getOrNull() else null }
+        // Held as Any?: a typed shader local makes ART resolve the class (check-cast) even
+        // when it is null, which crashes on Android 12 and older (NoClassDefFoundError, 1.3.1 Huawei).
+        val shader: Any? = remember(useShader) { if (useShader) LensShader.createOrNull() else null }
         val zoom = 1.04f + activity * 0.12f
 
         Box(
@@ -205,7 +203,7 @@ fun LiquidLensBar(
                 .fillMaxSize()
                 .graphicsLayer {
                     if (shader != null && Build.VERSION.SDK_INT >= 33) {
-                        renderEffect = LensShader.effect(shader, lens, zoom, chroma = 0.8f + 4.5f * activity, bend = 0.08f + 0.16f * activity)
+                        renderEffect = LensShader.effectOrNull(shader, lens, zoom, chroma = 0.8f + 4.5f * activity, bend = 0.08f + 0.16f * activity)
                     }
                 }
                 .pointerInput(n, rtl, wPx) {
@@ -345,7 +343,7 @@ private fun DockItem(t: Tab, label: String, missedBadge: Int, tint: Color, bold:
 
 /** AGSL lens: magnification, edge refraction and chromatic aberration inside a rounded rect. */
 object LensShader {
-    private const val SRC = """
+    internal const val SRC = """
 uniform shader content;
 uniform float2 uCenter;
 uniform float2 uHalf;
@@ -380,19 +378,12 @@ half4 main(float2 xy) {
 }
 """
 
-    @RequiresApi(33)
-    fun create(): RuntimeShader = RuntimeShader(SRC)
+    /** Untyped on purpose: callers never see the shader type, so no cast to it exists outside Api33. */
+    fun createOrNull(): Any? =
+        if (Build.VERSION.SDK_INT >= 33) runCatching { Api33.create() }.getOrNull() else null
 
-    @RequiresApi(33)
-    fun effect(shader: RuntimeShader, lens: RoundRect, zoom: Float, chroma: Float, bend: Float): androidx.compose.ui.graphics.RenderEffect {
-        shader.setFloatUniform("uCenter", lens.left + lens.width / 2f, lens.top + lens.height / 2f)
-        shader.setFloatUniform("uHalf", lens.width / 2f, lens.height / 2f)
-        shader.setFloatUniform("uRadius", lens.height / 2f)
-        shader.setFloatUniform("uZoom", zoom)
-        shader.setFloatUniform("uChroma", chroma)
-        shader.setFloatUniform("uBend", bend)
-        return RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
-    }
+    fun effectOrNull(shader: Any, lens: RoundRect, zoom: Float, chroma: Float, bend: Float): androidx.compose.ui.graphics.RenderEffect? =
+        if (Build.VERSION.SDK_INT >= 33) runCatching { Api33.effect(shader, lens, zoom, chroma, bend) }.getOrNull() else null
 }
 
 @Suppress("unused")

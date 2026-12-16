@@ -66,6 +66,9 @@ class InCallActivity : ComponentActivity() {
                 startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.fromParts("smsto", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
+        override fun toggleRecording(call: com.neondialer.app.telecom.CallUi) {
+            com.neondialer.app.recording.CallRecorder.toggle(this@InCallActivity, call)
+        }
         override fun accountLabel(handle: PhoneAccountHandle): String = runCatching {
             getSystemService(TelecomManager::class.java).getPhoneAccount(handle)?.label?.toString()
         }.getOrNull() ?: handle.id
@@ -95,10 +98,11 @@ class InCallActivity : ComponentActivity() {
             val calls by CallManager.calls.collectAsStateWithLifecycle()
             val audio by CallManager.audio.collectAsStateWithLifecycle()
             val ended by CallManager.lastEnded.collectAsStateWithLifecycle()
+            val recording by com.neondialer.app.recording.CallRecorder.state.collectAsStateWithLifecycle()
             val fade = remember { Animatable(1f) }
             Box(Modifier.fillMaxSize().alpha(fade.value)) {
                 NeonTheme(st) {
-                    InCallScreen(calls, audio, ended, actions)
+                    InCallScreen(calls, audio, ended, actions, recording = recording)
                 }
             }
             // Close only once Telecom reports every call fully DISCONNECTED (or removed): finishing
@@ -170,6 +174,8 @@ class InCallActivity : ComponentActivity() {
         // The incoming screen is on: swap a heads-up ringing notification for the quiet one.
         AppVisibility.inCallVisible = true
         CallManager.refreshNotification()
+        // 1.3.4: auto-record starts while the call screen is visible (microphone FGS rule, Android 14+).
+        runCatching { com.neondialer.app.recording.CallRecorder.maybeAutoStart(this, CallManager.calls.value) }
     }
 
     override fun onStop() {

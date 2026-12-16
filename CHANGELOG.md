@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.3.4 — 2026-12-16
+
+### Added
+- **Call recording (off by default).** Settings › Calls › *Call recording*. Turning it on asks for the microphone and shows a one-time notice that recording may need the other person's consent where you live. The call screen then has a **Record** button in the chosen button look, with a red dot and the recording time; recording pauses while the call is on hold and stops by itself when the call ends. Optional *Auto-record all calls*.
+- Recordings are AAC `.m4a` files named `NeonDialer_<name-or-number>_<yyyyMMdd_HHmmss>.m4a`, saved to **Recordings/Neon Dialer** (Android 12+), **Music/Neon Dialer** (Android 7–11), or any folder you pick under *Recording folder* (reset to default any time). If the picked folder is no longer accessible, recordings go to the default folder and you are told once.
+- The recorder tries the call audio stream first and checks the first second for real sound; a silent source is dropped automatically and the next one is used (call stream → voice recognition → voice communication → microphone). The source that works is remembered for your phone.
+- Optional **Neon Dialer recording helper** (Accessibility) — *Improve recording quality (both sides)* in the recording settings — helps on many Android 10+ phones. It reads nothing on screen and performs no actions.
+- On most phones Android only allows the microphone to be recorded: use speaker for the best result.
+
+فارسی: ضبط تماس اضافه شد (به‌طور پیش‌فرض خاموش). با روشن کردن آن از تنظیمات › تماس‌ها، اجازهٔ میکروفون خواسته می‌شود و یک بار یادآوری می‌شود که ضبط تماس ممکن است به رضایت طرف مقابل نیاز داشته باشد. دکمهٔ «ضبط» با نقطهٔ قرمز و زمان ضبط در صفحهٔ تماس نمایش داده می‌شود؛ هنگام انتظار مکث می‌کند و با پایان تماس خودکار متوقف و ذخیره می‌شود. فایل‌ها در پوشهٔ «Neon Dialer» (یا هر پوشه‌ای که انتخاب کنید) ذخیره می‌شوند. در بیشتر گوشی‌ها فقط صدای میکروفون ضبط می‌شود؛ برای بهترین نتیجه از بلندگو یا «دستیار ضبط» استفاده کنید.
+
+versionCode 16 — installs over 1.3.3 (code 15) and earlier (same signing key).
+
+## 1.3.3 — 2026-12-15 (test build)
+
+### Fixed
+- **vivo / iQOO:** the remaining thin lines through the glass top bar and tab bar with the Liquid Glass style. On these phones the pages are no longer recorded as blur backdrops and the tab-bar lens shader is off, so no offscreen glass layer is drawn; the bars keep their tint and rim. Other phones are unchanged.
+
+فارسی: خطوط باریک باقی‌مانده روی نوار بالا و پایین در گوشی‌های vivo / iQOO با سبک گلس برطرف شد؛ روی این گوشی‌ها لایه‌های پس‌زمینهٔ بلور و شیدر لنز خاموش است و نوارها همان رنگ و لبهٔ گلس را دارند. گوشی‌های دیگر بدون تغییر.
+
+## 1.3.2 — 2026-12-15
+
+(1.3.1 was a test build only and is included here.)
+
+### Fixed
+- **Crash on start on Android 7–12 (e.g. Huawei Y9 Prime 2019, EMUI 10), most visible right after making Neon Dialer the default phone app.** The Liquid Glass tab-bar lens referenced an Android 13-only graphics class in code that runs on every phone; after optimisation older Android versions failed to load it and the app closed. The lens shader now lives in a separate Android 13+ only part of the app; older phones keep the scaled-lens fallback as before.
+- **A crash can no longer lock you out.** After the app closes unexpectedly, the next launch shows a simple screen with *Copy last crash log* and *Open Neon Dialer* instead of crashing again (helps reports such as Huawei Y9 Prime / EMUI when Neon Dialer is the default phone app).
+- Reading the call log, contacts or blocked numbers can no longer close the app; on an error the list stays empty and the app keeps working.
+- **vivo / iQOO (Funtouch OS 14):** thin full-width lines through the top bar and the bottom tab bar. On these phones the glass bars keep their tint and rim but are drawn without the live blur. Other phones are unchanged.
+
+فارسی: کرش هنگام باز شدن در اندروید ۷ تا ۱۲ (مثل هواوی Y9 Prime 2019 با EMUI 10)، به‌خصوص بلافاصله بعد از پیش‌فرض کردن نئون دایلر، برطرف شد. افکت لنز نوار پایین از کلاسی مخصوص اندروید ۱۳ استفاده می‌کرد که در گوشی‌های قدیمی‌تر بارگذاری نمی‌شد؛ حالا این بخش فقط در اندروید ۱۳ به بالا اجرا می‌شود و گوشی‌های قدیمی‌تر همان لنز ساده را دارند.
+فارسی: اگر برنامه ناگهان بسته شود، دفعهٔ بعد به‌جای کرش دوباره، صفحه‌ای ساده با «کپی گزارش آخرین خطا» و «باز کردن نئون دایلر» نمایش داده می‌شود. خطا در خواندن تماس‌ها، مخاطبین یا شماره‌های مسدود دیگر برنامه را نمی‌بندد.
+فارسی: در گوشی‌های ویوو و iQOO خطوط نازکی که از وسط نوار بالا و نوار پایین رد می‌شد برطرف شد؛ نوارها همان رنگ و لبهٔ شیشه‌ای را دارند ولی بدون افکت بلور زنده کشیده می‌شوند. گوشی‌های دیگر تغییری ندارند.
+
+versionCode 14 — installs over 1.3.1 (code 13), 1.3.0 and earlier (same signing key).
+
 ## 1.3.0 — 2026-12-13
 
 Android 7.0+ support and Huawei / Realme compatibility. The look is unchanged on modern phones.

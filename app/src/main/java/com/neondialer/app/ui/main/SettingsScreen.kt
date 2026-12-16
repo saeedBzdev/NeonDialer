@@ -43,6 +43,12 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.GraphicEq
+import com.neondialer.app.ui.components.GlassDialog
+import com.neondialer.app.ui.components.DialogButtons
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -112,7 +118,7 @@ import com.neondialer.app.compat.IncomingPermissions
 import com.neondialer.app.data.KeypadSkin
 import com.neondialer.app.data.KeypadFont
 import com.neondialer.app.data.ListBg
-import dev.chrisbanes.haze.hazeSource
+import com.neondialer.app.compat.glassSource
 import androidx.compose.ui.layout.onSizeChanged
 import com.neondialer.app.ui.theme.glassTopBar
 import androidx.compose.material.icons.rounded.FormatPaint
@@ -264,10 +270,10 @@ fun SettingsPage(title: String, onBack: () -> Unit, content: LazyListScope.() ->
     var headerH by remember { mutableStateOf(0.dp) }
     CompositionLocalProvider(com.neondialer.app.ui.theme.LocalPremiumGlass provides true) {
         Box(Modifier.fillMaxSize()) {
-            com.neondialer.app.ui.theme.ListBackground(bg, if (haze != null) Modifier.hazeSource(haze, zIndex = 0.5f) else Modifier)
+            com.neondialer.app.ui.theme.ListBackground(bg, if (haze != null) Modifier.glassSource(haze, zIndex = 0.5f) else Modifier)
             CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides true) {
                 LazyColumn(
-                    Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier),
+                    Modifier.fillMaxSize().then(if (haze != null) Modifier.glassSource(haze, zIndex = 1f) else Modifier),
                     contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = headerH + 4.dp, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -683,6 +689,77 @@ private fun LazyListScope.callsPage(settings: SettingsState, actions: DialerActi
             ToggleRow(Icons.Rounded.FlashOn, s.flashAlert, settings.flashAlert && hasFlash, sub = if (hasFlash) s.flashAlertSub else s.noFlash, enabled = hasFlash) { v ->
                 actions.updateSettings { setFlashAlert(v) }
             }
+        }
+    }
+    item { RecordingCard(settings, actions) }
+}
+
+/** 1.3.4: Call recording toggle, auto-record, folder and the optional accessibility helper. */
+@Composable
+private fun RecordingCard(settings: SettingsState, actions: DialerActions) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    var notice by remember { mutableStateOf(false) }
+    Card {
+        ToggleRow(Icons.Rounded.FiberManualRecord, s.callRecording, settings.recordCalls, sub = s.callRecordingSub) { v ->
+            if (v && !settings.recordingNoticeShown) notice = true else actions.setCallRecording(v)
+        }
+        if (settings.recordCalls) {
+            ToggleRow(Icons.Rounded.Autorenew, s.autoRecord, settings.autoRecord, sub = s.autoRecordSub) { v ->
+                actions.updateSettings { setAutoRecord(v) }
+            }
+            Spacer(Modifier.height(6.dp))
+            // Folder: current location, choose another (any folder via the system picker) or reset.
+            val folder = remember(settings.recordingTreeUri) { actions.recordingFolderLabel(settings.recordingTreeUri) }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { actions.pickRecordingFolder() }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RowIcon(Icons.Rounded.Folder)
+                Column(Modifier.weight(1f)) {
+                    Text(s.recordingFolder, style = MaterialTheme.typography.titleMedium, color = g.text)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(folder, style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (settings.recordingTreeUri == null) Text(s.defaultFolderTag, style = MaterialTheme.typography.labelSmall, color = g.accent)
+                }
+                Text(s.chooseFolder, style = MaterialTheme.typography.labelLarge, color = g.accent, modifier = Modifier.padding(start = 8.dp))
+            }
+            if (settings.recordingTreeUri != null) {
+                Text(
+                    s.resetFolder, style = MaterialTheme.typography.labelLarge, color = g.accent,
+                    modifier = Modifier.padding(start = 44.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button) { actions.resetRecordingFolder() }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                )
+            }
+            // Optional accessibility helper (Android 10+ concurrent-capture rules); status re-read on resume.
+            var helperOn by remember { mutableStateOf(actions.recordingHelperEnabled()) }
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { helperOn = actions.recordingHelperEnabled() }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { actions.openAccessibilitySettings() }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RowIcon(Icons.Rounded.GraphicEq)
+                Column(Modifier.weight(1f)) {
+                    Text(s.improveRecording, style = MaterialTheme.typography.titleMedium, color = g.text)
+                    Text(
+                        if (helperOn) s.statusEnabled else s.statusDisabled,
+                        style = MaterialTheme.typography.labelLarge, color = if (helperOn) g.green else g.textDim,
+                    )
+                    Text(s.improveRecordingSub, style = MaterialTheme.typography.bodySmall, color = g.textDim)
+                }
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = g.textDim)
+            }
+        }
+    }
+    if (notice) {
+        GlassDialog(onDismiss = { notice = false }, title = s.recordingNoticeTitle) {
+            Text(s.recordingNoticeBody, style = MaterialTheme.typography.bodyLarge, color = g.textDim)
+            DialogButtons(s.iUnderstand, {
+                notice = false
+                actions.updateSettings { setRecordingNoticeShown() }
+                actions.setCallRecording(true)
+            }, s.cancel, { notice = false })
         }
     }
 }

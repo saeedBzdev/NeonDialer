@@ -59,6 +59,10 @@ import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.SwapCalls
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.outlined.FiberManualRecord
+import androidx.compose.ui.semantics.semantics
+import com.neondialer.app.recording.RecordingUi
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bluetooth
@@ -124,7 +128,7 @@ import com.neondialer.app.ui.theme.LocalAnimate
 import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.LocalHazeState
 import com.neondialer.app.ui.theme.glass
-import dev.chrisbanes.haze.hazeSource
+import com.neondialer.app.compat.glassSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -146,21 +150,26 @@ interface InCallActions {
     fun selectAccount(key: Int, handle: PhoneAccountHandle) {}
     fun accountLabel(handle: PhoneAccountHandle): String = handle.id
     fun message(number: String) {}
+    /** 1.3.4: start / stop call recording. */
+    fun toggleRecording(call: CallUi) {}
 }
 
 object NoopInCallActions : InCallActions
 
 @Composable
-fun InCallScreen(calls: List<CallUi>, audio: AudioUi, ended: CallUi?, actions: InCallActions, nowProvider: () -> Long = System::currentTimeMillis) {
+fun InCallScreen(
+    calls: List<CallUi>, audio: AudioUi, ended: CallUi?, actions: InCallActions,
+    nowProvider: () -> Long = System::currentTimeMillis, recording: RecordingUi = RecordingUi(),
+) {
     val settings = LocalSettings.current
     if (settings.callBg != CallBg.MATTE && !LocalGlass.current.dark) {
         // Photos and wallpapers are dark-scrimmed: use the dark palette for legible text.
-        NeonTheme(settings, forceDark = true) { InCallBody(calls, audio, ended, actions, nowProvider) }
-    } else InCallBody(calls, audio, ended, actions, nowProvider)
+        NeonTheme(settings, forceDark = true) { InCallBody(calls, audio, ended, actions, nowProvider, recording) }
+    } else InCallBody(calls, audio, ended, actions, nowProvider, recording)
 }
 
 @Composable
-private fun InCallBody(calls: List<CallUi>, audio: AudioUi, ended: CallUi?, actions: InCallActions, nowProvider: () -> Long) {
+private fun InCallBody(calls: List<CallUi>, audio: AudioUi, ended: CallUi?, actions: InCallActions, nowProvider: () -> Long, recording: RecordingUi) {
     val haze = rememberHazeState()
     val settings = LocalSettings.current
     val base = LocalGlass.current
@@ -172,7 +181,7 @@ private fun InCallBody(calls: List<CallUi>, audio: AudioUi, ended: CallUi?, acti
         Box(Modifier.fillMaxSize()) {
             val scene = callSceneOf(calls, ended)
             val main = scene.mainCall
-            CallBackdrop(settings, main?.photoUri, Modifier.hazeSource(haze))
+            CallBackdrop(settings, main?.photoUri, Modifier.glassSource(haze))
             // The scene (with its own snapshot of the calls) IS the target state, keyed by its mode.
             // While a child animates out it keeps composing with the snapshot it last had, never with
             // the next scene's lists: ending the only call during the "active" exit used to hand the
@@ -186,7 +195,7 @@ private fun InCallBody(calls: List<CallUi>, audio: AudioUi, ended: CallUi?, acti
                 when (sc) {
                     is CallScene.Incoming -> IncomingContent(sc.call, actions)
                     is CallScene.Account -> AccountPicker(sc.call, actions)
-                    is CallScene.Active -> ActiveContent(sc.calls, audio, actions, nowProvider, topInset = if (sc.waiting != null) 150.dp else 0.dp)
+                    is CallScene.Active -> ActiveContent(sc.calls, audio, actions, nowProvider, topInset = if (sc.waiting != null) 150.dp else 0.dp, recording = recording)
                     is CallScene.Ended -> EndedContent(sc.call)
                 }
             }
@@ -331,7 +340,10 @@ private fun statusOf(c: CallUi, s: Strings, now: Long): String = when {
 // ------------------------------------------------------------------ active
 
 @Composable
-private fun ActiveContent(calls: List<CallUi>, audio: AudioUi, actions: InCallActions, nowProvider: () -> Long, topInset: androidx.compose.ui.unit.Dp = 0.dp) {
+private fun ActiveContent(
+    calls: List<CallUi>, audio: AudioUi, actions: InCallActions, nowProvider: () -> Long,
+    topInset: androidx.compose.ui.unit.Dp = 0.dp, recording: RecordingUi = RecordingUi(),
+) {
     val s = LocalStrings.current
     val g = LocalGlass.current
     // Defensive: never .first() on a list that can be empty (an empty list shows "Call ended").
@@ -401,7 +413,7 @@ private fun ActiveContent(calls: List<CallUi>, audio: AudioUi, actions: InCallAc
                 else -> Icons.AutoMirrored.Outlined.VolumeUp
             }
             val mergeEnabled = canMergeEnabled(primary, calls)
-            val specs = buttons.map { b ->
+            val baseSpecs = buttons.map { b ->
                 when (b) {
                     CallButton.MUTE -> CallBtnSpec("mute", Icons.Rounded.MicOff, Icons.Outlined.MicOff, s.mute, selected = audio.muted) { actions.setMuted(!audio.muted) }
                     CallButton.KEYPAD -> CallBtnSpec("keypad", Icons.Rounded.Dialpad, Icons.Outlined.Dialpad, if (showKeypad) s.hideKeypad else s.keypad, selected = showKeypad) { showKeypad = !showKeypad }
@@ -430,6 +442,18 @@ private fun ActiveContent(calls: List<CallUi>, audio: AudioUi, actions: InCallAc
                     }
                 }
             }
+            // 1.3.4: Record button (only with Settings > Calls > Call recording), same look as the others.
+            val specs = if (settings.recordCalls || recording.active) {
+                baseSpecs + CallBtnSpec(
+                    "rec", Icons.Rounded.FiberManualRecord, Icons.Outlined.FiberManualRecord,
+                    if (recording.active) s.stopRecording else s.record,
+                    selected = recording.active,
+                    enabled = recording.active || calls.any { it.isActive },
+                ) { actions.toggleRecording(primary) }
+            } else baseSpecs
+            if (recording.active) {
+                RecordingPill(recording, Modifier.padding(bottom = if (small) 10.dp else 16.dp))
+            }
             // Buttons sit directly on the call background (no container panel) in the chosen look.
             CallButtonGrid(settings.inCallStyle, specs, small, shape = shape)
             Spacer(Modifier.height(if (small) 18.dp else 30.dp))
@@ -454,6 +478,36 @@ private fun ActiveContent(calls: List<CallUi>, audio: AudioUi, actions: InCallAc
         Spacer(Modifier.height(8.dp))
     }
 }
+
+/** 1.3.4: red dot + elapsed recording time (paused while the call is on hold). */
+@Composable
+private fun RecordingPill(rec: RecordingUi, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
+    LaunchedEffect(rec.startedAt, rec.paused) {
+        while (true) { now = android.os.SystemClock.elapsedRealtime(); delay(500) }
+    }
+    val blink = if (LocalAnimate.current && !rec.paused) {
+        val tr = rememberInfiniteTransition(label = "rec")
+        tr.animateFloat(1f, 0.25f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "recDot").value
+    } else 1f
+    val time = s.digits(PhoneFormat.formatDuration(rec.elapsedMs(now) / 1000))
+    Row(
+        modifier.glass(RoundedCornerShape(50), blur = false).padding(horizontal = 14.dp, vertical = 6.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(10.dp).alpha(if (rec.paused) 0.5f else blink).clip(CircleShape).background(RecRed))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            (if (rec.paused) s.recordingPaused else s.recordingNow) + "  " + time,
+            style = MaterialTheme.typography.labelLarge, color = g.text, maxLines = 1,
+        )
+    }
+}
+
+private val RecRed = Color(0xFFFF3B30)
 
 private fun canMergeEnabled(primary: CallUi, calls: List<CallUi>) =
     primary.canMergeConference || primary.hasConferenceable || (calls.size > 1 && calls.any { it.canMergeConference })

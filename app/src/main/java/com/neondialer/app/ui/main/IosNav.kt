@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.neondialer.app.ui.theme.LocalHazeState
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import com.neondialer.app.compat.glassSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -184,7 +184,7 @@ fun IosNavHost(
                 ) {
                     androidx.compose.runtime.CompositionLocalProvider(LocalHazeState provides pageHaze) {
                         // the page's own background = bottom layer of its own backdrop
-                        com.neondialer.app.ui.theme.AppBackground(Modifier.hazeSource(pageHaze, zIndex = 0f))
+                        com.neondialer.app.ui.theme.AppBackground(Modifier.glassSource(pageHaze, zIndex = 0f))
                         holder.SaveableStateProvider(route) { content(route) }
                     }
                     if (isTop && canSwipe) {

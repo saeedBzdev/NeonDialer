@@ -91,7 +91,7 @@ import com.neondialer.app.ui.theme.glassTopBar
 import com.neondialer.app.ui.theme.liquidRim
 import com.neondialer.app.ui.theme.softShadow
 import androidx.compose.ui.layout.onSizeChanged
-import dev.chrisbanes.haze.hazeSource
+import com.neondialer.app.compat.glassSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.delay
 
@@ -105,7 +105,7 @@ fun MainScreen(state: DialerState, settings: SettingsState, actions: DialerActio
     CompositionLocalProvider(LocalHazeState provides haze) {
         Box(Modifier.fillMaxSize()) {
             if (!settings.onboarded && !state.isDefault) {
-                AppBackground(Modifier.hazeSource(haze, zIndex = 0f))
+                AppBackground(Modifier.glassSource(haze, zIndex = 0f))
                 OnboardingScreen(actions)
                 DefaultHintDialog(state, actions)
                 return@Box
@@ -177,13 +177,13 @@ private fun TabsScaffoldBody(state: DialerState, settings: SettingsState, action
         Box(Modifier.fillMaxSize()) {
             if (listBg != com.neondialer.app.data.ListBg.DEFAULT) {
                 // over the app background, under the tab content; the dock / top bar blur it too
-                com.neondialer.app.ui.theme.ListBackground(listBg, if (haze != null) Modifier.hazeSource(haze, zIndex = 0.5f) else Modifier)
+                com.neondialer.app.ui.theme.ListBackground(listBg, if (haze != null) Modifier.glassSource(haze, zIndex = 0.5f) else Modifier)
             }
             // One layout for every mode, so the tab content keeps its place in the composition (its
             // tab animation) when the header switches between stacked (1.1.0 plain title) and floating.
             androidx.compose.ui.layout.Layout(
                 content = {
-                    Box(Modifier.fillMaxSize().then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)) {
+                    Box(Modifier.fillMaxSize().then(if (haze != null) Modifier.glassSource(haze, zIndex = 1f) else Modifier)) {
                         CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides true) {
                             AnimatedContent(
                                 tab,
@@ -214,7 +214,7 @@ private fun TabsScaffoldBody(state: DialerState, settings: SettingsState, action
                             TabsHeader(
                                 tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = false,
                                 modifier = measureHeader
-                                    .then(if (haze != null) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)
+                                    .then(if (haze != null) Modifier.glassSource(haze, zIndex = 1f) else Modifier)
                                     .statusBarsPadding(),
                             )
                         }
