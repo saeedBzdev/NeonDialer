@@ -331,7 +331,7 @@ class Strings(val lang: Lang, r: Resources) {
     val recordingMissing: String = r.getString(R.string.recording_missing)
     val recordingPlayFailed: String = r.getString(R.string.recording_play_failed)
     val videoCall: String = r.getString(R.string.video_call)
-    val whatsAppCall: String = r.getString(R.string.whats_app_call)
+    val whatsApp: String = r.getString(R.string.whats_app)
     val carrierVideoCall: String = r.getString(R.string.carrier_video_call)
     val chooseVideoApp: String = r.getString(R.string.choose_video_app)
     val noVideoApps: String = r.getString(R.string.no_video_apps)

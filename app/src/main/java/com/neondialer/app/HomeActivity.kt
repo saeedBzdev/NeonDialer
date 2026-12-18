@@ -305,6 +305,8 @@ class HomeActivity : ComponentActivity(), DialerActions {
             state.calls = calls
             state.blocked = blocked
             state.nowMs = System.currentTimeMillis()
+            // 1.3.5: profile actions are re-read lazily for open profiles (contacts / apps may have changed).
+            state.appTargetsGen++
             loadRecordings()
         }
     }
@@ -319,45 +321,72 @@ class HomeActivity : ComponentActivity(), DialerActions {
                     .onFailure { Log.w("NeonDialer", "recordings", it) }.getOrDefault(emptyList())
             }
             state.recordings = list
+            matchRecordings()
+        }
+    }
+
+    /**
+     * 1.3.5: links recordings to calls once per call-log / recordings load, on a background thread
+     * (it used to run in the Recents composition, again on every tab switch).
+     */
+    private fun matchRecordings() {
+        val calls = state.calls
+        val recs = state.recordings
+        val contacts = state.contacts
+        lifecycleScope.launch {
+            val byCall = withContext(Dispatchers.Default) {
+                if (calls.isEmpty() || recs.isEmpty()) emptyMap()
+                else runCatching {
+                    val index = com.neondialer.app.ui.main.ContactIndex(contacts)
+                    com.neondialer.app.recording.RecordingMatch.assign(calls, recs) { c ->
+                        listOf(c.name, if (c.number.isNotBlank()) index.find(c.number)?.name else null)
+                    }
+                }.getOrDefault(emptyMap())
+            }
+            if (state.calls === calls && state.recordings === recs) state.recordingsByCall = byCall
         }
     }
 
     // ---------------------------------------------------------------- 1.3.5 app calls (contact profile)
 
-    override fun loadContactApps(contact: Contact) {
+    /** Target keys being read right now (one query per profile, not one per recomposition). */
+    private val appTargetsLoading = HashSet<String>()
+
+    override fun loadAppTargets(contact: Contact?, number: String?) {
+        val key = com.neondialer.app.logic.AppCalls.targetKey(contact?.id, number)
+        val gen = state.appTargetsGen
+        if (!appTargetsLoading.add("$key#$gen")) return
         val ctx = applicationContext
         val carrier = strings.carrierVideoCall
         lifecycleScope.launch {
             val res = withContext(Dispatchers.IO) {
-                runCatching { com.neondialer.app.data.ContactApps.load(ctx, contact, carrier) }.getOrNull()
-            } ?: return@launch
-            val voice = res.whatsAppVoice
-            state.whatsAppCall = if (voice != null) state.whatsAppCall + (contact.id to voice) else state.whatsAppCall - contact.id
+                runCatching { com.neondialer.app.data.ContactApps.load(ctx, contact, number, carrier) }
+                    .onFailure { Log.w("NeonDialer", "contact apps", it) }.getOrNull()
+            } ?: com.neondialer.app.logic.AppTargets(emptyList(), null)
+            appTargetsLoading.remove("$key#$gen")
+            state.appTargets = state.appTargets + (key to res)
         }
     }
 
-    override fun videoCall(contact: Contact) {
-        val ctx = applicationContext
-        val carrier = strings.carrierVideoCall
-        lifecycleScope.launch {
-            val res = withContext(Dispatchers.IO) {
-                runCatching { com.neondialer.app.data.ContactApps.load(ctx, contact, carrier) }.getOrNull()
-            }
-            when (val o = com.neondialer.app.logic.AppCalls.outcome(res?.video.orEmpty())) {
-                com.neondialer.app.logic.AppCalls.Outcome.None -> toast(strings.noVideoApps)
-                is com.neondialer.app.logic.AppCalls.Outcome.Direct -> startAppCall(o.option)
-                is com.neondialer.app.logic.AppCalls.Outcome.Choose -> state.videoOptions = o.options
-            }
-        }
+    override fun openVideoCall(contact: Contact, number: String?) {
+        val key = com.neondialer.app.logic.AppCalls.targetKey(contact.id, number)
+        state.videoSheetKey = key
+        if (key !in state.appTargets) loadAppTargets(contact, number)
     }
 
     override fun startAppCall(option: com.neondialer.app.logic.VideoCallOption) {
-        state.videoOptions = null
+        state.videoSheetKey = null
         if (option.kind == com.neondialer.app.logic.VideoCallOption.Kind.CARRIER_VIDEO && !hasPerm(Manifest.permission.CALL_PHONE)) {
             requestPermissions()
             return
         }
-        if (!com.neondialer.app.data.ContactApps.start(this, option)) toast(strings.appCallFailed)
+        when (com.neondialer.app.data.ContactApps.start(this, option)) {
+            com.neondialer.app.data.ContactApps.Launch.STARTED -> Unit
+            // WhatsApp's video-call activity is protected by CALL_PHONE: ask for it instead of failing silently.
+            com.neondialer.app.data.ContactApps.Launch.DENIED ->
+                if (!hasPerm(Manifest.permission.CALL_PHONE)) requestPermissions() else toast(strings.appCallFailed)
+            com.neondialer.app.data.ContactApps.Launch.NO_APP -> toast(strings.appCallFailed)
+        }
     }
 
     override fun recordingMissing(uri: String) {

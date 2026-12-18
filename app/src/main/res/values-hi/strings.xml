@@ -323,7 +323,7 @@
     <string name="recording_missing">रिकॉर्डिंग नहीं मिली – हो सकता है इसे हटा या कहीं और ले जाया गया हो।</string>
     <string name="recording_play_failed">यह रिकॉर्डिंग चलाई नहीं जा सकती।</string>
     <string name="video_call">वीडियो कॉल</string>
-    <string name="whats_app_call">WhatsApp कॉल</string>
+    <string name="whats_app">WhatsApp</string>
     <string name="carrier_video_call">कैरियर वीडियो कॉल</string>
     <string name="choose_video_app">इससे वीडियो कॉल करें</string>
     <string name="no_video_apps">इस संपर्क के लिए कोई वीडियो कॉलिंग ऐप उपलब्ध नहीं है।</string>

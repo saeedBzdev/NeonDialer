@@ -15,6 +15,7 @@ import com.neondialer.app.i18n.Lang
 import com.neondialer.app.logic.AppCalls
 import com.neondialer.app.logic.CallEntry
 import com.neondialer.app.logic.CallType
+import com.neondialer.app.logic.AppTargets
 import com.neondialer.app.logic.VideoCallOption
 import com.neondialer.app.recording.RecordingRef
 import com.neondialer.app.telecom.AudioUi
@@ -91,6 +92,7 @@ class PreviewV135 {
         this.contacts = this@PreviewV135.contacts
         this.calls = calls()
         this.recordings = this@PreviewV135.recordings
+        this.recordingsByCall = com.neondialer.app.recording.RecordingMatch.assign(this.calls, this.recordings)
         this.isDefault = true
         this.hasCallLogPermission = true
         this.hasContactsPermission = true
@@ -117,8 +119,8 @@ class PreviewV135 {
         VideoCallOption(VideoCallOption.Kind.APP_VIDEO, "Signal", "org.thoughtcrime.securesms", AppCalls.MIME_SIGNAL_VIDEO, 103, "Signal video call"),
         VideoCallOption(VideoCallOption.Kind.CARRIER_VIDEO, "Carrier video call", null, null, 0, "+1 555 0103", "+1 555 0103"),
     )
-    private val whatsAppVoice = VideoCallOption(
-        VideoCallOption.Kind.APP_VOICE, "WhatsApp", "com.whatsapp", AppCalls.MIME_WHATSAPP_VOICE, 104, "Voice call +1 555 0103",
+    private val whatsApp = VideoCallOption(
+        VideoCallOption.Kind.WHATSAPP, "WhatsApp", "com.whatsapp", AppCalls.MIME_WHATSAPP_PROFILE, 104, "Message +1 555 0103", "15550103",
     )
 
     @Test fun keypad() = shot("keypad") { Main(state(Tab.KEYPAD) { number = "555 0101" }) }
@@ -148,11 +150,27 @@ class PreviewV135 {
     @Test fun contactProfile() = shot("contact_profile") {
         Main(state(Tab.CONTACTS) {
             detailsContact = contacts[2]
-            whatsAppCall = mapOf(3L to whatsAppVoice)
+            appTargets = mapOf(AppCalls.targetKey(3L, null) to AppTargets(videoOptions, whatsApp))
+        })
+    }
+
+    /** 1.3.5: the profile opened from a Recents row (resolved to its contact) has Video call + WhatsApp too. */
+    @Test fun recentsProfile() = shot("recents_profile") {
+        val group = com.neondialer.app.logic.CallGrouping.group(calls()).first { it.number == "+1 555 0103" }
+        Main(state(Tab.RECENTS) {
+            detailsGroup = group
+            appTargets = mapOf(AppCalls.targetKey(3L, group.number) to AppTargets(videoOptions, whatsApp))
         })
     }
 
     @Test fun videoCallSheet() = shot("video_call_sheet") {
-        Main(state(Tab.CONTACTS) { videoOptions = this@PreviewV135.videoOptions })
+        val key = AppCalls.targetKey(3L, null)
+        Main(state(Tab.CONTACTS) { appTargets = mapOf(key to AppTargets(videoOptions, whatsApp)); videoSheetKey = key })
+    }
+
+    /** 1.3.5: one option or none: the sheet still opens (none -> the message inside it). */
+    @Test fun videoCallSheetEmpty() = shot("video_call_sheet_empty") {
+        val key = AppCalls.targetKey(3L, null)
+        Main(state(Tab.CONTACTS) { appTargets = mapOf(key to AppTargets(emptyList(), whatsApp)); videoSheetKey = key })
     }
 }

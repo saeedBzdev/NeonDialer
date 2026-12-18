@@ -323,7 +323,7 @@
     <string name="recording_missing">لم يُعثر على التسجيل – ربما نُقل أو حُذف.</string>
     <string name="recording_play_failed">لا يمكن تشغيل هذا التسجيل.</string>
     <string name="video_call">مكالمة فيديو</string>
-    <string name="whats_app_call">مكالمة واتساب</string>
+    <string name="whats_app">واتساب</string>
     <string name="carrier_video_call">مكالمة فيديو عبر المشغّل</string>
     <string name="choose_video_app">مكالمة فيديو عبر</string>
     <string name="no_video_apps">لا يتوفر تطبيق مكالمات فيديو لجهة الاتصال هذه.</string>

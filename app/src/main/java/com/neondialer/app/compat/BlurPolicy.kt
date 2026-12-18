@@ -55,8 +55,12 @@ object BlurPolicy {
      */
     var mode: GlassBlur by mutableStateOf(GlassBlur.AUTO)
 
-    /** True when the live backdrop blur is drawn (phone allows it and the setting is not Off). */
-    val enabled: Boolean get() = effective(deviceAllows, mode)
+    /**
+     * True when the live backdrop blur is drawn (phone allows it and the setting is not Off).
+     * 1.3.5: on phones without the blur the snapshot state is not read at all, so the many glass
+     * modifiers there do not subscribe to it.
+     */
+    val enabled: Boolean get() = deviceAllows && effective(true, mode)
 }
 
 /**

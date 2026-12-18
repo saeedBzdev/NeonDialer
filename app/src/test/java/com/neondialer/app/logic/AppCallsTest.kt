@@ -49,16 +49,56 @@ class AppCallsTest {
             row(5, "vnd.android.cursor.item/vnd.com.whatsapp.voip.call"),
         )
         assertEquals(listOf(4L, 3L, 2L), AppCalls.videoRows(rows).map { it.id })
-        assertEquals(5L, AppCalls.whatsAppVoiceRow(rows)?.id)
-        assertNull(AppCalls.whatsAppVoiceRow(rows.filter { it.id != 5L }))
     }
 
-    @Test fun outcomeNoneDirectOrChoose() {
-        val a = VideoCallOption(VideoCallOption.Kind.APP_VIDEO, "WhatsApp", "com.whatsapp", AppCalls.MIME_WHATSAPP_VIDEO, 4)
-        val b = VideoCallOption(VideoCallOption.Kind.CARRIER_VIDEO, "Carrier video call", null, null, 0, "+1 555 0101", "+15550101")
-        assertEquals(AppCalls.Outcome.None, AppCalls.outcome(emptyList()))
-        assertEquals(AppCalls.Outcome.Direct(a), AppCalls.outcome(listOf(a)))
-        assertEquals(AppCalls.Outcome.Choose(listOf(a, b)), AppCalls.outcome(listOf(a, b)))
+    @Test fun whatsAppProfileRowPrefersTheNumberAndInstalledApp() {
+        val rows = listOf(
+            row(1, AppCalls.MIME_WHATSAPP_VIDEO, "989121111111@s.whatsapp.net"),
+            row(2, AppCalls.MIME_WHATSAPP_PROFILE, "989121111111@s.whatsapp.net", "Message +98 912 111 1111"),
+            row(3, AppCalls.MIME_WHATSAPP_PROFILE, "989122222222@s.whatsapp.net", "Message +98 912 222 2222"),
+            row(4, AppCalls.MIME_WHATSAPP_BUSINESS_PROFILE, "989123333333@s.whatsapp.net"),
+        )
+        val both = listOf(AppCalls.PKG_WHATSAPP, AppCalls.PKG_WHATSAPP_BUSINESS)
+        assertEquals(AppCalls.PKG_WHATSAPP to rows[1], AppCalls.whatsAppProfileRow(rows, both))
+        assertEquals(AppCalls.PKG_WHATSAPP to rows[2], AppCalls.whatsAppProfileRow(rows, both, "09122222222"))
+        assertEquals(AppCalls.PKG_WHATSAPP_BUSINESS to rows[3], AppCalls.whatsAppProfileRow(rows, listOf(AppCalls.PKG_WHATSAPP_BUSINESS)))
+        assertNull(AppCalls.whatsAppProfileRow(rows, emptyList()))
+        assertNull(AppCalls.whatsAppProfileRow(rows.take(1), both))
+    }
+
+    @Test fun waDigitsInternational() {
+        assertEquals("989121234567", AppCalls.waDigits("0912 123 4567", "ir"))
+        assertEquals("989121234567", AppCalls.waDigits("+98 912 123 4567", null))
+        assertEquals("989121234567", AppCalls.waDigits("0098 912 123 4567", "US"))
+        assertEquals("989121234567", AppCalls.waDigits("۰۹۱۲۱۲۳۴۵۶۷", "IR"))
+        assertEquals("989121234567", AppCalls.waDigits("989121234567", "IR"))
+        assertEquals("15550101234", AppCalls.waDigits("(555) 010-1234", "US"))
+        assertEquals("15550101234", AppCalls.waDigits("1 555 010 1234", "CA"))
+        assertEquals("4915112345678", AppCalls.waDigits("0151 12345678", "DE"))
+        assertEquals("390612345678", AppCalls.waDigits("06 1234 5678", "IT"))
+        assertEquals("79161234567", AppCalls.waDigits("8 916 123-45-67", "RU"))
+    }
+
+    @Test fun waDigitsInvalid() {
+        assertNull(AppCalls.waDigits(null, "IR"))
+        assertNull(AppCalls.waDigits("", "IR"))
+        assertNull(AppCalls.waDigits("*123#", "IR"))
+        assertNull(AppCalls.waDigits("110", "IR"))
+        assertNull(AppCalls.waDigits("09121234567", null)) // national number, country unknown
+        assertNull(AppCalls.waDigits("555 0101", "US"))
+    }
+
+    @Test fun targetKeys() {
+        assertEquals(AppCalls.targetKey(3, "+98 912 123 4567"), AppCalls.targetKey(3, "09121234567"))
+        assertFalse(AppCalls.targetKey(3, null) == AppCalls.targetKey(null, null))
+        assertFalse(AppCalls.targetKey(3, "09121234567") == AppCalls.targetKey(null, "09121234567"))
+    }
+
+    @Test fun packagesOfKnownMimeTypes() {
+        assertEquals("com.whatsapp", AppCalls.packageForMime(AppCalls.MIME_WHATSAPP_VIDEO))
+        assertEquals("com.whatsapp.w4b", AppCalls.packageForMime(AppCalls.MIME_WHATSAPP_BUSINESS_PROFILE))
+        assertEquals("org.telegram.messenger", AppCalls.packageForMime(AppCalls.MIME_TELEGRAM_VIDEO))
+        assertNull(AppCalls.packageForMime("vnd.android.cursor.item/vnd.com.example.video.call"))
     }
 
     @Test fun dedupeSameAppSameNumber() {

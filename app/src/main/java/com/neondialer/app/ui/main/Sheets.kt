@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Call
@@ -86,7 +87,10 @@ private fun SheetHeader(name: String?, number: String?, photo: String?) {
 }
 
 @Composable
-private fun ActionsRow(number: String, contact: Contact?, actions: DialerActions, state: DialerState, onDone: () -> Unit) {
+private fun ActionsRow(
+    number: String, contact: Contact?, actions: DialerActions, state: DialerState,
+    extra: @Composable () -> Unit = {}, onDone: () -> Unit,
+) {
     val s = LocalStrings.current
     val g = LocalGlass.current
     Row(
@@ -102,12 +106,41 @@ private fun ActionsRow(number: String, contact: Contact?, actions: DialerActions
             GlassAction(Icons.AutoMirrored.Rounded.OpenInNew, s.openContact, { actions.openContact(contact) }, size = 56.dp, labelWidth = 74.dp)
         }
     }
+    extra()
     val blocked = state.isBlocked(number)
     SheetRow(
         Icons.Rounded.Block, if (blocked) s.unblockNumber else s.blockNumber,
         { if (blocked) actions.unblock(number) else actions.block(number) },
         color = if (blocked) null else g.red,
     )
+}
+
+/**
+ * 1.3.5: "Video call" and "WhatsApp" of a profile (Contacts, or Recents resolved to its contact).
+ * Video call is shown for contacts only and always opens the chooser sheet; WhatsApp is shown when
+ * WhatsApp (or Business) is installed and there is a chat to open (the contact's WhatsApp row, or
+ * a valid number for wa.me, also for numbers that are not contacts). The app rows are read off the
+ * main thread when the profile opens and cached per profile.
+ */
+@Composable
+private fun AppActionsRow(state: DialerState, actions: DialerActions, contact: Contact?, number: String?) {
+    val s = LocalStrings.current
+    val key = com.neondialer.app.logic.AppCalls.targetKey(contact?.id, number)
+    val gen = state.appTargetsGen
+    androidx.compose.runtime.LaunchedEffect(key, gen) { actions.loadAppTargets(contact, number) }
+    val whatsApp = state.appTargets[key]?.whatsApp
+    if (contact == null && whatsApp == null) return
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        if (contact != null) {
+            GlassAction(Icons.Rounded.Videocam, s.videoCall, { actions.openVideoCall(contact, number) }, size = 56.dp, labelWidth = 84.dp)
+        }
+        if (whatsApp != null) {
+            GlassAction(
+                Icons.AutoMirrored.Rounded.Chat, s.whatsApp, { actions.startAppCall(whatsApp) },
+                size = 56.dp, tint = Color(0xFF25D366).copy(alpha = 0.92f), labelWidth = 84.dp,
+            )
+        }
+    }
 }
 
 @Composable
@@ -119,7 +152,12 @@ fun CallDetailsSheet(state: DialerState, actions: DialerActions) {
         if (group != null) {
             val contact = if (group.number.isBlank()) null else state.contactFor(group.number)
             SheetHeader(contact?.name ?: group.name, group.number, contact?.photoUri ?: group.latest.photoUri)
-            if (group.number.isNotBlank()) ActionsRow(group.number, contact, actions, state) { state.detailsGroup = null }
+            if (group.number.isNotBlank()) {
+                ActionsRow(group.number, contact, actions, state, extra = {
+                    // 1.3.5: Video call / WhatsApp here too (the number resolved to its contact).
+                    if (!com.neondialer.app.logic.NumberHistory.isPrivate(group.number)) AppActionsRow(state, actions, contact, group.number)
+                }) { state.detailsGroup = null }
+            }
             Spacer(Modifier.height(6.dp))
             Text(s.callDetails, style = MaterialTheme.typography.titleSmall, color = g.textDim, modifier = Modifier.padding(horizontal = 8.dp))
             Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).glass(RoundedCornerShape(20.dp), blur = false).padding(vertical = 4.dp)) {
@@ -179,6 +217,7 @@ fun NumberHistorySheet(state: DialerState, actions: DialerActions) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
                     GlassAction(Icons.Rounded.Call, s.call, { actions.call(group.number); close() }, size = 56.dp, tint = g.green.copy(alpha = 0.92f), labelWidth = 74.dp)
                 }
+                AppActionsRow(state, actions, contact, group.number)
             }
             Text(
                 s.callHistoryTitle + "  ·  " + s.digits(state.historyCalls.size.toString()),
@@ -260,16 +299,8 @@ fun ContactDetailsSheet(state: DialerState, actions: DialerActions) {
                     Text(if (live.starred) s.removeFavorite else s.addFavorite, style = MaterialTheme.typography.labelLarge, color = g.text)
                 }
             }
-            // 1.3.5: app call actions: Video call (apps / carrier, chosen on tap) and WhatsApp call
-            // (only when WhatsApp synced a voice-call row for this contact).
-            androidx.compose.runtime.LaunchedEffect(live.id) { actions.loadContactApps(live) }
-            val whatsApp = state.whatsAppCall[live.id]
-            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                GlassAction(Icons.Rounded.Videocam, s.videoCall, { actions.videoCall(live) }, size = 56.dp, labelWidth = 84.dp)
-                if (whatsApp != null) {
-                    GlassAction(Icons.Rounded.Call, s.whatsAppCall, { actions.startAppCall(whatsApp) }, size = 56.dp, tint = Color(0xFF25D366).copy(alpha = 0.92f), labelWidth = 84.dp)
-                }
-            }
+            // 1.3.5: Video call (always the chooser sheet) and WhatsApp (opens the chat).
+            AppActionsRow(state, actions, live, null)
             live.phones.forEach { p ->
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).glass(RoundedCornerShape(20.dp), blur = false)
@@ -393,21 +424,30 @@ fun BackgroundTipDialog(state: DialerState, actions: DialerActions) {
 }
 
 /**
- * 1.3.5: "Video call" chooser: only the apps that can video-call this contact on this phone (app
- * icon + name, the row's own text below), plus the carrier video call when a SIM supports it.
+ * 1.3.5: "Video call" chooser, always opened by the button (also for one option): every app
+ * video-call entry of this contact (app icon + name, the row's own text below), plus the carrier
+ * video call when a SIM supports it; none -> the message inside the sheet.
  */
 @Composable
 fun VideoCallSheet(state: DialerState, actions: DialerActions) {
-    val options = state.videoOptions
+    val key = state.videoSheetKey
+    // null while the contact's rows are still being read (a few ms; the sheet opens at once).
+    val options = key?.let { state.appTargets[it]?.video }
     val s = LocalStrings.current
     val g = LocalGlass.current
-    GlassSheet(visible = options != null, onDismiss = { state.videoOptions = null }) {
-        if (options != null) {
+    GlassSheet(visible = key != null, onDismiss = { state.videoSheetKey = null }) {
+        if (key != null) {
             Text(
                 s.chooseVideoApp, style = MaterialTheme.typography.titleMedium, color = g.text,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), textAlign = TextAlign.Center,
             )
-            options.forEach { o ->
+            if (options != null && options.isEmpty()) {
+                Text(
+                    s.noVideoApps, style = MaterialTheme.typography.bodyMedium, color = g.textDim, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 18.dp),
+                )
+            }
+            options.orEmpty().forEach { o ->
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).glass(RoundedCornerShape(20.dp), blur = false)
                         .clickable(role = Role.Button) { actions.startAppCall(o) }.padding(horizontal = 14.dp, vertical = 10.dp),

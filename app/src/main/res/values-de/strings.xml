@@ -323,7 +323,7 @@
     <string name="recording_missing">Aufnahme nicht gefunden – sie wurde eventuell verschoben oder gelöscht.</string>
     <string name="recording_play_failed">Diese Aufnahme kann nicht abgespielt werden.</string>
     <string name="video_call">Videoanruf</string>
-    <string name="whats_app_call">WhatsApp-Anruf</string>
+    <string name="whats_app">WhatsApp</string>
     <string name="carrier_video_call">Videoanruf über Mobilfunk</string>
     <string name="choose_video_app">Videoanruf mit</string>
     <string name="no_video_apps">Für diesen Kontakt ist keine Videoanruf-App verfügbar.</string>

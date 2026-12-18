@@ -323,7 +323,7 @@
     <string name="recording_missing">找不到录音，可能已被移动或删除。</string>
     <string name="recording_play_failed">无法播放此录音。</string>
     <string name="video_call">视频通话</string>
-    <string name="whats_app_call">WhatsApp 通话</string>
+    <string name="whats_app">WhatsApp</string>
     <string name="carrier_video_call">运营商视频通话</string>
     <string name="choose_video_app">视频通话方式</string>
     <string name="no_video_apps">此联系人没有可用的视频通话应用。</string>

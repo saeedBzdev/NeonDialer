@@ -70,6 +70,12 @@ import java.util.Date
 import java.util.Locale
 
 /** One lazy row of the Recents list (stable key = group key; header rows have their own key). */
+/** 1.3.5: the last Recents list and its inputs (compared by identity), kept in [DialerState.recentsMemo]. */
+private class RecentsMemo(
+    val calls: List<com.neondialer.app.logic.CallEntry>, val contacts: List<com.neondialer.app.data.Contact>,
+    val missedOnly: Boolean, val nowMs: Long, val query: String, val index: ContactIndex, val items: List<RecentItem>,
+)
+
 private sealed interface RecentItem {
     val key: String
     data class Header(val bucket: DayBucket, override val key: String) : RecentItem
@@ -87,31 +93,36 @@ fun RecentsScreen(
     val settings = com.neondialer.app.ui.theme.LocalSettings.current
     val missedOnly = state.missedOnly
     val query = state.recentsQuery
-    // number -> contact, built once instead of a linear scan per row on every recomposition
-    val contactIndex = remember(state.contacts) { ContactIndex(state.contacts) }
-    // Flattened once per data change: every call group is its own lazy item with a stable key,
-    // so only visible rows compose and a new call does not recompose the whole section.
-    val items = remember(state.calls, missedOnly, state.nowMs, query, contactIndex) {
-        val typed = if (missedOnly) state.calls.filter { it.type == CallType.MISSED } else state.calls
+    // number -> contact, built once instead of a linear scan per row on every recomposition.
+    // 1.3.5: the index and the flattened list are also memoized in the state (identity of their
+    // inputs), so switching back to the Recents tab (AnimatedContent drops `remember`) does not
+    // regroup the whole call log on the main thread.
+    val calls = state.calls
+    val contacts = state.contacts
+    val nowMs = state.nowMs
+    val memo = state.recentsMemo as? RecentsMemo
+    val (contactIndex, items) = memo?.takeIf {
+        it.calls === calls && it.contacts === contacts && it.missedOnly == missedOnly && it.nowMs == nowMs && it.query == query
+    }?.let { it.index to it.items } ?: run {
+        val index = memo?.index?.takeIf { memo.contacts === contacts } ?: ContactIndex(contacts)
+        val typed = if (missedOnly) calls.filter { it.type == CallType.MISSED } else calls
         // 1.1.0 search: contact / cached name or number, Persian & English digits alike
-        val src = com.neondialer.app.logic.CallSearch.filter(typed, query) { n -> contactIndex.find(n)?.name }
-        buildList<RecentItem> {
+        val src = com.neondialer.app.logic.CallSearch.filter(typed, query) { n -> index.find(n)?.name }
+        val list = buildList<RecentItem> {
             // 1.2.2: header key = its bucket (stable while new calls arrive); a bucket that repeats
             // (call log not in date order) gets a counter so keys stay unique
             val seen = HashMap<DayBucket, Int>()
-            CallGrouping.sections(src, state.nowMs).forEach { sec ->
+            CallGrouping.sections(src, nowMs).forEach { sec ->
                 val n = seen.merge(sec.bucket, 1, Int::plus) ?: 1
                 add(RecentItem.Header(sec.bucket, if (n == 1) "h_${sec.bucket}" else "h_${sec.bucket}_$n"))
                 sec.groups.forEachIndexed { i, g -> add(RecentItem.Row(g, i == 0, i == sec.groups.lastIndex)) }
             }
         }
+        state.recentsMemo = RecentsMemo(calls, contacts, missedOnly, nowMs, query, index, list)
+        index to list
     }
-    // 1.3.5: call id -> its recordings (number + time window, see RecordingMatch).
-    val recByCall = remember(state.calls, state.recordings, contactIndex) {
-        com.neondialer.app.recording.RecordingMatch.assign(state.calls, state.recordings) { c ->
-            listOf(c.name, if (c.number.isNotBlank()) contactIndex.find(c.number)?.name else null)
-        }
-    }
+    // 1.3.5: call id -> its recordings, matched off the main thread once per load (see HomeActivity).
+    val recByCall = state.recordingsByCall
     val filterH = if (showFilter) 48.dp else 0.dp
     Box(modifier.fillMaxSize()) {
         when {

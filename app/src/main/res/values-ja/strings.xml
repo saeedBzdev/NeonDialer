@@ -323,7 +323,7 @@
     <string name="recording_missing">録音が見つかりません。移動または削除された可能性があります。</string>
     <string name="recording_play_failed">この録音は再生できません。</string>
     <string name="video_call">ビデオ通話</string>
-    <string name="whats_app_call">WhatsApp 通話</string>
+    <string name="whats_app">WhatsApp</string>
     <string name="carrier_video_call">キャリアのビデオ通話</string>
     <string name="choose_video_app">ビデオ通話のアプリ</string>
     <string name="no_video_apps">この連絡先で使えるビデオ通話アプリはありません。</string>

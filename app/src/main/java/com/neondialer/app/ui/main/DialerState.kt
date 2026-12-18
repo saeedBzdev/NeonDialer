@@ -1,6 +1,7 @@
 package com.neondialer.app.ui.main
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -60,10 +61,19 @@ class DialerState {
     var recordings by mutableStateOf<List<com.neondialer.app.recording.RecordingRef>>(emptyList())
     /** 1.3.5: the row whose inline recording player is open ("r:<group key>" in Recents, "h:<call id>" in the history). */
     var openPlayer by mutableStateOf<String?>(null)
-    /** 1.3.5: the contact's video-call choices (glass sheet), null = closed. */
-    var videoOptions by mutableStateOf<List<com.neondialer.app.logic.VideoCallOption>?>(null)
-    /** 1.3.5: contact id -> the WhatsApp voice-call data row of that contact (only when it exists). */
-    var whatsAppCall by mutableStateOf<Map<Long, com.neondialer.app.logic.VideoCallOption>>(emptyMap())
+    /** 1.3.5: call id -> its recordings, matched once per call-log / recordings load (off the main thread). */
+    var recordingsByCall by mutableStateOf<Map<Long, List<com.neondialer.app.recording.RecordingRef>>>(emptyMap())
+    /**
+     * 1.3.5: profile actions (video-call choices, WhatsApp) per [com.neondialer.app.logic.AppCalls.targetKey],
+     * read lazily when a profile opens and kept until [appTargetsGen] changes (resume / contacts reload).
+     */
+    var appTargets by mutableStateOf<Map<String, com.neondialer.app.logic.AppTargets>>(emptyMap())
+    var appTargetsGen by mutableIntStateOf(0)
+    /** 1.3.5: the "Video call" sheet: the target key it lists, null = closed. Always opens (one option too). */
+    var videoSheetKey by mutableStateOf<String?>(null)
+
+    /** Non-snapshot memo for the Recents list (kept across tab switches, which drop `remember`). */
+    internal var recentsMemo: Any? = null
 
     /** 1.2.2: a route already lower in the stack is popped back to (no duplicate pages: each page is keyed by its route). */
     fun push(r: Route) {
@@ -139,11 +149,11 @@ interface DialerActions {
     fun openAccessibilitySettings() {}
     /** 1.3.5: a recording's file is gone: reload the list (drops it from the index). */
     fun recordingMissing(uri: String) {}
-    /** 1.3.5: reads the contact's app call rows (video options, WhatsApp voice) into the state. */
-    fun loadContactApps(contact: Contact) {}
-    /** 1.3.5: "Video call" in the contact profile: one option starts at once, several open the sheet, none -> message. */
-    fun videoCall(contact: Contact) {}
-    /** 1.3.5: starts one video-call / app-call option. */
+    /** 1.3.5: reads a profile's app actions (video-call choices, WhatsApp) into [DialerState.appTargets] (IO thread). */
+    fun loadAppTargets(contact: Contact?, number: String?) {}
+    /** 1.3.5: "Video call": opens the glass sheet with every option (also one; none -> message in the sheet). */
+    fun openVideoCall(contact: Contact, number: String?) {}
+    /** 1.3.5: starts one video-call option or the WhatsApp chat. */
     fun startAppCall(option: com.neondialer.app.logic.VideoCallOption) {}
 }
 
