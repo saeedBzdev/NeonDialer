@@ -85,6 +85,12 @@ enum class KeypadFont { AUTO, VAZIRMATN, SYSTEM, ROUNDED, THIN, MONO, DOT, CUSTO
 /** Buttons that can be placed in the in-call control grid. */
 enum class CallButton { MUTE, KEYPAD, AUDIO, HOLD, ADD_CALL, MERGE, MESSAGE }
 
+/**
+ * 1.3.5: Settings › Display › Glass blur. AUTO = the phone's own policy (live blur on Android 12+,
+ * except phones whose GPU driver streaks it, see BlurPolicy); OFF = never draw the live blur.
+ */
+enum class GlassBlur { AUTO, OFF }
+
 /** Main-screen tabs, in the order of the default dock (like iOS: Favorites, Recents, Contacts, Keypad). */
 enum class Tab { FAVORITES, RECENTS, CONTACTS, KEYPAD }
 
@@ -155,6 +161,8 @@ data class SettingsState(
     val recordingTreeUri: String? = null,
     /** 1.3.4: the one-time "recording may need consent" notice was confirmed. */
     val recordingNoticeShown: Boolean = false,
+    /** 1.3.5: live backdrop blur of the glass surfaces (Auto = phone policy, Off = tint only). */
+    val glassBlur: GlassBlur = GlassBlur.AUTO,
 ) {
     val strings: Strings get() = Strings.of(lang)
 
@@ -201,7 +209,18 @@ class AppSettings private constructor(context: Context) {
     val state: StateFlow<SettingsState> = _state.asStateFlow()
 
     init {
-        scope.launch { safeData.collect { _state.value = parse(it); loaded = true } }
+        syncBlur(_state.value)
+        scope.launch { safeData.collect { publish(parse(it)); loaded = true } }
+    }
+
+    private fun publish(s: SettingsState) {
+        _state.value = s
+        syncBlur(s)
+    }
+
+    /** 1.3.5: BlurPolicy reads the Glass blur setting from here (snapshot state: open screens update at once). */
+    private fun syncBlur(s: SettingsState) {
+        runCatching { com.neondialer.app.compat.BlurPolicy.mode = s.glassBlur }
     }
 
     /**
@@ -212,7 +231,7 @@ class AppSettings private constructor(context: Context) {
     fun current(): SettingsState {
         if (!loaded && !retried) {
             retried = true
-            readBlocking(1_500)?.let { fresh -> loaded = true; _state.value = fresh }
+            readBlocking(1_500)?.let { fresh -> loaded = true; publish(fresh) }
         }
         return _state.value
     }
@@ -278,6 +297,7 @@ class AppSettings private constructor(context: Context) {
             autoRecord = p[booleanPreferencesKey(K_REC_AUTO)] ?: d.autoRecord,
             recordingTreeUri = p[stringPreferencesKey(K_REC_TREE)],
             recordingNoticeShown = p[booleanPreferencesKey(K_REC_NOTICE)] ?: d.recordingNoticeShown,
+            glassBlur = p.enum(K_GLASS_BLUR, d.glassBlur),
         )
     }
 
@@ -287,7 +307,7 @@ class AppSettings private constructor(context: Context) {
 
     // Optimistic local update so the UI reacts in the same frame, then persist.
     private fun set(local: (SettingsState) -> SettingsState, persist: MutablePreferences.() -> Unit) {
-        _state.value = local(_state.value)
+        publish(local(_state.value))
         update(persist)
     }
 
@@ -348,6 +368,7 @@ class AppSettings private constructor(context: Context) {
     fun setAutoRecord(v: Boolean) = set({ it.copy(autoRecord = v) }) { this[booleanPreferencesKey(K_REC_AUTO)] = v }
     fun setRecordingTreeUri(uri: String?) = set({ it.copy(recordingTreeUri = uri) }) { str(K_REC_TREE, uri) }
     fun setRecordingNoticeShown() = set({ it.copy(recordingNoticeShown = true) }) { this[booleanPreferencesKey(K_REC_NOTICE)] = true }
+    fun setGlassBlur(m: GlassBlur) = set({ it.copy(glassBlur = m) }) { str(K_GLASS_BLUR, m.name) }
     fun setBackgroundTipShown() = set({ it.copy(backgroundTipShown = true) }) { this[booleanPreferencesKey(K_BG_TIP)] = true }
 
     companion object {
@@ -395,6 +416,7 @@ class AppSettings private constructor(context: Context) {
         private const val K_REC_AUTO = "record_auto"
         private const val K_REC_TREE = "record_tree_uri"
         private const val K_REC_NOTICE = "record_notice_shown"
+        private const val K_GLASS_BLUR = "glass_blur"
 
         @Volatile private var instance: AppSettings? = null
         fun get(context: Context): AppSettings =

@@ -426,7 +426,10 @@ fun onTint(c: Color): Color = if (c.luminance() > 0.6f) Color(0xFF07122B) else C
 /** True when real backdrop blur is available. */
 val blurSupported: Boolean get() = Build.VERSION.SDK_INT >= 31
 
-/** 1.3.1: false on phones whose GPU driver streaks the RenderEffect blur (see BlurPolicy). */
+/**
+ * 1.3.1: false on phones whose GPU driver streaks the RenderEffect blur (see BlurPolicy).
+ * 1.3.5: also false with Settings › Display › Glass blur = Off (snapshot state: read in composition).
+ */
 private val liveBlur: Boolean get() = com.neondialer.app.compat.BlurPolicy.enabled
 
 /** Avatars are circles, except in Material You Expressive where they use the 9-sided cookie shape. */

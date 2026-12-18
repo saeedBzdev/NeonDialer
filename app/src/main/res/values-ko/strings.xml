@@ -313,4 +313,9 @@
     <string name="recording_helper_name">Neon Dialer 녹음 도우미</string>
     <string name="recording_helper_desc">Android 10 이상에서 Neon Dialer가 통화를 더 선명하게 녹음하도록 돕습니다. 화면 내용을 읽지 않고, 어떤 동작도 수행하지 않으며, 아무것도 전송하지 않습니다. 통화를 녹음할 때만 사용되며 언제든지 끌 수 있습니다.</string>
     <string name="recording_channel">통화 녹음</string>
+    <string name="glass_blur">유리 블러</string>
+    <string name="glass_blur_auto">자동</string>
+    <string name="glass_blur_off">끄기</string>
+    <string name="glass_blur_hint">“끄기”는 실시간 블러 없이 유리를 그립니다(색조와 테두리만). 유리 바에 가는 선이나 깜박임이 보이면 사용하세요. 즉시 적용됩니다.</string>
+    <string name="glass_blur_device_off">이 휴대폰에서는 “자동”이 이미 실시간 블러 없이 유리를 그립니다.</string>
 </resources>

@@ -313,4 +313,9 @@
     <string name="recording_helper_name">Neon Dialer 录音助手</string>
     <string name="recording_helper_desc">帮助 Neon Dialer 在 Android 10 及以上版本更清晰地录制通话。它不读取屏幕内容、不执行任何操作，也不发送任何数据。仅在录制通话时使用，可随时关闭。</string>
     <string name="recording_channel">通话录音</string>
+    <string name="glass_blur">玻璃模糊</string>
+    <string name="glass_blur_auto">自动</string>
+    <string name="glass_blur_off">关闭</string>
+    <string name="glass_blur_hint">“关闭”时玻璃不使用实时模糊（仅保留色调和边缘）。如果玻璃栏上出现细线或闪烁，请选择此项。立即生效。</string>
+    <string name="glass_blur_device_off">在此手机上，“自动”已不使用实时模糊绘制玻璃。</string>
 </resources>

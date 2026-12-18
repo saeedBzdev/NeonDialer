@@ -313,4 +313,9 @@
     <string name="recording_helper_name">Neon Dialer रिकॉर्डिंग हेल्पर</string>
     <string name="recording_helper_desc">Android 10 और नए वर्ज़न पर Neon Dialer को कॉल साफ़ रिकॉर्ड करने में मदद करता है। यह स्क्रीन की सामग्री नहीं पढ़ता, कोई कार्रवाई नहीं करता और कुछ भी कहीं नहीं भेजता। यह सिर्फ़ कॉल रिकॉर्ड करते समय काम आता है और आप इसे कभी भी बंद कर सकते हैं।</string>
     <string name="recording_channel">कॉल रिकॉर्डिंग</string>
+    <string name="glass_blur">ग्लास ब्लर</string>
+    <string name="glass_blur_auto">ऑटो</string>
+    <string name="glass_blur_off">बंद</string>
+    <string name="glass_blur_hint">“बंद” ग्लास को लाइव ब्लर के बिना (सिर्फ़ रंग और किनारा) दिखाता है। अगर ग्लास बार पर पतली लाइनें या झिलमिलाहट दिखे तो इसे चुनें। तुरंत लागू होता है।</string>
+    <string name="glass_blur_device_off">इस फ़ोन पर “ऑटो” पहले से ही ग्लास को लाइव ब्लर के बिना दिखाता है।</string>
 </resources>

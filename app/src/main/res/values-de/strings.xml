@@ -313,4 +313,9 @@
     <string name="recording_helper_name">Neon Dialer Aufnahmehelfer</string>
     <string name="recording_helper_desc">Hilft Neon Dialer, Anrufe ab Android 10 deutlicher aufzunehmen. Liest keine Bildschirminhalte, führt keine Aktionen aus und sendet nichts. Wird nur beim Aufnehmen eines Anrufs genutzt und kann jederzeit ausgeschaltet werden.</string>
     <string name="recording_channel">Anrufaufzeichnung</string>
+    <string name="glass_blur">Glas-Unschärfe</string>
+    <string name="glass_blur_auto">Automatisch</string>
+    <string name="glass_blur_off">Aus</string>
+    <string name="glass_blur_hint">„Aus“ zeichnet das Glas ohne Live-Unschärfe (nur Tönung und Rand). Nutze es, wenn dünne Linien oder Flackern auf den Glasleisten erscheinen. Wirkt sofort.</string>
+    <string name="glass_blur_device_off">Auf diesem Telefon zeichnet „Automatisch“ das Glas bereits ohne Live-Unschärfe.</string>
 </resources>

@@ -313,4 +313,9 @@
     <string name="recording_helper_name">مساعد تسجيل Neon Dialer</string>
     <string name="recording_helper_desc">يساعد Neon Dialer على تسجيل المكالمات بوضوح أكبر في أندرويد 10 وأحدث. لا يقرأ محتوى الشاشة ولا ينفّذ أي إجراء ولا يرسل أي شيء. يُستخدم فقط أثناء تسجيل مكالمة ويمكنك إيقافه في أي وقت.</string>
     <string name="recording_channel">تسجيل المكالمات</string>
+    <string name="glass_blur">ضبابية الزجاج</string>
+    <string name="glass_blur_auto">تلقائي</string>
+    <string name="glass_blur_off">إيقاف</string>
+    <string name="glass_blur_hint">يرسم «إيقاف» الزجاج بدون ضبابية حيّة (لون وحافة فقط). استخدمه إذا ظهرت خطوط رفيعة أو وميض على الأشرطة الزجاجية. يُطبَّق فورًا.</string>
+    <string name="glass_blur_device_off">على هذا الهاتف، يرسم «تلقائي» الزجاج بالفعل بدون ضبابية حيّة.</string>
 </resources>

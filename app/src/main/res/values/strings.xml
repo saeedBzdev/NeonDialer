@@ -313,4 +313,9 @@
     <string name="recording_helper_name">Neon Dialer recording helper</string>
     <string name="recording_helper_desc">Helps Neon Dialer record phone calls more clearly on Android 10 and newer. It does not read what is on your screen, does not perform any actions and sends nothing anywhere. It is only used while you record a call, and you can turn it off at any time.</string>
     <string name="recording_channel">Call recording</string>
+    <string name="glass_blur">Glass blur</string>
+    <string name="glass_blur_auto">Auto</string>
+    <string name="glass_blur_off">Off</string>
+    <string name="glass_blur_hint">Off draws the glass without the live blur (tint and rim only). Use it if thin lines or flicker appear on the glass bars. Applies at once.</string>
+    <string name="glass_blur_device_off">On this phone, Auto already draws the glass without the live blur.</string>
 </resources>

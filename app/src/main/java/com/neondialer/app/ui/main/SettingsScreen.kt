@@ -110,6 +110,7 @@ import com.neondialer.app.data.CallBg
 import com.neondialer.app.data.InCallButtonStyle
 import com.neondialer.app.data.CallButton
 import com.neondialer.app.data.FontSize
+import com.neondialer.app.data.GlassBlur
 import com.neondialer.app.data.IncomingStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
@@ -354,6 +355,17 @@ private fun LazyListScope.displayPage(settings: SettingsState, actions: DialerAc
             }
             Spacer(Modifier.height(12.dp))
             SliderRow(s.frostAmount, settings.frost) { v -> actions.updateSettings { setFrost(v) } }
+            // 1.3.5: Glass blur Auto / Off (Off = the tint-only glass everywhere; applies at once).
+            Spacer(Modifier.height(12.dp))
+            Label(s.glassBlur)
+            Segmented(
+                listOf(s.glassBlurAuto to (settings.glassBlur == GlassBlur.AUTO), s.glassBlurOff to (settings.glassBlur == GlassBlur.OFF)),
+            ) { i -> actions.updateSettings { setGlassBlur(if (i == 0) GlassBlur.AUTO else GlassBlur.OFF) } }
+            val gl = LocalGlass.current
+            val hint = if (settings.glassBlur == GlassBlur.AUTO && !com.neondialer.app.compat.BlurPolicy.deviceAllows) {
+                s.glassBlurHint + " " + s.glassBlurDeviceOff
+            } else s.glassBlurHint
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = gl.textDim, modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp))
         }
     }
     item {

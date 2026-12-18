@@ -313,4 +313,9 @@
     <string name="recording_helper_name">Neon Dialer ریکارڈنگ ہیلپر</string>
     <string name="recording_helper_desc">Android 10 اور نئے ورژن پر Neon Dialer کو کالز صاف ریکارڈ کرنے میں مدد دیتا ہے۔ یہ اسکرین کا مواد نہیں پڑھتا، کوئی کارروائی نہیں کرتا اور کچھ بھی کہیں نہیں بھیجتا۔ یہ صرف کال ریکارڈ کرتے وقت استعمال ہوتا ہے اور آپ اسے کسی بھی وقت بند کر سکتے ہیں۔</string>
     <string name="recording_channel">کال ریکارڈنگ</string>
+    <string name="glass_blur">گلاس بلر</string>
+    <string name="glass_blur_auto">خودکار</string>
+    <string name="glass_blur_off">بند</string>
+    <string name="glass_blur_hint">“بند” گلاس کو لائیو بلر کے بغیر (صرف رنگ اور کنارہ) دکھاتا ہے۔ اگر گلاس بارز پر باریک لکیریں یا جھلملاہٹ نظر آئے تو اسے استعمال کریں۔ فوراً لاگو ہوتا ہے۔</string>
+    <string name="glass_blur_device_off">اس فون پر “خودکار” پہلے ہی گلاس کو لائیو بلر کے بغیر دکھاتا ہے۔</string>
 </resources>

@@ -86,8 +86,12 @@ import kotlin.math.roundToInt
 /** Fixed lens state for screenshot previews: [slot] in tab units from the start edge, [velocity] px/s. */
 data class DockPreview(val slot: Float, val pressed: Boolean = false, val velocity: Float = 0f)
 
-/** Turned off where the AGSL shader API is unavailable (and in tests that should not depend on it). */
-val LocalLensShader = staticCompositionLocalOf { com.neondialer.app.compat.BlurPolicy.enabled }
+/**
+ * Turned off in tests that should not depend on the AGSL shader. 1.3.5: the default no longer
+ * captures BlurPolicy once; the bar also checks [com.neondialer.app.compat.BlurPolicy.enabled] on
+ * every composition, so the Glass blur setting (Off) and the phone policy turn the lens shader off.
+ */
+val LocalLensShader = staticCompositionLocalOf { true }
 
 fun tabIcon(t: Tab): ImageVector = when (t) {
     Tab.FAVORITES -> Icons.Rounded.Star
@@ -151,7 +155,7 @@ fun LiquidLensBar(
     val haptics = LocalHapticFeedback.current
     val n = count.coerceAtLeast(1)
     val pad = 4.dp
-    val useShader = LocalLensShader.current && Build.VERSION.SDK_INT >= 33 && !g.solid
+    val useShader = LocalLensShader.current && com.neondialer.app.compat.BlurPolicy.enabled && Build.VERSION.SDK_INT >= 33 && !g.solid
 
     BoxWithConstraints(modifier.height(pillH + margin * 2)) {
         val wPx = with(density) { maxWidth.toPx() }

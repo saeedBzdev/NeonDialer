@@ -313,4 +313,9 @@
     <string name="recording_helper_name">دستیار ضبط نئون دایلر</string>
     <string name="recording_helper_desc">به نئون دایلر کمک می‌کند تماس‌ها را در اندروید ۱۰ به بالا واضح‌تر ضبط کند. محتوای صفحه را نمی‌خواند، هیچ کاری از طرف شما انجام نمی‌دهد و چیزی به جایی نمی‌فرستد. فقط هنگام ضبط تماس به کار می‌رود و هر وقت بخواهید می‌توانید خاموشش کنید.</string>
     <string name="recording_channel">ضبط تماس</string>
+    <string name="glass_blur">بلور شیشه‌ای</string>
+    <string name="glass_blur_auto">خودکار</string>
+    <string name="glass_blur_off">خاموش</string>
+    <string name="glass_blur_hint">«خاموش» شیشه را بدون بلور زنده (فقط رنگ و لبه) می‌کشد. اگر روی نوارهای شیشه‌ای خطوط باریک یا لرزش دیدید از آن استفاده کنید. بلافاصله اعمال می‌شود.</string>
+    <string name="glass_blur_device_off">در این گوشی، حالت «خودکار» از قبل شیشه را بدون بلور زنده می‌کشد.</string>
 </resources>

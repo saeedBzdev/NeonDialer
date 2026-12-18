@@ -321,6 +321,11 @@ class Strings(val lang: Lang, r: Resources) {
     val recordingHelperName: String = r.getString(R.string.recording_helper_name)
     val recordingHelperDesc: String = r.getString(R.string.recording_helper_desc)
     val recordingChannel: String = r.getString(R.string.recording_channel)
+    val glassBlur: String = r.getString(R.string.glass_blur)
+    val glassBlurAuto: String = r.getString(R.string.glass_blur_auto)
+    val glassBlurOff: String = r.getString(R.string.glass_blur_off)
+    val glassBlurHint: String = r.getString(R.string.glass_blur_hint)
+    val glassBlurDeviceOff: String = r.getString(R.string.glass_blur_device_off)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */
