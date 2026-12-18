@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.5 — 2026-12-18
+
+### Added
+- **Call recordings in the call history.** A recorded call now shows a small recording mark on its Recents row and in *View full history*. Tap it to open a player right there: play / pause, a seek bar and the elapsed / total time. Recordings are linked to their call by the number and the time of the call (new recordings keep this in a small private index; recordings made with 1.3.4 are found by their file name). A recording that was deleted or moved shows a short message instead of playing, and its mark disappears.
+- **Video call from a contact.** The contact profile has a **Video call** button. It lists only the apps that can video-call this contact on your phone (WhatsApp, WhatsApp Business, Telegram, Signal, Google Meet and other apps that add a video-call action to the contact), plus the carrier video call when your SIM supports it. One choice starts right away; with none, a short message says so.
+- **WhatsApp call** button in the contact profile, shown only when WhatsApp has added its voice-call action to that contact.
+- **Settings › Display › Glass blur: Auto / Off.** *Off* draws the glass without the live blur (tint and rim only) everywhere: bars, sheets, cards and the tab-bar lens. It applies at once, no restart needed.
+
+### Fixed
+- **Realme GT Neo 2 (RMX3370):** thin lines / flicker on the blurred glass bars. On this model the glass is drawn without the live blur (like vivo / iQOO). Other realme phones keep the blur.
+
+No new permissions; still no Internet permission. Android 11+ only lists the messaging apps that can open a contact's call actions (package visibility).
+
+فارسی: ضبط‌های تماس حالا در تاریخچهٔ تماس دیده می‌شوند: کنار هر تماس ضبط‌شده در «اخیر» و در «مشاهدهٔ کل تاریخچه» نشانهٔ ضبط نمایش داده می‌شود و با لمس آن، پخش‌کننده همان‌جا باز می‌شود (پخش/توقف، نوار جابه‌جایی و زمان سپری‌شده/کل). ضبط‌ها با شماره و زمان تماس به آن وصل می‌شوند؛ ضبط‌های نسخهٔ ۱.۳.۴ هم از روی نام فایل پیدا می‌شوند. اگر فایل حذف یا جابه‌جا شده باشد، به‌جای پخش پیام کوتاهی نشان داده می‌شود.
+فارسی: در صفحهٔ مخاطب دکمهٔ «تماس تصویری» اضافه شد که فقط برنامه‌هایی را نشان می‌دهد که روی گوشی شما می‌توانند با این مخاطب تماس تصویری بگیرند (واتساپ، تلگرام، سیگنال، گوگل میت و…) و در صورت پشتیبانی سیم‌کارت، تماس تصویری اپراتور را؛ اگر فقط یک گزینه باشد مستقیم باز می‌شود. دکمهٔ «تماس واتساپ» هم فقط وقتی نمایش داده می‌شود که واتساپ برای آن مخاطب گزینهٔ تماس صوتی ثبت کرده باشد.
+فارسی: تنظیمات › نمایش › «بلور شیشه‌ای: خودکار / خاموش» اضافه شد؛ با «خاموش» شیشه‌ها بدون بلور زنده (فقط رنگ و لبه) کشیده می‌شوند و بلافاصله اعمال می‌شود. در ریلمی GT Neo 2 (RMX3370) خطوط و لرزش روی نوارهای شیشه‌ای برطرف شد؛ بقیهٔ گوشی‌های ریلمی بدون تغییر.
+
+versionCode 17 — installs over 1.3.4 (code 16) and earlier (same signing key).
+
 ## 1.3.4 — 2026-12-16
 
 ### Added

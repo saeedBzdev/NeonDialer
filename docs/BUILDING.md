@@ -20,7 +20,7 @@ Native Android app: **Kotlin + Jetpack Compose**, single module `:app`, no NDK /
 
 ## Build
 ```bash
-./gradlew testDebugUnitTest     # unit + Robolectric tests (also renders preview PNGs into previews-v2*/)
+./gradlew testDebugUnitTest     # unit + Robolectric tests (also renders preview PNGs into previews-v*/)
 ./gradlew lintDebug             # lint
 ./gradlew assembleDebug         # debug APK  -> app/build/outputs/apk/debug/
 ./gradlew assembleRelease       # release APK (R8-minified) -> app/build/outputs/apk/release/
@@ -59,6 +59,9 @@ python3 tools/icons/make_icons.py   # icon-options/*.png -> mipmap-*/ + mipmap-a
 ## Notes
 - Building on a **linux-arm64** host: Google's aapt2 is x86-64 only. Point Gradle at an aarch64 build with
   `android.aapt2FromMavenOverride=/path/to/aarch64/aapt2` in `gradle.properties` (not needed on x86-64 / macOS / Windows).
+  Alternatively run Google's x86-64 aapt2 through qemu-user: a wrapper script **named `aapt2`** containing
+  `exec qemu-x86_64 -L /usr/x86_64-linux-gnu /path/to/build-tools/36.0.0/aapt2 "$@"` (Debian: `qemu-user libc6-amd64-cross
+  libstdc++6-amd64-cross`), set in `~/.gradle/gradle.properties` so it stays out of the repository.
 - Lint check `BidiSpoofing` is disabled (it can hang on Kotlin files with many Persian string literals).
 - The Roborazzi *Gradle plugin* is not used (it breaks AGP 9 built-in Kotlin); only its libraries are, with
   `roborazzi.test.record=true` passed as a test system property.

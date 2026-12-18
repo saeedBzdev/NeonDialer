@@ -7,7 +7,7 @@
 **A liquid-glass phone & dialer app for Android**<br>
 **برنامهٔ تلفن و شماره‌گیر شیشه‌ای برای اندروید**
 
-[![Version](https://img.shields.io/badge/version-1.0.1-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.3.5-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%28API%2024%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Kotlin](https://img.shields.io/badge/Kotlin%20%2B%20Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/compose)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff4081?style=flat-square)](LICENSE)
@@ -46,6 +46,9 @@
 - 🌍 **11 languages** – English (default), فارسی (RTL, Persian digits and **Jalali dates**), Deutsch, العربية, हिन्दी, 简体中文, 한국어, Français, 日本語, اردو, پښتو
 - 👋 **Gestures** – swipe list rows left/right to call, message, delete or block
 - 🔦 **Flash alert** while ringing
+- 🎙️ **Call recording** (off by default) — recordings show in **Recents and the full call history** with an inline player (play / pause, seek bar, elapsed / total time)
+- 🎥 **Video call from a contact** — lists only the apps that can video-call that contact (WhatsApp, Telegram, Signal, Google Meet, …) plus the carrier video call; plus a **WhatsApp call** button when available
+- 🧊 **Glass blur: Auto / Off** — turn the live blur off if your phone shows lines or flicker on the glass bars
 - 🖌️ **7 app icons** to choose from (default: glass white)
 - 🔒 **No INTERNET permission, no analytics** – nothing leaves your phone
 
@@ -54,13 +57,15 @@
 | | | |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/keypad.jpg" width="240" alt="Keypad"> | <img src="docs/screenshots/in_call.jpg" width="240" alt="In-call screen"> | <img src="docs/screenshots/recents.jpg" width="240" alt="Recents"> |
-| Keypad · Liquid Glass | In-call screen | Recents |
-| <img src="docs/screenshots/settings_calls.jpg" width="240" alt="Call settings"> | <img src="docs/screenshots/settings_display.jpg" width="240" alt="Display settings"> | |
-| Call settings · answer styles | Display settings · themes & buttons | |
+| Keypad · Liquid Glass | In-call screen | Recents · call recording player |
+| <img src="docs/screenshots/settings_calls.jpg" width="240" alt="Call settings"> | <img src="docs/screenshots/settings_display.jpg" width="240" alt="Display settings"> | <img src="docs/screenshots/video_call_sheet.jpg" width="240" alt="Video call apps"> |
+| Call settings · answer styles | Display settings · themes & glass blur | Video call · apps for this contact |
+| <img src="docs/screenshots/contact_profile.jpg" width="240" alt="Contact profile"> | | |
+| Contact · Video call & WhatsApp call | | |
 
 ### ⬇️ Download
 
-Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.0.1.apk`).
+Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.3.5.apk`).
 
 **Requirements:** Android 7.0 (API 24) or newer. The APK is **universal** (all CPU architectures). Works without Google Play services (e.g. Huawei phones with HMS only). On Huawei (EMUI), Realme / OPPO (ColorOS / Realme UI) and similar phones, if the "set as default" request does not appear, set Neon Dialer in Settings › Default apps › Phone app, and allow it to ignore battery optimization / auto-launch so calls always show.
 
@@ -136,16 +141,19 @@ Bugs & ideas: [open an issue](https://github.com/saeedBzdev/NeonDialer/issues/ne
 - 🌍 **۱۱ زبان**: English (پیش‌فرض)، فارسی (راست‌به‌چپ، اعداد فارسی و **تاریخ شمسی**)، Deutsch، العربية، हिन्दी، 简体中文، 한국어، Français، 日本語، اردو، پښتو
 - 👋 **ژست‌ها**: کشیدن ردیف‌ها به چپ/راست برای تماس، پیامک، حذف یا مسدود کردن
 - 🔦 **هشدار چشمک فلاش** هنگام زنگ خوردن
+- 🎙️ **ضبط تماس** (به‌طور پیش‌فرض خاموش) — ضبط‌ها در **اخیر و تاریخچهٔ کامل تماس** با پخش‌کنندهٔ درون‌خطی (پخش/توقف، نوار جابه‌جایی، زمان سپری‌شده و کل) نمایش داده می‌شوند
+- 🎥 **تماس تصویری از صفحهٔ مخاطب** — فقط برنامه‌هایی که می‌توانند با آن مخاطب تماس تصویری بگیرند (واتساپ، تلگرام، سیگنال، گوگل میت و…) به‌همراه تماس تصویری اپراتور؛ و دکمهٔ **تماس واتساپ** در صورت وجود
+- 🧊 **بلور شیشه‌ای: خودکار / خاموش** — اگر روی نوارهای شیشه‌ای خط یا لرزش دیدید، بلور زنده را خاموش کنید
 - 🖌️ **۷ آیکون برنامه** قابل انتخاب (پیش‌فرض: شیشهٔ سفید)
 - 🔒 **بدون دسترسی اینترنت و بدون آنالیتیکس** — هیچ داده‌ای از گوشی خارج نمی‌شود
 
 ### 📸 تصاویر
 
-تصاویر در [جدول بخش انگلیسی](#-screenshots) آمده‌اند: صفحه‌کلید، صفحهٔ تماس، تماس‌های اخیر، تنظیمات تماس و تنظیمات نمایش.
+تصاویر در [جدول بخش انگلیسی](#-screenshots) آمده‌اند: صفحه‌کلید، صفحهٔ تماس، تماس‌های اخیر با پخش‌کنندهٔ ضبط تماس، تنظیمات تماس، تنظیمات نمایش، انتخاب برنامهٔ تماس تصویری و صفحهٔ مخاطب با دکمه‌های تماس تصویری و تماس واتساپ.
 
 ### ⬇️ دانلود
 
-آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.0.1.apk`) و نصب کنید.
+آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.3.5.apk`) و نصب کنید.
 
 **پیش‌نیاز:** اندروید ۷٫۰ (API 24) یا بالاتر؛ بدون سرویس‌های گوگل هم کار می‌کند (مثلاً گوشی‌های هواوی). فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
 
