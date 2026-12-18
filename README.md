@@ -47,7 +47,7 @@
 - 👋 **Gestures** – swipe list rows left/right to call, message, delete or block
 - 🔦 **Flash alert** while ringing
 - 🎙️ **Call recording** (off by default) — recordings show in **Recents and the full call history** with an inline player (play / pause, seek bar, elapsed / total time)
-- 🎥 **Video call from a contact** — lists only the apps that can video-call that contact (WhatsApp, Telegram, Signal, Google Meet, …) plus the carrier video call; plus a **WhatsApp call** button when available
+- 🎥 **Video call from a contact** (Contacts and Recents profiles) — a sheet with every app that can video-call that contact (WhatsApp, Telegram, Signal, Google Meet, …) plus the carrier video call; plus a **WhatsApp** button that opens the person's chat
 - 🧊 **Glass blur: Auto / Off** — turn the live blur off if your phone shows lines or flicker on the glass bars
 - 🖌️ **7 app icons** to choose from (default: glass white)
 - 🔒 **No INTERNET permission, no analytics** – nothing leaves your phone
@@ -60,8 +60,8 @@
 | Keypad · Liquid Glass | In-call screen | Recents · call recording player |
 | <img src="docs/screenshots/settings_calls.jpg" width="240" alt="Call settings"> | <img src="docs/screenshots/settings_display.jpg" width="240" alt="Display settings"> | <img src="docs/screenshots/video_call_sheet.jpg" width="240" alt="Video call apps"> |
 | Call settings · answer styles | Display settings · themes & glass blur | Video call · apps for this contact |
-| <img src="docs/screenshots/contact_profile.jpg" width="240" alt="Contact profile"> | | |
-| Contact · Video call & WhatsApp call | | |
+| <img src="docs/screenshots/contact_profile.jpg" width="240" alt="Contact profile"> | <img src="docs/screenshots/recents_profile.jpg" width="240" alt="Recents profile"> | |
+| Contact · Video call & WhatsApp | Recents · Video call & WhatsApp | |
 
 ### ⬇️ Download
 
