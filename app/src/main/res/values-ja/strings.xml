@@ -318,4 +318,8 @@
     <string name="glass_blur_off">オフ</string>
     <string name="glass_blur_hint">「オフ」はライブぼかしなしでガラスを描画します（色と縁のみ）。ガラスのバーに細い線やちらつきが出る場合に使用してください。すぐに反映されます。</string>
     <string name="glass_blur_device_off">この端末では「自動」でもライブぼかしなしでガラスを描画します。</string>
+    <string name="play_recording">録音を再生</string>
+    <string name="pause_recording">一時停止</string>
+    <string name="recording_missing">録音が見つかりません。移動または削除された可能性があります。</string>
+    <string name="recording_play_failed">この録音は再生できません。</string>
 </resources>

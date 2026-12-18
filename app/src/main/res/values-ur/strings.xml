@@ -318,4 +318,8 @@
     <string name="glass_blur_off">بند</string>
     <string name="glass_blur_hint">“بند” گلاس کو لائیو بلر کے بغیر (صرف رنگ اور کنارہ) دکھاتا ہے۔ اگر گلاس بارز پر باریک لکیریں یا جھلملاہٹ نظر آئے تو اسے استعمال کریں۔ فوراً لاگو ہوتا ہے۔</string>
     <string name="glass_blur_device_off">اس فون پر “خودکار” پہلے ہی گلاس کو لائیو بلر کے بغیر دکھاتا ہے۔</string>
+    <string name="play_recording">ریکارڈنگ چلائیں</string>
+    <string name="pause_recording">روکیں</string>
+    <string name="recording_missing">ریکارڈنگ نہیں ملی – شاید اسے منتقل یا حذف کر دیا گیا ہے۔</string>
+    <string name="recording_play_failed">یہ ریکارڈنگ نہیں چلائی جا سکتی۔</string>
 </resources>

@@ -166,7 +166,7 @@ fun NumberHistorySheet(state: DialerState, actions: DialerActions) {
     val group: CallGroup? = state.historyGroup
     val s = LocalStrings.current
     val g = LocalGlass.current
-    val close = { state.historyGroup = null; state.historyCalls = emptyList() }
+    val close = { state.historyGroup = null; state.historyCalls = emptyList(); state.openPlayer = null }
     GlassSheet(visible = group != null, onDismiss = close) {
         if (group != null) {
             val privateNumber = com.neondialer.app.logic.NumberHistory.isPrivate(group.number)
@@ -182,8 +182,15 @@ fun NumberHistorySheet(state: DialerState, actions: DialerActions) {
                 style = MaterialTheme.typography.titleSmall, color = g.textDim, modifier = Modifier.padding(horizontal = 8.dp),
             )
             val jalali = com.neondialer.app.ui.theme.LocalSettings.current.jalali
+            // 1.3.5: call id -> its recordings (same number + time window).
+            val contactName = contact?.name
+            val recByCall = androidx.compose.runtime.remember(state.historyCalls, state.recordings, contactName) {
+                com.neondialer.app.recording.RecordingMatch.assign(state.historyCalls, state.recordings) { c -> listOf(c.name, contactName) }
+            }
             Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).glass(RoundedCornerShape(20.dp), blur = false).padding(vertical = 4.dp)) {
                 state.historyCalls.forEach { c ->
+                    val recs = recByCall[c.id].orEmpty()
+                    val playerKey = "h:" + c.id
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         val tint = when {
                             CallType.isMissedLike(c.type) -> g.red
@@ -210,6 +217,15 @@ fun NumberHistorySheet(state: DialerState, actions: DialerActions) {
                         }
                         if (c.durationSec > 0) {
                             Text(s.digits(PhoneFormat.formatDuration(c.durationSec)), style = MaterialTheme.typography.bodySmall, color = g.textDim)
+                        }
+                        if (recs.isNotEmpty()) {
+                            Spacer(Modifier.width(4.dp))
+                            RecordingBadge(state.openPlayer == playerKey, { state.openPlayer = if (state.openPlayer == playerKey) null else playerKey })
+                        }
+                    }
+                    if (recs.isNotEmpty() && state.openPlayer == playerKey) {
+                        recs.forEach { r ->
+                            RecordingPlayer(r, { u -> state.openPlayer = null; actions.recordingMissing(u) }, Modifier.padding(horizontal = 10.dp))
                         }
                     }
                 }

@@ -318,4 +318,8 @@
     <string name="glass_blur_off">बंद</string>
     <string name="glass_blur_hint">“बंद” ग्लास को लाइव ब्लर के बिना (सिर्फ़ रंग और किनारा) दिखाता है। अगर ग्लास बार पर पतली लाइनें या झिलमिलाहट दिखे तो इसे चुनें। तुरंत लागू होता है।</string>
     <string name="glass_blur_device_off">इस फ़ोन पर “ऑटो” पहले से ही ग्लास को लाइव ब्लर के बिना दिखाता है।</string>
+    <string name="play_recording">रिकॉर्डिंग चलाएँ</string>
+    <string name="pause_recording">रोकें</string>
+    <string name="recording_missing">रिकॉर्डिंग नहीं मिली – हो सकता है इसे हटा या कहीं और ले जाया गया हो।</string>
+    <string name="recording_play_failed">यह रिकॉर्डिंग चलाई नहीं जा सकती।</string>
 </resources>

@@ -49,6 +49,8 @@ class RecorderEngine(private val context: Context, private val listener: Listene
     private var probing = false
     private var samples = ArrayList<Int>()
     private var label: String? = null
+    /** 1.3.5: the other party's number (links the file to its call-log entry). */
+    private var number: String? = null
     private var startedWallMs = 0L
     private var wantPaused = false
     private var paused = false
@@ -56,7 +58,7 @@ class RecorderEngine(private val context: Context, private val listener: Listene
     private var helperOn = false
     private val probeToken = Any()
 
-    fun start(label: String?) = h.post { safe("start") { begin(label) } }
+    fun start(label: String?, number: String? = null) = h.post { safe("start") { begin(label, number) } }
     fun stop() = h.post { safe("stop") { finish() } }
     fun setPaused(p: Boolean) = h.post { safe("pause") { wantPaused = p; applyPause() } }
     fun quit() {
@@ -75,10 +77,11 @@ class RecorderEngine(private val context: Context, private val listener: Listene
 
     private fun prefKey() = RecordingLogic.sourcePrefKey(Build.MANUFACTURER, Build.MODEL, Build.VERSION.SDK_INT, helperOn)
 
-    private fun begin(label: String?) {
+    private fun begin(label: String?, number: String?) {
         if (running) return
         running = true
         this.label = label
+        this.number = number
         startedWallMs = System.currentTimeMillis()
         wantPaused = false; paused = false
         helperOn = RecordingHelper.isEnabled(context)
@@ -201,6 +204,16 @@ class RecorderEngine(private val context: Context, private val listener: Listene
             val name = RecordingLogic.fileName(label, startedWallMs)
             val saved = RecordingStorage.export(context, file, name, tree)
             file.delete()
+            // 1.3.5: remember the file with its number and time so the call history can show it.
+            if (saved?.uri != null) {
+                RecordingLibrary.add(
+                    context,
+                    RecordingRef(
+                        uri = saved.uri, number = number.orEmpty(), startMs = startedWallMs, endMs = System.currentTimeMillis(),
+                        label = label, displayName = saved.name ?: name,
+                    ),
+                )
+            }
             if (saved != null) Outcome.Saved(saved.label, saved.folderLost) else Outcome.Failed
         }
         listener.onFinished(outcome)

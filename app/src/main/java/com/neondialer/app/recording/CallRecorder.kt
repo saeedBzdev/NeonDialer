@@ -69,7 +69,8 @@ object CallRecorder {
             ContextCompat.startForegroundService(
                 context,
                 Intent(app, RecordingService::class.java).setAction(RecordingService.ACTION_START)
-                    .putExtra(RecordingService.EXTRA_LABEL, labelOf(call)),
+                    .putExtra(RecordingService.EXTRA_LABEL, labelOf(call))
+                    .putExtra(RecordingService.EXTRA_NUMBER, call?.number.orEmpty()),
             )
         }.onFailure { CrashLog.nonFatal(app, "recording: could not start the recording service", it) }.isSuccess
         if (ok) {

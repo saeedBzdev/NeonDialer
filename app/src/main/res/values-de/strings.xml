@@ -318,4 +318,8 @@
     <string name="glass_blur_off">Aus</string>
     <string name="glass_blur_hint">„Aus“ zeichnet das Glas ohne Live-Unschärfe (nur Tönung und Rand). Nutze es, wenn dünne Linien oder Flackern auf den Glasleisten erscheinen. Wirkt sofort.</string>
     <string name="glass_blur_device_off">Auf diesem Telefon zeichnet „Automatisch“ das Glas bereits ohne Live-Unschärfe.</string>
+    <string name="play_recording">Aufnahme abspielen</string>
+    <string name="pause_recording">Pause</string>
+    <string name="recording_missing">Aufnahme nicht gefunden – sie wurde eventuell verschoben oder gelöscht.</string>
+    <string name="recording_play_failed">Diese Aufnahme kann nicht abgespielt werden.</string>
 </resources>

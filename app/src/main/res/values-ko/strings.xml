@@ -318,4 +318,8 @@
     <string name="glass_blur_off">끄기</string>
     <string name="glass_blur_hint">“끄기”는 실시간 블러 없이 유리를 그립니다(색조와 테두리만). 유리 바에 가는 선이나 깜박임이 보이면 사용하세요. 즉시 적용됩니다.</string>
     <string name="glass_blur_device_off">이 휴대폰에서는 “자동”이 이미 실시간 블러 없이 유리를 그립니다.</string>
+    <string name="play_recording">녹음 재생</string>
+    <string name="pause_recording">일시정지</string>
+    <string name="recording_missing">녹음을 찾을 수 없습니다. 이동되었거나 삭제되었을 수 있습니다.</string>
+    <string name="recording_play_failed">이 녹음을 재생할 수 없습니다.</string>
 </resources>

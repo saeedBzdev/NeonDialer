@@ -106,6 +106,12 @@ fun RecentsScreen(
             }
         }
     }
+    // 1.3.5: call id -> its recordings (number + time window, see RecordingMatch).
+    val recByCall = remember(state.calls, state.recordings, contactIndex) {
+        com.neondialer.app.recording.RecordingMatch.assign(state.calls, state.recordings) { c ->
+            listOf(c.name, if (c.number.isNotBlank()) contactIndex.find(c.number)?.name else null)
+        }
+    }
     val filterH = if (showFilter) 48.dp else 0.dp
     Box(modifier.fillMaxSize()) {
         when {
@@ -137,8 +143,13 @@ fun RecentsScreen(
                                 onAction = { a -> performSwipe(a, g.number, g.calls.map { it.id }, state, actions) },
                                 shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
                             ) {
+                                val rec = remember(g, recByCall) { com.neondialer.app.recording.RecordingMatch.latestFor(g.calls.map { it.id }, recByCall) }
+                                val playerKey = "r:" + g.key
                                 RecentRow(
                                     group = g, contact = contact,
+                                    recording = rec, playerOpen = rec != null && state.openPlayer == playerKey,
+                                    onRecording = { state.openPlayer = if (state.openPlayer == playerKey) null else playerKey },
+                                    onRecordingMissing = { u -> state.openPlayer = null; actions.recordingMissing(u) },
                                     nowMs = state.nowMs, blocked = state.isBlocked(g.number), first = item.first, last = item.last,
                                     onTap = {
                                         when (GestureMapping.tap(settings.tapAction, hasNumber)) {
@@ -218,6 +229,8 @@ fun timeLabel(epochMs: Long, nowMs: Long, s: Strings): String =
 private fun RecentRow(
     group: CallGroup, contact: com.neondialer.app.data.Contact?, nowMs: Long, blocked: Boolean, first: Boolean, last: Boolean,
     onTap: () -> Unit, onDetails: () -> Unit,
+    recording: com.neondialer.app.recording.RecordingRef? = null, playerOpen: Boolean = false,
+    onRecording: () -> Unit = {}, onRecordingMissing: (String) -> Unit = {},
 ) {
     val s = LocalStrings.current
     val g = LocalGlass.current
@@ -226,53 +239,59 @@ private fun RecentRow(
     val missed = group.isMissed
     val title = name ?: PhoneFormat.format(group.number).ifEmpty { s.privateNumber }
     val titleColor = if (missed) g.red else g.text
-    Row(
-        Modifier.fillMaxWidth()
-            .listCell(g, first, last, look = com.neondialer.app.ui.theme.LocalListLook.current)
-            .combinedClickable(onClick = onTap, onLongClick = onDetails)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Avatar(name, contact?.photoUri ?: group.latest.photoUri, 46.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (name == null && group.number.isNotBlank()) {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    Column(Modifier.fillMaxWidth().listCell(g, first, last, look = com.neondialer.app.ui.theme.LocalListLook.current)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .combinedClickable(onClick = onTap, onLongClick = onDetails)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Avatar(name, contact?.photoUri ?: group.latest.photoUri, 46.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (name == null && group.number.isNotBlank()) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        }
+                    } else {
                         Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     }
-                } else {
-                    Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (group.count > 1) {
+                        Text(" " + s.digits("(${group.count})"), style = MaterialTheme.typography.titleSmall, color = titleColor.copy(alpha = 0.8f), maxLines = 1)
+                    }
                 }
-                if (group.count > 1) {
-                    Text(" " + s.digits("(${group.count})"), style = MaterialTheme.typography.titleSmall, color = titleColor.copy(alpha = 0.8f), maxLines = 1)
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val tint = when {
-                    CallType.isMissedLike(group.latest.type) -> g.red
-                    group.latest.type == CallType.OUTGOING -> g.accent
-                    else -> g.green
-                }
-                Icon(typeIcon(group.latest.type), typeLabel(group.latest.type, s), tint = tint, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(4.dp))
-                val sub = buildString {
-                    append(timeLabel(group.latest.date, nowMs, s))
-                    if (settings.showCallerInfo && contact != null && group.number.isNotBlank()) append(" · ").append(phoneTypeOf(contact, group.number, s))
-                }
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (settings.showNumbers && name != null && group.number.isNotBlank()) {
-                    Text(" · ", style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1)
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        Text(PhoneFormat.format(group.number), style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val tint = when {
+                        CallType.isMissedLike(group.latest.type) -> g.red
+                        group.latest.type == CallType.OUTGOING -> g.accent
+                        else -> g.green
+                    }
+                    Icon(typeIcon(group.latest.type), typeLabel(group.latest.type, s), tint = tint, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    val sub = buildString {
+                        append(timeLabel(group.latest.date, nowMs, s))
+                        if (settings.showCallerInfo && contact != null && group.number.isNotBlank()) append(" · ").append(phoneTypeOf(contact, group.number, s))
+                    }
+                    Text(sub, style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (settings.showNumbers && name != null && group.number.isNotBlank()) {
+                        Text(" · ", style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Text(PhoneFormat.format(group.number), style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
             }
+            if (blocked) {
+                Icon(Icons.Rounded.Block, s.blocked, tint = g.red.copy(alpha = 0.8f), modifier = Modifier.size(18.dp).padding(end = 2.dp))
+            }
+            // 1.3.5: this entry has a call recording: tap for the inline player.
+            if (recording != null) RecordingBadge(playerOpen, onRecording)
+            DetailsButton(onDetails, s.callDetails, g.accent)
         }
-        if (blocked) {
-            Icon(Icons.Rounded.Block, s.blocked, tint = g.red.copy(alpha = 0.8f), modifier = Modifier.size(18.dp).padding(end = 2.dp))
+        if (recording != null && playerOpen) {
+            RecordingPlayer(recording, onRecordingMissing, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp))
         }
-        DetailsButton(onDetails, s.callDetails, g.accent)
     }
 }
 

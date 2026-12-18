@@ -318,4 +318,8 @@
     <string name="glass_blur_off">بند</string>
     <string name="glass_blur_hint">«بند» ښیښه له ژوندي تتوالي پرته (یوازې رنګ او څنډه) انځوروي. که د ښیښې پټو باندې نرۍ کرښې یا رپېدل ښکاره شول، دا وکاروئ. سمدستي پلی کېږي.</string>
     <string name="glass_blur_device_off">په دې تلیفون کې «اتومات» دمخه ښیښه له ژوندي تتوالي پرته انځوروي.</string>
+    <string name="play_recording">ثبت غږول</string>
+    <string name="pause_recording">ودرول</string>
+    <string name="recording_missing">ثبت ونه موندل شو – کېدای شي لېږدول شوی یا ړنګ شوی وي.</string>
+    <string name="recording_play_failed">دا ثبت نه غږېږي.</string>
 </resources>

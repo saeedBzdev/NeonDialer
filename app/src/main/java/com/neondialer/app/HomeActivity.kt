@@ -305,6 +305,28 @@ class HomeActivity : ComponentActivity(), DialerActions {
             state.calls = calls
             state.blocked = blocked
             state.nowMs = System.currentTimeMillis()
+            loadRecordings()
+        }
+    }
+
+    /** 1.3.5: saved call recordings for the Recents / history indicators (index + 1.3.4 files). */
+    private fun loadRecordings() {
+        val tree = settings.state.value.recordingTreeUri
+        lifecycleScope.launch {
+            val ctx = applicationContext
+            val list = withContext(Dispatchers.IO) {
+                runCatching { com.neondialer.app.recording.RecordingLibrary.load(ctx, tree) }
+                    .onFailure { Log.w("NeonDialer", "recordings", it) }.getOrDefault(emptyList())
+            }
+            state.recordings = list
+        }
+    }
+
+    override fun recordingMissing(uri: String) {
+        val ctx = applicationContext
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { com.neondialer.app.recording.RecordingLibrary.forget(ctx, listOf(uri)) }
+            loadRecordings()
         }
     }
 

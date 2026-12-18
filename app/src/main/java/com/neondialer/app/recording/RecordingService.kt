@@ -30,6 +30,8 @@ class RecordingService : Service(), RecorderEngine.Listener {
         const val ACTION_START = "com.neondialer.app.recording.START"
         const val ACTION_STOP = "com.neondialer.app.recording.STOP"
         const val EXTRA_LABEL = "label"
+        /** 1.3.5: the call's number, kept with the saved file for the call history. */
+        const val EXTRA_NUMBER = "number"
         private const val CHANNEL = "call_recording"
         private const val NOTIF_ID = 4711
 
@@ -72,7 +74,7 @@ class RecordingService : Service(), RecorderEngine.Listener {
         if (started) return START_NOT_STICKY
         started = true
         val e = engine ?: RecorderEngine(applicationContext, this).also { engine = it }
-        e.start(intent.getStringExtra(EXTRA_LABEL))
+        e.start(intent.getStringExtra(EXTRA_LABEL), intent.getStringExtra(EXTRA_NUMBER))
         // Apply the current call state (e.g. already on hold) to the new recording.
         CallRecorder.reevaluate(this, CallManager.calls.value)
         return START_NOT_STICKY

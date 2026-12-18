@@ -318,4 +318,8 @@
     <string name="glass_blur_off">关闭</string>
     <string name="glass_blur_hint">“关闭”时玻璃不使用实时模糊（仅保留色调和边缘）。如果玻璃栏上出现细线或闪烁，请选择此项。立即生效。</string>
     <string name="glass_blur_device_off">在此手机上，“自动”已不使用实时模糊绘制玻璃。</string>
+    <string name="play_recording">播放录音</string>
+    <string name="pause_recording">暂停</string>
+    <string name="recording_missing">找不到录音，可能已被移动或删除。</string>
+    <string name="recording_play_failed">无法播放此录音。</string>
 </resources>

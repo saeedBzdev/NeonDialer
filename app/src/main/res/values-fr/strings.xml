@@ -318,4 +318,8 @@
     <string name="glass_blur_off">Désactivé</string>
     <string name="glass_blur_hint">« Désactivé » dessine le verre sans flou en direct (teinte et contour seulement). À utiliser si de fines lignes ou un scintillement apparaissent sur les barres en verre. S’applique immédiatement.</string>
     <string name="glass_blur_device_off">Sur ce téléphone, « Auto » dessine déjà le verre sans flou en direct.</string>
+    <string name="play_recording">Lire l’enregistrement</string>
+    <string name="pause_recording">Pause</string>
+    <string name="recording_missing">Enregistrement introuvable – il a peut-être été déplacé ou supprimé.</string>
+    <string name="recording_play_failed">Impossible de lire cet enregistrement.</string>
 </resources>

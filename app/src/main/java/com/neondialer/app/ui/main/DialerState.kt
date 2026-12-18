@@ -56,6 +56,10 @@ class DialerState {
     var backgroundTip by mutableStateOf(false)
     /** 1.3.0: Settings shows the "Background & auto-launch" row (Huawei, Realme and similar phones only). */
     var showBackgroundRow by mutableStateOf(false)
+    /** 1.3.5: saved call recordings (index + 1.3.4 files found by name), linked to calls with RecordingMatch. */
+    var recordings by mutableStateOf<List<com.neondialer.app.recording.RecordingRef>>(emptyList())
+    /** 1.3.5: the row whose inline recording player is open ("r:<group key>" in Recents, "h:<call id>" in the history). */
+    var openPlayer by mutableStateOf<String?>(null)
 
     /** 1.2.2: a route already lower in the stack is popped back to (no duplicate pages: each page is keyed by its route). */
     fun push(r: Route) {
@@ -129,6 +133,8 @@ interface DialerActions {
     fun recordingFolderLabel(treeUri: String?): String = treeUri ?: "Recordings/Neon Dialer"
     fun recordingHelperEnabled(): Boolean = false
     fun openAccessibilitySettings() {}
+    /** 1.3.5: a recording's file is gone: reload the list (drops it from the index). */
+    fun recordingMissing(uri: String) {}
 }
 
 object NoopActions : DialerActions

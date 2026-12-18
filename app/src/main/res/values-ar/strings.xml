@@ -318,4 +318,8 @@
     <string name="glass_blur_off">إيقاف</string>
     <string name="glass_blur_hint">يرسم «إيقاف» الزجاج بدون ضبابية حيّة (لون وحافة فقط). استخدمه إذا ظهرت خطوط رفيعة أو وميض على الأشرطة الزجاجية. يُطبَّق فورًا.</string>
     <string name="glass_blur_device_off">على هذا الهاتف، يرسم «تلقائي» الزجاج بالفعل بدون ضبابية حيّة.</string>
+    <string name="play_recording">تشغيل التسجيل</string>
+    <string name="pause_recording">إيقاف مؤقت</string>
+    <string name="recording_missing">لم يُعثر على التسجيل – ربما نُقل أو حُذف.</string>
+    <string name="recording_play_failed">لا يمكن تشغيل هذا التسجيل.</string>
 </resources>

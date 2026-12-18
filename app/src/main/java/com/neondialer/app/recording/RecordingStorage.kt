@@ -32,7 +32,11 @@ import java.io.OutputStream
  */
 object RecordingStorage {
 
-    data class Saved(val label: String, val folderLost: Boolean)
+    /** [uri]: content:// URI or file path of the saved file (1.3.5: links it to the call history); [name]: its file name. */
+    data class Saved(val label: String, val folderLost: Boolean, val uri: String? = null, val name: String? = null)
+
+    /** Where one export went: the label shown to the user and the file's URI / path. */
+    private data class Out(val label: String, val uri: String, val name: String)
 
     /** Label of the folder recordings currently go to (settings screen). */
     fun currentFolderLabel(context: Context, treeUri: String?): String =
@@ -89,23 +93,23 @@ object RecordingStorage {
         if (treeUri != null) {
             val tree = runCatching { treeUri.toUri() }.getOrNull()
             if (tree != null && hasTreePermission(context, tree)) {
-                val label = runCatching { exportToTree(context, tree, temp, displayName) }
+                val o = runCatching { exportToTree(context, tree, temp, displayName) }
                     .onFailure { CrashLog.nonFatal(context, "recording: export to picked folder failed", it) }
                     .getOrNull()
-                if (label != null) return Saved(label, false)
+                if (o != null) return Saved(o.label, false, o.uri, o.name)
             }
             folderLost = true
         }
-        val label = runCatching {
+        val o = runCatching {
             if (Build.VERSION.SDK_INT >= 29) exportToMediaStore(context, temp, displayName) else exportLegacy(context, temp, displayName)
         }.onFailure { CrashLog.nonFatal(context, "recording: export to default folder failed", it) }.getOrNull()
             ?: runCatching { exportPrivate(context, temp, displayName) }
                 .onFailure { CrashLog.nonFatal(context, "recording: private export failed", it) }.getOrNull()
             ?: return null
-        return Saved(label, folderLost)
+        return Saved(o.label, folderLost, o.uri, o.name)
     }
 
-    private fun exportToTree(context: Context, tree: Uri, temp: File, displayName: String): String? {
+    private fun exportToTree(context: Context, tree: Uri, temp: File, displayName: String): Out? {
         val cr = context.contentResolver
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val doc = DocumentsContract.createDocument(cr, parent, RecordingLogic.MIME, displayName) ?: return null
@@ -114,11 +118,12 @@ object RecordingStorage {
             runCatching { DocumentsContract.deleteDocument(cr, doc) }
             return null
         }
-        return (treeLabel(context, tree) ?: "") + "/" + (displayNameOf(context, doc) ?: displayName)
+        val name = displayNameOf(context, doc) ?: displayName
+        return Out((treeLabel(context, tree) ?: "") + "/" + name, doc.toString(), name)
     }
 
     @RequiresApi(29)
-    private fun exportToMediaStore(context: Context, temp: File, displayName: String): String? {
+    private fun exportToMediaStore(context: Context, temp: File, displayName: String): Out? {
         val cr = context.contentResolver
         val rel = RecordingLogic.defaultRelativeDir(Build.VERSION.SDK_INT)
         val values = ContentValues().apply {
@@ -138,11 +143,12 @@ object RecordingStorage {
             return null
         }
         runCatching { cr.update(item, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) }
-        return "$rel/" + (displayNameOf(context, item) ?: displayName)
+        val name = displayNameOf(context, item) ?: displayName
+        return Out("$rel/$name", item.toString(), name)
     }
 
     @Suppress("DEPRECATION") // public external storage is the documented way on Android 7-9
-    private fun exportLegacy(context: Context, temp: File, displayName: String): String? {
+    private fun exportLegacy(context: Context, temp: File, displayName: String): Out? {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
         if (!granted || Environment.getExternalStorageState() != Environment.MEDIA_MOUNTED) return null
         val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), RecordingLogic.FOLDER_NAME)
@@ -150,17 +156,17 @@ object RecordingStorage {
         val dest = unique(dir, displayName)
         dest.outputStream().use { out -> copy(temp, out) }
         runCatching { MediaScannerConnection.scanFile(context.applicationContext, arrayOf(dest.path), arrayOf(RecordingLogic.MIME), null) }
-        return RecordingLogic.defaultRelativeDir(Build.VERSION.SDK_INT) + "/" + dest.name
+        return Out(RecordingLogic.defaultRelativeDir(Build.VERSION.SDK_INT) + "/" + dest.name, dest.path, dest.name)
     }
 
     /** Last resort: Android/data/<app>/files/Music/Neon Dialer (needs no permission, removed with the app). */
-    private fun exportPrivate(context: Context, temp: File, displayName: String): String? {
+    private fun exportPrivate(context: Context, temp: File, displayName: String): Out? {
         val base = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: File(context.filesDir, "recordings")
         val dir = File(base, RecordingLogic.FOLDER_NAME)
         if (!dir.isDirectory && !dir.mkdirs()) return null
         val dest = unique(dir, displayName)
         dest.outputStream().use { out -> copy(temp, out) }
-        return dest.path
+        return Out(dest.path, dest.path, dest.name)
     }
 
     private fun unique(dir: File, name: String): File {

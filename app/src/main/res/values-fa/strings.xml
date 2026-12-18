@@ -318,4 +318,8 @@
     <string name="glass_blur_off">خاموش</string>
     <string name="glass_blur_hint">«خاموش» شیشه را بدون بلور زنده (فقط رنگ و لبه) می‌کشد. اگر روی نوارهای شیشه‌ای خطوط باریک یا لرزش دیدید از آن استفاده کنید. بلافاصله اعمال می‌شود.</string>
     <string name="glass_blur_device_off">در این گوشی، حالت «خودکار» از قبل شیشه را بدون بلور زنده می‌کشد.</string>
+    <string name="play_recording">پخش ضبط</string>
+    <string name="pause_recording">توقف</string>
+    <string name="recording_missing">فایل ضبط پیدا نشد؛ ممکن است جابه‌جا یا حذف شده باشد.</string>
+    <string name="recording_play_failed">این فایل ضبط پخش نمی‌شود.</string>
 </resources>

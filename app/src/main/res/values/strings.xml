@@ -318,4 +318,8 @@
     <string name="glass_blur_off">Off</string>
     <string name="glass_blur_hint">Off draws the glass without the live blur (tint and rim only). Use it if thin lines or flicker appear on the glass bars. Applies at once.</string>
     <string name="glass_blur_device_off">On this phone, Auto already draws the glass without the live blur.</string>
+    <string name="play_recording">Play recording</string>
+    <string name="pause_recording">Pause</string>
+    <string name="recording_missing">Recording not found – it may have been moved or deleted.</string>
+    <string name="recording_play_failed">This recording can’t be played.</string>
 </resources>
