@@ -322,4 +322,10 @@
     <string name="pause_recording">ودرول</string>
     <string name="recording_missing">ثبت ونه موندل شو – کېدای شي لېږدول شوی یا ړنګ شوی وي.</string>
     <string name="recording_play_failed">دا ثبت نه غږېږي.</string>
+    <string name="video_call">ویډیو زنګ</string>
+    <string name="whats_app_call">واټس اپ زنګ</string>
+    <string name="carrier_video_call">د شبکې ویډیو زنګ</string>
+    <string name="choose_video_app">ویډیو زنګ له لارې</string>
+    <string name="no_video_apps">د دې اړیکې لپاره د ویډیو زنګ هېڅ اپ نشته.</string>
+    <string name="app_call_failed">د دې زنګ لپاره اپ پرانیستل نه شو.</string>
 </resources>

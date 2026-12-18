@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -257,7 +260,16 @@ fun ContactDetailsSheet(state: DialerState, actions: DialerActions) {
                     Text(if (live.starred) s.removeFavorite else s.addFavorite, style = MaterialTheme.typography.labelLarge, color = g.text)
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            // 1.3.5: app call actions: Video call (apps / carrier, chosen on tap) and WhatsApp call
+            // (only when WhatsApp synced a voice-call row for this contact).
+            androidx.compose.runtime.LaunchedEffect(live.id) { actions.loadContactApps(live) }
+            val whatsApp = state.whatsAppCall[live.id]
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                GlassAction(Icons.Rounded.Videocam, s.videoCall, { actions.videoCall(live) }, size = 56.dp, labelWidth = 84.dp)
+                if (whatsApp != null) {
+                    GlassAction(Icons.Rounded.Call, s.whatsAppCall, { actions.startAppCall(whatsApp) }, size = 56.dp, tint = Color(0xFF25D366).copy(alpha = 0.92f), labelWidth = 84.dp)
+                }
+            }
             live.phones.forEach { p ->
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).glass(RoundedCornerShape(20.dp), blur = false)
@@ -376,6 +388,66 @@ fun BackgroundTipDialog(state: DialerState, actions: DialerActions) {
                 s.bgTipBattery, color = g.accent, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.clickable(role = Role.Button) { actions.openBatterySettings() }.padding(12.dp),
             )
+        }
+    }
+}
+
+/**
+ * 1.3.5: "Video call" chooser: only the apps that can video-call this contact on this phone (app
+ * icon + name, the row's own text below), plus the carrier video call when a SIM supports it.
+ */
+@Composable
+fun VideoCallSheet(state: DialerState, actions: DialerActions) {
+    val options = state.videoOptions
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassSheet(visible = options != null, onDismiss = { state.videoOptions = null }) {
+        if (options != null) {
+            Text(
+                s.chooseVideoApp, style = MaterialTheme.typography.titleMedium, color = g.text,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), textAlign = TextAlign.Center,
+            )
+            options.forEach { o ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).glass(RoundedCornerShape(20.dp), blur = false)
+                        .clickable(role = Role.Button) { actions.startAppCall(o) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(o)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(o.label, style = MaterialTheme.typography.titleMedium, color = g.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        o.detail?.let { d ->
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(d, style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    Icon(Icons.Rounded.Videocam, null, tint = g.accent, modifier = Modifier.size(22.dp))
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+    }
+}
+
+/** The app's launcher icon (from the package manager), or a glass video badge (carrier call / not readable). */
+@Composable
+private fun AppIcon(o: com.neondialer.app.logic.VideoCallOption) {
+    val g = LocalGlass.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val bmp = androidx.compose.runtime.remember(o.packageName) {
+        o.packageName?.let { pkg ->
+            runCatching {
+                context.packageManager.getApplicationIcon(pkg).toBitmap(96, 96).asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    if (bmp != null) {
+        androidx.compose.foundation.Image(bmp, null, Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)))
+    } else {
+        Box(Modifier.size(40.dp).glass(CircleShape, tint = g.accent.copy(alpha = 0.9f), blur = false), contentAlignment = Alignment.Center) {
+            Icon(if (o.kind == com.neondialer.app.logic.VideoCallOption.Kind.CARRIER_VIDEO) Icons.Rounded.SimCard else Icons.Rounded.Videocam, null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }

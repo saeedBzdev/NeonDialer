@@ -121,6 +121,7 @@ fun MainScreen(state: DialerState, settings: SettingsState, actions: DialerActio
                 CallDetailsSheet(state, actions)
                 NumberHistorySheet(state, actions)
                 ContactDetailsSheet(state, actions)
+                VideoCallSheet(state, actions)
                 SimPickerDialog(state, actions)
                 DefaultHintDialog(state, actions)
                 BackgroundTipDialog(state, actions)

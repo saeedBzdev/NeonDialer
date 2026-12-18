@@ -322,6 +322,44 @@ class HomeActivity : ComponentActivity(), DialerActions {
         }
     }
 
+    // ---------------------------------------------------------------- 1.3.5 app calls (contact profile)
+
+    override fun loadContactApps(contact: Contact) {
+        val ctx = applicationContext
+        val carrier = strings.carrierVideoCall
+        lifecycleScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching { com.neondialer.app.data.ContactApps.load(ctx, contact, carrier) }.getOrNull()
+            } ?: return@launch
+            val voice = res.whatsAppVoice
+            state.whatsAppCall = if (voice != null) state.whatsAppCall + (contact.id to voice) else state.whatsAppCall - contact.id
+        }
+    }
+
+    override fun videoCall(contact: Contact) {
+        val ctx = applicationContext
+        val carrier = strings.carrierVideoCall
+        lifecycleScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching { com.neondialer.app.data.ContactApps.load(ctx, contact, carrier) }.getOrNull()
+            }
+            when (val o = com.neondialer.app.logic.AppCalls.outcome(res?.video.orEmpty())) {
+                com.neondialer.app.logic.AppCalls.Outcome.None -> toast(strings.noVideoApps)
+                is com.neondialer.app.logic.AppCalls.Outcome.Direct -> startAppCall(o.option)
+                is com.neondialer.app.logic.AppCalls.Outcome.Choose -> state.videoOptions = o.options
+            }
+        }
+    }
+
+    override fun startAppCall(option: com.neondialer.app.logic.VideoCallOption) {
+        state.videoOptions = null
+        if (option.kind == com.neondialer.app.logic.VideoCallOption.Kind.CARRIER_VIDEO && !hasPerm(Manifest.permission.CALL_PHONE)) {
+            requestPermissions()
+            return
+        }
+        if (!com.neondialer.app.data.ContactApps.start(this, option)) toast(strings.appCallFailed)
+    }
+
     override fun recordingMissing(uri: String) {
         val ctx = applicationContext
         lifecycleScope.launch {

@@ -60,6 +60,10 @@ class DialerState {
     var recordings by mutableStateOf<List<com.neondialer.app.recording.RecordingRef>>(emptyList())
     /** 1.3.5: the row whose inline recording player is open ("r:<group key>" in Recents, "h:<call id>" in the history). */
     var openPlayer by mutableStateOf<String?>(null)
+    /** 1.3.5: the contact's video-call choices (glass sheet), null = closed. */
+    var videoOptions by mutableStateOf<List<com.neondialer.app.logic.VideoCallOption>?>(null)
+    /** 1.3.5: contact id -> the WhatsApp voice-call data row of that contact (only when it exists). */
+    var whatsAppCall by mutableStateOf<Map<Long, com.neondialer.app.logic.VideoCallOption>>(emptyMap())
 
     /** 1.2.2: a route already lower in the stack is popped back to (no duplicate pages: each page is keyed by its route). */
     fun push(r: Route) {
@@ -135,6 +139,12 @@ interface DialerActions {
     fun openAccessibilitySettings() {}
     /** 1.3.5: a recording's file is gone: reload the list (drops it from the index). */
     fun recordingMissing(uri: String) {}
+    /** 1.3.5: reads the contact's app call rows (video options, WhatsApp voice) into the state. */
+    fun loadContactApps(contact: Contact) {}
+    /** 1.3.5: "Video call" in the contact profile: one option starts at once, several open the sheet, none -> message. */
+    fun videoCall(contact: Contact) {}
+    /** 1.3.5: starts one video-call / app-call option. */
+    fun startAppCall(option: com.neondialer.app.logic.VideoCallOption) {}
 }
 
 object NoopActions : DialerActions

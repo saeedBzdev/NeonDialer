@@ -322,4 +322,10 @@
     <string name="pause_recording">Pause</string>
     <string name="recording_missing">Recording not found – it may have been moved or deleted.</string>
     <string name="recording_play_failed">This recording can’t be played.</string>
+    <string name="video_call">Video call</string>
+    <string name="whats_app_call">WhatsApp call</string>
+    <string name="carrier_video_call">Carrier video call</string>
+    <string name="choose_video_app">Video call with</string>
+    <string name="no_video_apps">No video calling app is available for this contact.</string>
+    <string name="app_call_failed">Couldn’t open the app for this call.</string>
 </resources>

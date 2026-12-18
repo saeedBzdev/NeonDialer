@@ -322,4 +322,10 @@
     <string name="pause_recording">توقف</string>
     <string name="recording_missing">فایل ضبط پیدا نشد؛ ممکن است جابه‌جا یا حذف شده باشد.</string>
     <string name="recording_play_failed">این فایل ضبط پخش نمی‌شود.</string>
+    <string name="video_call">تماس تصویری</string>
+    <string name="whats_app_call">تماس واتساپ</string>
+    <string name="carrier_video_call">تماس تصویری اپراتور</string>
+    <string name="choose_video_app">تماس تصویری با</string>
+    <string name="no_video_apps">برای این مخاطب هیچ برنامهٔ تماس تصویری در دسترس نیست.</string>
+    <string name="app_call_failed">برنامهٔ این تماس باز نشد.</string>
 </resources>

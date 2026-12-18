@@ -322,4 +322,10 @@
     <string name="pause_recording">روکیں</string>
     <string name="recording_missing">ریکارڈنگ نہیں ملی – شاید اسے منتقل یا حذف کر دیا گیا ہے۔</string>
     <string name="recording_play_failed">یہ ریکارڈنگ نہیں چلائی جا سکتی۔</string>
+    <string name="video_call">ویڈیو کال</string>
+    <string name="whats_app_call">واٹس ایپ کال</string>
+    <string name="carrier_video_call">کیریئر ویڈیو کال</string>
+    <string name="choose_video_app">اس سے ویڈیو کال کریں</string>
+    <string name="no_video_apps">اس رابطے کے لیے کوئی ویڈیو کالنگ ایپ دستیاب نہیں ہے۔</string>
+    <string name="app_call_failed">اس کال کے لیے ایپ نہیں کھل سکی۔</string>
 </resources>

@@ -322,4 +322,10 @@
     <string name="pause_recording">Pause</string>
     <string name="recording_missing">Enregistrement introuvable – il a peut-être été déplacé ou supprimé.</string>
     <string name="recording_play_failed">Impossible de lire cet enregistrement.</string>
+    <string name="video_call">Appel vidéo</string>
+    <string name="whats_app_call">Appel WhatsApp</string>
+    <string name="carrier_video_call">Appel vidéo opérateur</string>
+    <string name="choose_video_app">Appel vidéo avec</string>
+    <string name="no_video_apps">Aucune application d’appel vidéo n’est disponible pour ce contact.</string>
+    <string name="app_call_failed">Impossible d’ouvrir l’application pour cet appel.</string>
 </resources>
