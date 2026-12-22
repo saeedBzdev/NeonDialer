@@ -1,11 +1,12 @@
-# Neon Dialer checks on every push to main and every pull request: translations in sync,
+# Neon Dialer checks on every branch push (main included) and every pull request: translations in sync,
 # Android lint and unit tests. No signing secrets and no release APK here; build.yml still
 # owns signed builds and releases (v* tags / manual runs).
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
+    tags-ignore: ['**']
   pull_request:
   workflow_dispatch:
 
