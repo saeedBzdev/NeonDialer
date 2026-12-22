@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (1.4.0)
+
+### Added
+- **Delete one call entry.** The call-details sheet (the arrow on a Recents row) has a *Delete this entry* row now, and every call in *View full history* has its own delete button: only that one entry goes. The row that clears the number's whole history stays, with its own icon (*Delete forever*) so it can't be mixed up with the single-entry row.
+- **Delete one recording.** The inline player of a recording has a delete button: it asks once, then deletes only that file (the call's other recordings stay) and removes its mark from the call log.
+- **A–Z bubble in Contacts.** While you tap or drag on the A–Z line, a floating glass bubble shows the letter you are on; it fades out a moment after you let go and sits on the inner side of the line, so it also mirrors in RTL.
+- **Contacts and Recents now share one floating top row:** the round search button at the start, a liquid-glass pill with *New contact* / *Clear call log* and *Settings* at the end, and the list scrolls under it.
+
+### Changed
+- *Settings › Display › Show search bar* is off by default and now applies to **both** Recents and Contacts: both tabs open with the round search button, and turning it on keeps the search field open under the row.
+
+No new permissions; still no Internet permission.
+
+فارسی: «حذف یک ورودی» اضافه شد: در برگهٔ جزئیات تماس (فلش روی ردیف‌های «اخیر») ردیف «حذف همین مورد» آمد و هر تماس در «مشاهدهٔ کل تاریخچه» دکمهٔ حذف خودش را دارد؛ فقط همان یک مورد پاک می‌شود و ردیف «حذف کل تاریخچهٔ شماره» با آیکون جدا (Delete forever) سر جایش می‌ماند تا اشتباه نشود. حذف یک ضبط هم به پخش‌کنندهٔ همان‌جا اضافه شد: یک بار تأیید می‌گیرد و فقط همان فایل را پاک می‌کند و نشانه‌اش از تاریخچه حذف می‌شود. در تب مخاطبین هم هنگام کشیدن روی خط A-Z یک حباب شیشه‌ای حرف جاری را نشان می‌دهد و کمی بعد از رها کردن محو می‌شود (در حالت راست‌به‌چپ هم سمت درست می‌ایستد). نوار بالای «مخاطبین» و «اخیر» یکی شد: دکمهٔ دایره‌ای سرچ در ابتدا و قرص شیشه‌ای «مخاطب جدید / حذف تاریخچه» و «تنظیمات» در انتها، و لیست از زیر آن رد می‌شود. تنظیمات › نمایش › «نمایش نوار جستجو» به‌طور پیش‌فرض خاموش است و حالا روی هر دو تب اعمال می‌شود.
+
 ## 1.3.5 — 2026-12-18
 
 ### Added

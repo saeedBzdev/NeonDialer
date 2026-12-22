@@ -328,4 +328,8 @@
     <string name="choose_video_app">Videoanruf mit</string>
     <string name="no_video_apps">Für diesen Kontakt ist keine Videoanruf-App verfügbar.</string>
     <string name="app_call_failed">Die App für diesen Anruf konnte nicht geöffnet werden.</string>
+    <string name="delete_this_entry">Diesen Eintrag löschen</string>
+    <string name="delete_recording">Aufnahme löschen</string>
+    <string name="delete_recording_confirm">Diese Aufnahmedatei wird vom Telefon gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="recording_delete_failed">Diese Aufnahme konnte nicht gelöscht werden.</string>
 </resources>

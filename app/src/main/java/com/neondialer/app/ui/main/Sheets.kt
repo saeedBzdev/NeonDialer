@@ -187,9 +187,13 @@ fun CallDetailsSheet(state: DialerState, actions: DialerActions) {
                 state.detailsGroup = null
                 actions.loadNumberHistory(group)
             })
+            // 1.4.0: only this entry (the calls of the row you opened), the same as a row swipe.
+            SheetRow(Icons.Rounded.Delete, s.deleteThisEntry, {
+                actions.deleteCalls(group.calls.map { it.id }); state.detailsGroup = null
+            }, color = g.red)
             // 1.3.0: deletes the number's whole history (all its calls), not only this entry.
             val privateNumber = com.neondialer.app.logic.NumberHistory.isPrivate(group.number)
-            SheetRow(Icons.Rounded.Delete, if (privateNumber) s.deleteFromLog else s.deleteNumberHistory, {
+            SheetRow(Icons.Rounded.DeleteForever, if (privateNumber) s.deleteFromLog else s.deleteNumberHistory, {
                 actions.deleteNumberHistory(group); state.detailsGroup = null
             }, color = g.red)
         }
@@ -264,10 +268,20 @@ fun NumberHistorySheet(state: DialerState, actions: DialerActions) {
                             Spacer(Modifier.width(4.dp))
                             RecordingBadge(state.openPlayer == playerKey, { state.openPlayer = if (state.openPlayer == playerKey) null else playerKey })
                         }
+                        // 1.4.0: delete only this one call-log entry (plus the recordings linked to it).
+                        Box(
+                            Modifier.size(34.dp).clip(CircleShape)
+                                .clickable(role = Role.Button, onClickLabel = s.deleteThisEntry) { actions.deleteCalls(listOf(c.id)) },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Rounded.Delete, s.deleteThisEntry, tint = g.red.copy(alpha = 0.85f), modifier = Modifier.size(18.dp)) }
                     }
                     if (recs.isNotEmpty() && state.openPlayer == playerKey) {
                         recs.forEach { r ->
-                            RecordingPlayer(r, { u -> state.openPlayer = null; actions.recordingMissing(u) }, Modifier.padding(horizontal = 10.dp))
+                            // 1.4.0: the inline player can delete just this one file (confirm first).
+                            RecordingPlayer(
+                                r, { u -> state.openPlayer = null; actions.recordingMissing(u) }, Modifier.padding(horizontal = 10.dp),
+                                onDelete = { state.confirmDeleteRecording = r },
+                            )
                         }
                     }
                 }

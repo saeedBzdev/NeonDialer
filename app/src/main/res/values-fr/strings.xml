@@ -328,4 +328,8 @@
     <string name="choose_video_app">Appel vidéo avec</string>
     <string name="no_video_apps">Aucune application d’appel vidéo n’est disponible pour ce contact.</string>
     <string name="app_call_failed">Impossible d’ouvrir l’application pour cet appel.</string>
+    <string name="delete_this_entry">Supprimer cette entrée</string>
+    <string name="delete_recording">Supprimer l’enregistrement</string>
+    <string name="delete_recording_confirm">Ce fichier d’enregistrement sera supprimé du téléphone. Action irréversible.</string>
+    <string name="recording_delete_failed">Impossible de supprimer cet enregistrement.</string>
 </resources>

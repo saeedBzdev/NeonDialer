@@ -171,8 +171,10 @@ private fun TabsScaffoldBody(state: DialerState, settings: SettingsState, action
     }
     // 1.2.2: Recents has no top bar: ONE floating row of liquid-glass controls (search, All / Missed,
     // clear-log + settings) over the list, which scrolls under it (every background).
-    val recentsTop = tab == Tab.RECENTS
-    val floating = premium || recentsTop
+    // 1.4.0: Contacts draws the very same row (round search button at the start, one liquid-glass pill
+    // with New contact + Settings at the end), so both tabs share one floating header shape.
+    val floatingTop = tab == Tab.RECENTS || tab == Tab.CONTACTS
+    val floating = premium || floatingTop
     val topInset = if (floating) headerH else 0.dp
     CompositionLocalProvider(com.neondialer.app.ui.theme.LocalPremiumGlass provides premium) {
         Box(Modifier.fillMaxSize()) {
@@ -203,17 +205,17 @@ private fun TabsScaffoldBody(state: DialerState, settings: SettingsState, action
                     }
                     val measureHeader = Modifier.fillMaxWidth().onSizeChanged { headerH = with(density) { it.height.toDp() } }
                     when {
-                        recentsTop -> RecentsTopRow(
-                            state, actions, onClear = { confirmClear = true },
+                        floatingTop -> TabTopRow(
+                            tab, state, settings, actions, onClear = { confirmClear = true },
                             modifier = measureHeader.statusBarsPadding(),
                         )
                         premium -> TabsHeader(
-                            tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = true,
+                            tab, state, actions,
                             modifier = measureHeader.glassTopBar().statusBarsPadding().padding(bottom = 6.dp),
                         )
                         else -> CompositionLocalProvider(com.neondialer.app.ui.theme.LocalFlatGlass provides true) {
                             TabsHeader(
-                                tab, state, settings, actions, onClear = { confirmClear = true }, showFilter = false,
+                                tab, state, actions,
                                 modifier = measureHeader
                                     .then(if (haze != null) Modifier.glassSource(haze, zIndex = 1f) else Modifier)
                                     .statusBarsPadding(),
@@ -252,18 +254,27 @@ private fun TabsScaffoldBody(state: DialerState, settings: SettingsState, action
             DialogButtons(s.delete, { confirmClear = false; actions.clearLog() }, s.cancel, { confirmClear = false }, destructive = true)
         }
     }
+    // 1.4.0: only this one recording file is deleted (the call's other recordings stay).
+    val pendingRecording = state.confirmDeleteRecording
+    if (pendingRecording != null) {
+        GlassDialog(onDismiss = { state.confirmDeleteRecording = null }, title = s.deleteRecording) {
+            Text(s.deleteRecordingConfirm, style = MaterialTheme.typography.bodyLarge, color = g.textDim)
+            DialogButtons(
+                s.delete,
+                { state.confirmDeleteRecording = null; actions.deleteRecording(pendingRecording.uri) },
+                s.cancel, { state.confirmDeleteRecording = null }, destructive = true,
+            )
+        }
+    }
 }
 
 /**
- * Title row (+ actions), default-app banner, the search field of Contacts / Recents and, under the
- * Premium Glass bar, the Recents All / Missed pill. Plain on every background except Premium Glass,
- * where [modifier] makes it the frosted top bar.
+ * Title row for the tabs that keep a plain header (Keypad, Favorites) + the default-app banner.
+ * 1.4.0: Recents and Contacts no longer use this header, they draw the floating [TabTopRow] instead;
+ * on the Premium Glass background [modifier] still makes it the frosted top bar.
  */
 @Composable
-private fun TabsHeader(
-    tab: Tab, state: DialerState, settings: SettingsState, actions: DialerActions,
-    onClear: () -> Unit, showFilter: Boolean, modifier: Modifier,
-) {
+private fun TabsHeader(tab: Tab, state: DialerState, actions: DialerActions, modifier: Modifier) {
     val s = LocalStrings.current
     val g = LocalGlass.current
     val title = when (tab) {
@@ -272,34 +283,8 @@ private fun TabsHeader(
         Tab.CONTACTS -> s.tabContacts
         Tab.FAVORITES -> s.tabFavorites
     }
-    val hasCalls = state.calls.isNotEmpty()
     Column(modifier) {
-        ScreenTitle(title) {
-            when (tab) {
-                Tab.RECENTS -> if (hasCalls) {
-                    if (!settings.showSearchBar && state.hasCallLogPermission) {
-                        GlassIconButton(Icons.Rounded.Search, s.search, {
-                            val open = !state.recentsSearchOpen
-                            state.recentsSearchOpen = open
-                            if (!open) state.recentsQuery = ""
-                        })
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    GlassIconButton(Icons.Rounded.DeleteSweep, s.clearCallLog, onClear)
-                    Spacer(Modifier.width(8.dp))
-                }
-                Tab.CONTACTS -> {
-                    if (!settings.showSearchBar) {
-                        GlassIconButton(Icons.Rounded.Search, s.search, { state.searchOpen = !state.searchOpen })
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    GlassIconButton(Icons.Rounded.PersonAdd, s.newContact, { actions.newContact() })
-                    Spacer(Modifier.width(8.dp))
-                }
-                else -> {}
-            }
-            GlassIconButton(Icons.Rounded.Settings, s.settings, { state.push(Route.SETTINGS) })
-        }
+        ScreenTitle(title)
         if (!state.isDefault) DefaultBanner(actions)
         if (state.addCallMode && tab == Tab.KEYPAD) {
             Text(
@@ -307,34 +292,31 @@ private fun TabsHeader(
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
         }
-        if (tab == Tab.CONTACTS && (settings.showSearchBar || state.searchOpen || state.contactQuery.isNotEmpty())) {
-            SearchField(state.contactQuery, { state.contactQuery = it }, s.searchContacts)
-        }
-        if (tab == Tab.RECENTS && state.hasCallLogPermission && (hasCalls || state.recentsQuery.isNotEmpty()) &&
-            (settings.showSearchBar || state.recentsSearchOpen || state.recentsQuery.isNotEmpty())
-        ) {
-            SearchField(state.recentsQuery, { state.recentsQuery = it }, s.searchRecents)
-        }
-        if (showFilter && tab == Tab.RECENTS && state.hasCallLogPermission && hasCalls) {
-            RecentsFilter(state.missedOnly, { state.missedOnly = it }, Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp))
-        }
     }
 }
 
 /**
- * 1.2.2 Recents top: one floating row, no bar (the list scrolls under it): a round liquid-glass
- * Search button at the start (opens the search field), the All / Missed liquid-glass segmented pill
- * in the middle, and one liquid-glass pill at the end with clear-log and Settings. Row order follows
- * the layout direction, so it mirrors in RTL. Default-app banner and the search field float below.
+ * 1.2.2 Recents top, 1.4.0 also the Contacts top: one floating row, no bar (the list scrolls under it):
+ * a round liquid-glass Search button at the start (opens the search field), the All / Missed
+ * liquid-glass segmented pill in the middle of Recents (Contacts has no filter, the middle stays
+ * free) and one liquid-glass pill at the end with clear-log / New contact and Settings. Row order
+ * follows the layout direction, so it mirrors in RTL. The default-app banner and the search field
+ * float below. *Settings › Display › Show search bar* (off by default) keeps the search field open.
  */
 @Composable
-private fun RecentsTopRow(state: DialerState, actions: DialerActions, onClear: () -> Unit, modifier: Modifier) {
+private fun TabTopRow(
+    tab: Tab, state: DialerState, settings: SettingsState, actions: DialerActions,
+    onClear: () -> Unit, modifier: Modifier,
+) {
     val s = LocalStrings.current
     val g = LocalGlass.current
+    val recents = tab == Tab.RECENTS
     val hasCalls = state.calls.isNotEmpty()
     val perm = state.hasCallLogPermission
-    val canSearch = perm && (hasCalls || state.recentsQuery.isNotEmpty())
-    val searchShown = canSearch && (state.recentsSearchOpen || state.recentsQuery.isNotEmpty())
+    val canSearchCalls = perm && (hasCalls || state.recentsQuery.isNotEmpty())
+    val canSearchContacts = state.hasContactsPermission && (state.contacts.isNotEmpty() || state.contactQuery.isNotEmpty())
+    val callsSearchShown = canSearchCalls && (settings.showSearchBar || state.recentsSearchOpen || state.recentsQuery.isNotEmpty())
+    val contactsSearchShown = state.hasContactsPermission && (settings.showSearchBar || state.searchOpen || state.contactQuery.isNotEmpty())
     var focusTick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Column(modifier) {
         Row(
@@ -342,14 +324,22 @@ private fun RecentsTopRow(state: DialerState, actions: DialerActions, onClear: (
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                if (canSearch) GlassIconButton(Icons.Rounded.Search, s.search, {
-                    val open = !searchShown
-                    state.recentsSearchOpen = open
-                    if (open) focusTick++ else state.recentsQuery = ""
-                }, size = 48)
+                if (recents) {
+                    if (canSearchCalls) GlassIconButton(Icons.Rounded.Search, s.search, {
+                        val open = !callsSearchShown
+                        state.recentsSearchOpen = open
+                        if (open) focusTick++ else state.recentsQuery = ""
+                    }, size = 48)
+                } else if (canSearchContacts) {
+                    GlassIconButton(Icons.Rounded.Search, s.search, {
+                        val open = !state.searchOpen
+                        state.searchOpen = open
+                        if (open) focusTick++ else state.contactQuery = ""
+                    }, size = 48)
+                }
             }
             Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                if (perm && hasCalls) RecentsFilter(state.missedOnly, { state.missedOnly = it }, pillH = 44.dp)
+                if (recents && perm && hasCalls) RecentsFilter(state.missedOnly, { state.missedOnly = it }, pillH = 44.dp)
             }
             val pill = RoundedCornerShape(50)
             Row(
@@ -360,12 +350,20 @@ private fun RecentsTopRow(state: DialerState, actions: DialerActions, onClear: (
                     .padding(horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (hasCalls) PillIconButton(Icons.Rounded.DeleteSweep, s.clearCallLog, onClear)
+                if (recents) {
+                    if (hasCalls) PillIconButton(Icons.Rounded.DeleteSweep, s.clearCallLog, onClear)
+                } else {
+                    PillIconButton(Icons.Rounded.PersonAdd, s.newContact) { actions.newContact() }
+                }
                 PillIconButton(Icons.Rounded.Settings, s.settings) { state.push(Route.SETTINGS) }
             }
         }
         if (!state.isDefault) DefaultBanner(actions)
-        if (searchShown) SearchField(state.recentsQuery, { state.recentsQuery = it }, s.searchRecents, focusTick)
+        if (recents) {
+            if (callsSearchShown) SearchField(state.recentsQuery, { state.recentsQuery = it }, s.searchRecents, focusTick)
+        } else {
+            if (contactsSearchShown) SearchField(state.contactQuery, { state.contactQuery = it }, s.searchContacts, focusTick)
+        }
     }
 }
 

@@ -121,7 +121,9 @@ data class SettingsState(
     /** The user's calendar choice; null = never chosen → follows the language (Jalali for Persian, Gregorian otherwise). */
     val jalaliPref: Boolean? = null,
     val showCallerInfo: Boolean = true,
-    val showSearchBar: Boolean = true,
+    /** 1.4.0: off by default: Recents and Contacts open with the round search button of the floating
+     * row; turning this on keeps the search field open under that row on both tabs. */
+    val showSearchBar: Boolean = false,
     val showNumbers: Boolean = true,
     val keypadSkin: KeypadSkin = KeypadSkin.IOS,
     val keypadVibration: Boolean = true,

@@ -161,6 +161,7 @@ fun RecentsScreen(
                                     recording = rec, playerOpen = rec != null && state.openPlayer == playerKey,
                                     onRecording = { state.openPlayer = if (state.openPlayer == playerKey) null else playerKey },
                                     onRecordingMissing = { u -> state.openPlayer = null; actions.recordingMissing(u) },
+                                    onRecordingDelete = { r -> state.confirmDeleteRecording = r },
                                     nowMs = state.nowMs, blocked = state.isBlocked(g.number), first = item.first, last = item.last,
                                     onTap = {
                                         when (GestureMapping.tap(settings.tapAction, hasNumber)) {
@@ -242,6 +243,7 @@ private fun RecentRow(
     onTap: () -> Unit, onDetails: () -> Unit,
     recording: com.neondialer.app.recording.RecordingRef? = null, playerOpen: Boolean = false,
     onRecording: () -> Unit = {}, onRecordingMissing: (String) -> Unit = {},
+    onRecordingDelete: (com.neondialer.app.recording.RecordingRef) -> Unit = {},
 ) {
     val s = LocalStrings.current
     val g = LocalGlass.current
@@ -301,7 +303,11 @@ private fun RecentRow(
             DetailsButton(onDetails, s.callDetails, g.accent)
         }
         if (recording != null && playerOpen) {
-            RecordingPlayer(recording, onRecordingMissing, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp))
+            // 1.4.0: the player can delete just this one recording (confirm dialog, then the file goes).
+            RecordingPlayer(
+                recording, onRecordingMissing, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
+                onDelete = { onRecordingDelete(recording) },
+            )
         }
     }
 }

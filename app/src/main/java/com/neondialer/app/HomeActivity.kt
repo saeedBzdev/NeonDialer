@@ -545,9 +545,26 @@ class HomeActivity : ComponentActivity(), DialerActions {
     }
 
     override fun deleteCalls(ids: List<Long>) {
+        // 1.4.0: a single-entry delete can come from an open sheet: keep those lists in step.
+        val details = state.detailsGroup
+        val history = state.historyGroup
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { CallLogRepository.delete(applicationContext, ids) }
+            if (details != null && details.calls.all { ids.contains(it.id) }) state.detailsGroup = null
             reload()
+            if (history != null && ids.isNotEmpty()) loadNumberHistory(history)
+        }
+    }
+
+    /** 1.4.0: deletes one recording file (confirmed in the inline player) and drops it from the list. */
+    override fun deleteRecording(uri: String) {
+        lifecycleScope.launch {
+            val gone = withContext(Dispatchers.IO) {
+                com.neondialer.app.recording.RecordingLibrary.delete(applicationContext, uri)
+            }
+            state.openPlayer = null
+            if (!gone) toast(strings.recordingDeleteFailed)
+            loadRecordings()
         }
     }
 
