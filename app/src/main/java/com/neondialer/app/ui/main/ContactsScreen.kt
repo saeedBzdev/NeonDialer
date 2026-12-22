@@ -1,5 +1,9 @@
 package com.neondialer.app.ui.main
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -24,6 +28,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -38,8 +43,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -71,6 +79,8 @@ import com.neondialer.app.ui.components.SectionHeader
 import com.neondialer.app.ui.theme.Avatar
 import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.glass
+import com.neondialer.app.ui.theme.softShadow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private sealed interface ContactItem {
@@ -251,32 +261,71 @@ private fun ContactRow(contact: Contact, first: Boolean, last: Boolean, showNumb
     }
 }
 
+/**
+ * The A–Z line of the Contacts list. A tap or drag jumps to that letter and shows a floating bubble
+ * with the current letter (1.4.0), like the Contacts app; the bubble hides shortly after you let go
+ * and sits on the inner side of the line, so it mirrors in RTL.
+ */
 @Composable
 private fun AlphabetIndex(letters: List<String>, modifier: Modifier, onLetter: (String) -> Unit) {
     val g = LocalGlass.current
     var height by remember { mutableFloatStateOf(1f) }
-    Column(
-        modifier
-            .width(24.dp)
-            .glass(RoundedCornerShape(12.dp))
-            .padding(vertical = 6.dp)
-            .onSizeChanged { height = it.height.toFloat().coerceAtLeast(1f) }
-            .pointerInput(letters) {
-                detectVerticalDragGestures { change, _ ->
-                    if (letters.isNotEmpty()) {
-                        val idx = ((change.position.y / height) * letters.size).toInt().coerceIn(0, letters.lastIndex)
-                        letters.getOrNull(idx)?.let(onLetter)
+    var active by remember { mutableStateOf<String?>(null) }
+    var dragging by remember { mutableStateOf(false) }
+    // bumped on every change so the auto-hide restarts while the finger keeps picking letters
+    var tick by remember { mutableIntStateOf(0) }
+    fun show(l: String) { active = l; tick++ }
+    LaunchedEffect(tick, dragging) {
+        if (!dragging && active != null) { delay(700); active = null }
+    }
+    fun letterAt(y: Float): String? =
+        if (letters.isEmpty()) null
+        else letters.getOrNull(((y / height) * letters.size).toInt().coerceIn(0, letters.lastIndex))
+    Box(modifier) {
+        Column(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .width(24.dp)
+                .glass(RoundedCornerShape(12.dp))
+                .padding(vertical = 6.dp)
+                .onSizeChanged { height = it.height.toFloat().coerceAtLeast(1f) }
+                .pointerInput(letters) {
+                    detectVerticalDragGestures(
+                        onDragStart = { start ->
+                            dragging = true
+                            letterAt(start.y)?.let { l -> show(l); onLetter(l) }
+                        },
+                        onDragEnd = { dragging = false },
+                        onDragCancel = { dragging = false },
+                    ) { change, _ ->
+                        letterAt(change.position.y)?.let { l -> if (l != active) { show(l); onLetter(l) } }
                     }
-                }
-            },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        letters.forEach { l ->
-            Text(
-                l, fontSize = 10.sp, lineHeight = 14.sp, color = g.accent, fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable { onLetter(l) },
-            )
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            letters.forEach { l ->
+                Text(
+                    l, fontSize = 10.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
+                    color = if (l == active) g.text else g.accent,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clickable { show(l); onLetter(l) },
+                )
+            }
+        }
+        AnimatedVisibility(
+            visible = active != null,
+            enter = fadeIn(tween(90)),
+            exit = fadeOut(tween(180)),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 34.dp),
+        ) {
+            Box(
+                Modifier.size(46.dp)
+                    .then(if (g.solid) Modifier else Modifier.softShadow(CircleShape, g.shadow, blur = 12.dp, dy = 4.dp))
+                    .glass(CircleShape, strong = true),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(active.orEmpty(), style = MaterialTheme.typography.titleLarge, color = g.accent, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

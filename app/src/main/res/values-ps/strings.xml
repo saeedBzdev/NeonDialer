@@ -328,4 +328,8 @@
     <string name="choose_video_app">ویډیو زنګ له لارې</string>
     <string name="no_video_apps">د دې اړیکې لپاره د ویډیو زنګ هېڅ اپ نشته.</string>
     <string name="app_call_failed">د دې زنګ لپاره اپ پرانیستل نه شو.</string>
+    <string name="delete_this_entry">دا ثبت ړنګ کړئ</string>
+    <string name="delete_recording">ثبت ړنګ کړئ</string>
+    <string name="delete_recording_confirm">دا د ثبت فایل له تلیفون څخه ړنګېږي، بېرته نه راګرځي.</string>
+    <string name="recording_delete_failed">دا ثبت ړنګ نه شو.</string>
 </resources>

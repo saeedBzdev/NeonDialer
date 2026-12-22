@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Pause
@@ -80,9 +81,14 @@ fun RecordingBadge(open: Boolean, onClick: () -> Unit, modifier: Modifier = Modi
  * (prepared asynchronously), paused when the screen goes to the background and released when the
  * player leaves the screen (row collapsed, sheet closed, list scrolled away). A missing or
  * unreadable file shows a short message instead of crashing; [onMissing] lets the host refresh.
+ * 1.4.0: [onDelete] adds a small delete button that asks its host to confirm and drop this one file
+ * (the call's other recordings stay).
  */
 @Composable
-fun RecordingPlayer(rec: RecordingRef, onMissing: (String) -> Unit, modifier: Modifier = Modifier) {
+fun RecordingPlayer(
+    rec: RecordingRef, onMissing: (String) -> Unit, modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null,
+) {
     val g = LocalGlass.current
     val s = LocalStrings.current
     val context = LocalContext.current
@@ -165,10 +171,18 @@ fun RecordingPlayer(rec: RecordingRef, onMissing: (String) -> Unit, modifier: Mo
                     colors = SliderDefaults.colors(thumbColor = g.accent, activeTrackColor = g.accent, inactiveTrackColor = g.text.copy(alpha = 0.14f)),
                 )
             }
-            Row(Modifier.fillMaxWidth().padding(start = 46.dp, end = 4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 46.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val shown = if (dragging) (dragValue * duration).toLong() else position
                 Text(s.digits(RecordingMatch.clock(shown)), style = MaterialTheme.typography.labelSmall, color = g.textDim, modifier = Modifier.weight(1f))
                 Text(if (duration > 0) s.digits(RecordingMatch.clock(duration)) else "--:--", style = MaterialTheme.typography.labelSmall, color = g.textDim)
+                if (onDelete != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier.size(30.dp).clip(CircleShape)
+                            .clickable(role = Role.Button, onClickLabel = s.deleteRecording, onClick = onDelete),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.DeleteOutline, s.deleteRecording, tint = g.red, modifier = Modifier.size(17.dp)) }
+                }
             }
         }
     }

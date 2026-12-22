@@ -328,4 +328,8 @@
     <string name="choose_video_app">اس سے ویڈیو کال کریں</string>
     <string name="no_video_apps">اس رابطے کے لیے کوئی ویڈیو کالنگ ایپ دستیاب نہیں ہے۔</string>
     <string name="app_call_failed">اس کال کے لیے ایپ نہیں کھل سکی۔</string>
+    <string name="delete_this_entry">یہ اندراج حذف کریں</string>
+    <string name="delete_recording">ریکارڈنگ حذف کریں</string>
+    <string name="delete_recording_confirm">یہ ریکارڈنگ فائل فون سے حذف ہو جائے گی، واپس نہیں آ سکتی۔</string>
+    <string name="recording_delete_failed">یہ ریکارڈنگ حذف نہیں ہو سکی۔</string>
 </resources>

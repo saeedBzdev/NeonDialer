@@ -328,4 +328,8 @@
     <string name="choose_video_app">영상 통화 앱 선택</string>
     <string name="no_video_apps">이 연락처에 사용할 수 있는 영상 통화 앱이 없습니다.</string>
     <string name="app_call_failed">이 통화를 위한 앱을 열 수 없습니다.</string>
+    <string name="delete_this_entry">이 항목 삭제</string>
+    <string name="delete_recording">녹음 삭제</string>
+    <string name="delete_recording_confirm">이 녹음 파일은 휴대전화에서 삭제되며 되돌릴 수 없습니다.</string>
+    <string name="recording_delete_failed">이 녹음을 삭제할 수 없습니다.</string>
 </resources>

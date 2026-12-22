@@ -328,4 +328,8 @@
     <string name="choose_video_app">تماس تصویری با</string>
     <string name="no_video_apps">برای این مخاطب هیچ برنامهٔ تماس تصویری در دسترس نیست.</string>
     <string name="app_call_failed">برنامهٔ این تماس باز نشد.</string>
+    <string name="delete_this_entry">حذف همین مورد</string>
+    <string name="delete_recording">حذف ضبط</string>
+    <string name="delete_recording_confirm">این فایل ضبط از گوشی حذف می‌شود و بازگردانی آن ممکن نیست.</string>
+    <string name="recording_delete_failed">این ضبط حذف نشد.</string>
 </resources>

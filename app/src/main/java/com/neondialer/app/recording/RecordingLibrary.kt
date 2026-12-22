@@ -63,6 +63,25 @@ object RecordingLibrary {
         return RecordingMatch.dedupe(indexed.filter { it.uri !in missing } + legacy)
     }
 
+    /**
+     * 1.4.0: deletes one recording's file and drops it from the index. True when the file is gone
+     * afterwards. Everything is guarded (a file another app owns can refuse the delete) and IO thread.
+     */
+    fun delete(context: Context, uri: String): Boolean {
+        runCatching { deleteFile(context, uri) }
+            .onFailure { CrashLog.nonFatal(context, "recording: delete failed", it) }
+        forget(context, listOf(uri))
+        return !exists(context, uri)
+    }
+
+    /** Deletes the file behind [uri]: MediaStore / SAF document, or a plain file path. */
+    private fun deleteFile(context: Context, uri: String): Boolean {
+        if (!uri.startsWith("content://")) return File(uri).delete()
+        val u = uri.toUri()
+        if (runCatching { context.contentResolver.delete(u, null, null) > 0 }.getOrDefault(false)) return true
+        return runCatching { DocumentsContract.deleteDocument(context.contentResolver, u) }.getOrDefault(false)
+    }
+
     fun exists(context: Context, uri: String): Boolean = runCatching {
         if (uri.startsWith("content://")) {
             context.contentResolver.openFileDescriptor(uri.toUri(), "r")?.use { true } ?: false

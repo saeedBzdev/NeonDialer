@@ -328,4 +328,8 @@
     <string name="choose_video_app">مكالمة فيديو عبر</string>
     <string name="no_video_apps">لا يتوفر تطبيق مكالمات فيديو لجهة الاتصال هذه.</string>
     <string name="app_call_failed">تعذّر فتح التطبيق لهذه المكالمة.</string>
+    <string name="delete_this_entry">حذف هذا الإدخال</string>
+    <string name="delete_recording">حذف التسجيل</string>
+    <string name="delete_recording_confirm">سيُحذف ملف التسجيل هذا من هاتفك، ولا يمكن التراجع عن ذلك.</string>
+    <string name="recording_delete_failed">تعذّر حذف هذا التسجيل.</string>
 </resources>

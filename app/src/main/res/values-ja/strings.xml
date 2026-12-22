@@ -328,4 +328,8 @@
     <string name="choose_video_app">ビデオ通話のアプリ</string>
     <string name="no_video_apps">この連絡先で使えるビデオ通話アプリはありません。</string>
     <string name="app_call_failed">この通話用のアプリを開けませんでした。</string>
+    <string name="delete_this_entry">この項目を削除</string>
+    <string name="delete_recording">録音を削除</string>
+    <string name="delete_recording_confirm">この録音ファイルは端末から削除されます。元に戻せません。</string>
+    <string name="recording_delete_failed">この録音を削除できませんでした。</string>
 </resources>

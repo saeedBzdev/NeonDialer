@@ -336,6 +336,10 @@ class Strings(val lang: Lang, r: Resources) {
     val chooseVideoApp: String = r.getString(R.string.choose_video_app)
     val noVideoApps: String = r.getString(R.string.no_video_apps)
     val appCallFailed: String = r.getString(R.string.app_call_failed)
+    val deleteThisEntry: String = r.getString(R.string.delete_this_entry)
+    val deleteRecording: String = r.getString(R.string.delete_recording)
+    val deleteRecordingConfirm: String = r.getString(R.string.delete_recording_confirm)
+    val recordingDeleteFailed: String = r.getString(R.string.recording_delete_failed)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */

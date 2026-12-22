@@ -61,6 +61,8 @@ class DialerState {
     var recordings by mutableStateOf<List<com.neondialer.app.recording.RecordingRef>>(emptyList())
     /** 1.3.5: the row whose inline recording player is open ("r:<group key>" in Recents, "h:<call id>" in the history). */
     var openPlayer by mutableStateOf<String?>(null)
+    /** 1.4.0: the recording whose file is waiting for the "Delete recording?" confirmation. */
+    var confirmDeleteRecording by mutableStateOf<com.neondialer.app.recording.RecordingRef?>(null)
     /** 1.3.5: call id -> its recordings, matched once per call-log / recordings load (off the main thread). */
     var recordingsByCall by mutableStateOf<Map<Long, List<com.neondialer.app.recording.RecordingRef>>>(emptyMap())
     /**
@@ -149,6 +151,8 @@ interface DialerActions {
     fun openAccessibilitySettings() {}
     /** 1.3.5: a recording's file is gone: reload the list (drops it from the index). */
     fun recordingMissing(uri: String) {}
+    /** 1.4.0: deletes one recording file (after the confirmation in the inline player) and reloads the list. */
+    fun deleteRecording(uri: String) {}
     /** 1.3.5: reads a profile's app actions (video-call choices, WhatsApp) into [DialerState.appTargets] (IO thread). */
     fun loadAppTargets(contact: Contact?, number: String?) {}
     /** 1.3.5: "Video call": opens the glass sheet with every option (also one; none -> message in the sheet). */
