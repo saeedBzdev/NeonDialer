@@ -1,0 +1,86 @@
+# Neon Dialer checks on every push to main and every pull request: translations in sync,
+# Android lint and unit tests. No signing secrets and no release APK here; build.yml still
+# owns signed builds and releases (v* tags / manual runs).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  i18n:
+    name: Translations in sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regenerate strings from tools/i18n
+        run: python3 tools/i18n/gen.py
+      - name: Generated files must match the commit
+        run: |
+          if ! git diff --exit-code --stat; then
+            echo "::error::strings.xml / Strings.kt are out of sync with tools/i18n. Run: python3 tools/i18n/gen.py and commit the result."
+            exit 1
+          fi
+
+  check:
+    name: Lint + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37.2" "build-tools;36.0.0" > /dev/null \
+            || "$SDKM" --install "platforms;android-37" "build-tools;36.0.0" > /dev/null \
+            || echo "::warning::sdkmanager could not preinstall platform 37.2; AGP will download it"
+
+      - name: Lint
+        run: ./gradlew --no-daemon --stacktrace lintDebug
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Test report summary
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          t = f = e = s = 0
+          for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              r = ET.parse(p).getroot()
+              t += int(r.get('tests', 0)); f += int(r.get('failures', 0)); e += int(r.get('errors', 0)); s += int(r.get('skipped', 0))
+          print(f"Unit tests: {t} run, {f} failures, {e} errors, {s} skipped")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-reports
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: ignore
