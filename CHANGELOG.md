@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (1.4.0)
+## 1.4.0 — 2026-12-22
 
 ### Added
 - **Delete one call entry.** The call-details sheet (the arrow on a Recents row) has a *Delete this entry* row now, and every call in *View full history* has its own delete button: only that one entry goes. The row that clears the number's whole history stays, with its own icon (*Delete forever*) so it can't be mixed up with the single-entry row.
@@ -14,6 +14,8 @@
 No new permissions; still no Internet permission.
 
 فارسی: «حذف یک ورودی» اضافه شد: در برگهٔ جزئیات تماس (فلش روی ردیف‌های «اخیر») ردیف «حذف همین مورد» آمد و هر تماس در «مشاهدهٔ کل تاریخچه» دکمهٔ حذف خودش را دارد؛ فقط همان یک مورد پاک می‌شود و ردیف «حذف کل تاریخچهٔ شماره» با آیکون جدا (Delete forever) سر جایش می‌ماند تا اشتباه نشود. حذف یک ضبط هم به پخش‌کنندهٔ همان‌جا اضافه شد: یک بار تأیید می‌گیرد و فقط همان فایل را پاک می‌کند و نشانه‌اش از تاریخچه حذف می‌شود. در تب مخاطبین هم هنگام کشیدن روی خط A-Z یک حباب شیشه‌ای حرف جاری را نشان می‌دهد و کمی بعد از رها کردن محو می‌شود (در حالت راست‌به‌چپ هم سمت درست می‌ایستد). نوار بالای «مخاطبین» و «اخیر» یکی شد: دکمهٔ دایره‌ای سرچ در ابتدا و قرص شیشه‌ای «مخاطب جدید / حذف تاریخچه» و «تنظیمات» در انتها، و لیست از زیر آن رد می‌شود. تنظیمات › نمایش › «نمایش نوار جستجو» به‌طور پیش‌فرض خاموش است و حالا روی هر دو تب اعمال می‌شود.
+
+versionCode 18 — installs over 1.3.5 (code 17) and earlier (same signing key).
 
 ## 1.3.5 — 2026-12-18
 
