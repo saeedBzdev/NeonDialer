@@ -23,11 +23,16 @@ object RecordingLogic {
      */
     val DEFAULT_ORDER = listOf(SRC_VOICE_CALL, SRC_VOICE_RECOGNITION, SRC_VOICE_COMMUNICATION, SRC_MIC)
 
-    /** Highest getMaxAmplitude() still treated as "digital silence" (a dead source reports 0). */
-    const val SILENCE_THRESHOLD = 2
+    /**
+     * 1.4.1: highest getMaxAmplitude() (0..32767) still treated as "no real audio". A dead source
+     * reports 0 on most phones, but on Xiaomi / POCO (HyperOS, Android 15) a blocked call stream
+     * delivers a tiny noise floor (single digits to a few dozen) and used to pass as working.
+     * Room noise or a voice through the microphone peaks well above this.
+     */
+    const val SILENCE_THRESHOLD = 40
 
     /** Amplitude samples taken while validating a source (every [PROBE_INTERVAL_MS]). */
-    const val PROBE_SAMPLES = 10
+    const val PROBE_SAMPLES = 16
     const val PROBE_INTERVAL_MS = 120L
 
     /** A finished recording smaller than this has no audio frames (MediaRecorder wrote only headers). */
@@ -39,9 +44,16 @@ object RecordingLogic {
     const val EXT = "m4a"
 
     /** The order to try: a source remembered as working on this phone first, then the defaults. */
-    fun sourceOrder(remembered: Int?): List<Int> =
-        if (remembered != null && remembered in DEFAULT_ORDER) listOf(remembered) + DEFAULT_ORDER.filter { it != remembered }
+    fun sourceOrder(remembered: Int?, manufacturer: String? = null): List<Int> {
+        // 1.4.1: Xiaomi / Redmi / POCO firmware never gives the call stream to a third-party dialer;
+        // it only returns near-silence, so skip it unless it already proved to carry audio here.
+        val base = if (isXiaomi(manufacturer) && remembered != SRC_VOICE_CALL) DEFAULT_ORDER.filter { it != SRC_VOICE_CALL }
         else DEFAULT_ORDER
+        return if (remembered != null && remembered in base) listOf(remembered) + base.filter { it != remembered } else base
+    }
+
+    fun isXiaomi(manufacturer: String?): Boolean =
+        manufacturer?.trim()?.lowercase() in setOf("xiaomi", "redmi", "poco")
 
     fun sourceName(src: Int): String = when (src) {
         SRC_VOICE_CALL -> "VOICE_CALL"

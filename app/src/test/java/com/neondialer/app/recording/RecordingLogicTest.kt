@@ -26,9 +26,10 @@ class RecordingLogicTest {
     @Test fun silenceIgnoresTheFirstResetSample() {
         assertTrue(RecordingLogic.isSilent(emptyList()))
         assertTrue(RecordingLogic.isSilent(listOf(0, 0, 0, 1, 2, 0)))
+        assertTrue(RecordingLogic.isSilent(listOf(0, 12, 35, 8, 38))) // HyperOS call-stream noise floor
         assertFalse(RecordingLogic.isSilent(listOf(0, 0, 350, 0)))
         assertTrue(RecordingLogic.isSilent(listOf(5000, 0, 0))) // first value is only the reset
-        assertFalse(RecordingLogic.isSilent(listOf(0, 3)))
+        assertFalse(RecordingLogic.isSilent(listOf(0, 3), threshold = 2))
     }
 
     @Test fun fileNameUsesNameOrNumberAndLatinTimestamp() {
@@ -89,5 +90,12 @@ class RecordingLogicTest {
     @Test fun sourcePrefKeyIsStableAndSafe() {
         assertEquals("src_xiaomi_redmi_note_12_33", RecordingLogic.sourcePrefKey("Xiaomi", "Redmi Note 12", 33, false))
         assertEquals("src_xiaomi_redmi_note_12_33_a11y", RecordingLogic.sourcePrefKey("Xiaomi", "Redmi Note 12", 33, true))
+    }
+
+    @Test fun xiaomiSkipsCallStreamUnlessProven() {
+        assertEquals(listOf(6, 7, 1), RecordingLogic.sourceOrder(null, "Xiaomi"))
+        assertEquals(listOf(1, 6, 7), RecordingLogic.sourceOrder(RecordingLogic.SRC_MIC, "POCO"))
+        assertEquals(listOf(4, 6, 7, 1), RecordingLogic.sourceOrder(RecordingLogic.SRC_VOICE_CALL, "xiaomi"))
+        assertEquals(listOf(4, 6, 7, 1), RecordingLogic.sourceOrder(null, "samsung"))
     }
 }

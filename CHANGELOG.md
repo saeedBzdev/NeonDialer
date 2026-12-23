@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.1 — 2026-12-23
+
+### Fixed
+- **Silent call recordings on Xiaomi / Redmi / POCO (HyperOS, Android 15), e.g. POCO F5.** The file had the right length but no sound, with or without speaker and also with the recording helper on. These phones return a faint noise floor instead of real silence on the call stream, so it passed the check and was remembered for every later call. The check now needs real audio, the call stream is skipped on these phones unless it ever carried sound, and a source that stays silent for a whole recording is forgotten so the next call picks again.
+
+No new permissions; still no Internet permission.
+
+فارسی: رفع فایل‌های ضبط تماس بی‌صدا در شیائومی، ردمی و پوکو (HyperOS، اندروید ۱۵) مثل POCO F5: فایل ساخته می‌شد ولی صدایی نداشت، با و بدون بلندگو و حتی با دستیار ضبط. حالا منبع صدا فقط وقتی صدای واقعی بدهد انتخاب می‌شود، صدای خط در این گوشی‌ها کنار گذاشته می‌شود و منبعی که کل ضبط بی‌صدا بماند فراموش می‌شود تا تماس بعدی دوباره انتخاب شود.
+
 ## 1.4.0 — 2026-12-22
 
 ### Added

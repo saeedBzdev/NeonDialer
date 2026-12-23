@@ -57,6 +57,9 @@ class RecorderEngine(private val context: Context, private val listener: Listene
     private var running = false
     private var helperOn = false
     private val probeToken = Any()
+    /** 1.4.1: highest amplitude seen over the whole recording, polled once a second. */
+    private var peak = 0
+    private val peakToken = Any()
 
     fun start(label: String?, number: String? = null) = h.post { safe("start") { begin(label, number) } }
     fun stop() = h.post { safe("stop") { finish() } }
@@ -87,7 +90,7 @@ class RecorderEngine(private val context: Context, private val listener: Listene
         helperOn = RecordingHelper.isEnabled(context)
         RecordingStorage.sweepTemp(context, null)
         val remembered = runCatching { prefs().getInt(prefKey(), -1) }.getOrDefault(-1).takeIf { it > 0 }
-        order = RecordingLogic.sourceOrder(remembered)
+        order = RecordingLogic.sourceOrder(remembered, Build.MANUFACTURER)
         next = 0
         tryNextSource()
     }
@@ -114,6 +117,16 @@ class RecorderEngine(private val context: Context, private val listener: Listene
         h.postAtTime({ safe("probe") { sample() } }, probeToken, SystemClock.uptimeMillis() + RecordingLogic.PROBE_INTERVAL_MS)
     }
 
+    private fun pollPeakLater() {
+        h.postAtTime({ safe("peak") {
+            val r = recorder ?: return@safe
+            if (!probing && running) {
+                if (!paused) peak = maxOf(peak, runCatching { r.maxAmplitude }.getOrDefault(0))
+                pollPeakLater()
+            }
+        } }, peakToken, SystemClock.uptimeMillis() + 1_000L)
+    }
+
     private fun sample() {
         if (!probing) return
         val r = recorder ?: return
@@ -131,6 +144,9 @@ class RecorderEngine(private val context: Context, private val listener: Listene
         }
         if (!silent) runCatching { prefs().edit { putInt(prefKey(), source) } }
         CrashLog.nonFatal(context, "recording: using ${RecordingLogic.sourceName(source)}${if (silent) " (silent)" else ""}, helper=$helperOn", null)
+        peak = samples.drop(1).maxOrNull() ?: 0
+        CrashLog.nonFatal(context, "recording: probe peaks ${samples.joinToString(",")}", null)
+        pollPeakLater()
         when {
             silent -> listener.onHint(Hint.SILENT)
             RecordingLogic.isMicOnly(source) -> listener.onHint(Hint.MIC_ONLY)
@@ -192,6 +208,13 @@ class RecorderEngine(private val context: Context, private val listener: Listene
     private fun finish() {
         if (!running) return
         probing = false
+        h.removeCallbacksAndMessages(peakToken)
+        recorder?.let { r -> if (!paused) peak = maxOf(peak, runCatching { r.maxAmplitude }.getOrDefault(0)) }
+        if (peak <= RecordingLogic.SILENCE_THRESHOLD) {
+            // 1.4.1: the whole recording stayed silent: forget this source so the next call probes again.
+            runCatching { prefs().edit { remove(prefKey()) } }
+            CrashLog.nonFatal(context, "recording: ${RecordingLogic.sourceName(source)} stayed silent (peak $peak), forgotten", null)
+        }
         val stopped = releaseRecorder(stopFirst = true)
         val file = temp
         temp = null
