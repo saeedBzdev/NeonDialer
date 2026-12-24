@@ -2,10 +2,11 @@
 
 <img src="docs/logo.png" alt="Neon Dialer logo" width="128" height="128">
 
-# Neon Dialer · نئون تماس
+# NeonDialer — Phone & Dialer App for Android · نئون تماس
 
-**A liquid-glass phone & dialer app for Android**<br>
-**برنامهٔ تلفن و شماره‌گیر شیشه‌ای برای اندروید**
+**NeonDialer — Phone & Dialer App for Android**<br>
+**نئون تماس (NeonDialer) — برنامهٔ تلفن و شماره‌گیر اندروید**<br>
+🌐 [saeedbzdev.cv/neon-dialer](https://saeedbzdev.cv/neon-dialer/) · [saeedbzdev.github.io](https://saeedbzdev.github.io/)
 
 [![Version](https://img.shields.io/badge/version-1.3.5-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%28API%2024%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
@@ -23,7 +24,7 @@
 
 ## English
 
-**Neon Dialer** is a full phone app for Android that replaces your default dialer: incoming and outgoing calls, the in-call screen, recents, contacts and favorites, all in an iOS 26-style "liquid glass" design. It is fully native (Kotlin + Jetpack Compose), English by default (Persian, with RTL & Jalali dates, available) and available in 11 languages. No internet permission, no tracking.
+**NeonDialer — Phone & Dialer App for Android:** a full phone app for Android that replaces your default dialer: incoming and outgoing calls, the in-call screen, recents, contacts and favorites, all in an iOS 26-style "liquid glass" design. It is fully native (Kotlin + Jetpack Compose), English by default (Persian, with RTL & Jalali dates, available) and available in 11 languages. No internet permission, no tracking.
 
 ### ✨ Features
 
@@ -118,7 +119,7 @@ Bugs & ideas: [open an issue](https://github.com/saeedBzdev/NeonDialer/issues/ne
 
 ## فارسی
 
-**نئون تماس** یک برنامهٔ تلفن کامل برای اندروید است که جایگزین شماره‌گیر پیش‌فرض گوشی می‌شود: تماس‌های ورودی و خروجی، صفحهٔ تماس، تاریخچه، مخاطبین و علاقه‌مندی‌ها را با طراحی «شیشهٔ مایع» به سبک iOS 26 ارائه می‌دهد. کاملاً بومی و با Kotlin و Jetpack Compose ساخته شده، زبان پیش‌فرض آن انگلیسی است (فارسی، با راست‌به‌چپ و تاریخ شمسی، در دسترس است) و در مجموع به ۱۱ زبان در دسترس است. بدون دسترسی اینترنت و بدون هیچ‌گونه ردیابی.
+**نئون تماس (NeonDialer) — برنامهٔ تلفن و شماره‌گیر اندروید:** یک برنامهٔ تلفن کامل برای اندروید است که جایگزین شماره‌گیر پیش‌فرض گوشی می‌شود: تماس‌های ورودی و خروجی، صفحهٔ تماس، تاریخچه، مخاطبین و علاقه‌مندی‌ها را با طراحی «شیشهٔ مایع» به سبک iOS 26 ارائه می‌دهد. کاملاً بومی و با Kotlin و Jetpack Compose ساخته شده، زبان پیش‌فرض آن انگلیسی است (فارسی، با راست‌به‌چپ و تاریخ شمسی، در دسترس است) و در مجموع به ۱۱ زبان در دسترس است. بدون دسترسی اینترنت و بدون هیچ‌گونه ردیابی.
 
 ### ✨ امکانات
 
