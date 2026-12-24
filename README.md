@@ -8,7 +8,7 @@
 **نئون تماس (NeonDialer) — برنامهٔ تلفن و شماره‌گیر اندروید**<br>
 🌐 [saeedbzdev.cv/neon-dialer](https://saeedbzdev.cv/neon-dialer/) · [saeedbzdev.github.io](https://saeedbzdev.github.io/)
 
-[![Version](https://img.shields.io/badge/version-1.3.5-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.4.0-00e5ff?style=flat-square)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Android%207.0%2B%20%28API%2024%29-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/saeedBzdev/NeonDialer/releases/latest)
 [![Kotlin](https://img.shields.io/badge/Kotlin%20%2B%20Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://developer.android.com/compose)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff4081?style=flat-square)](LICENSE)
@@ -66,7 +66,7 @@
 
 ### ⬇️ Download
 
-Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.3.5.apk`).
+Get the latest APK from [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) (`NeonDialer-v1.4.0.apk`).
 
 **Requirements:** Android 7.0 (API 24) or newer. The APK is **universal** (all CPU architectures). Works without Google Play services (e.g. Huawei phones with HMS only). On Huawei (EMUI), Realme / OPPO (ColorOS / Realme UI) and similar phones, if the "set as default" request does not appear, set Neon Dialer in Settings › Default apps › Phone app, and allow it to ignore battery optimization / auto-launch so calls always show.
 
@@ -154,7 +154,7 @@ Bugs & ideas: [open an issue](https://github.com/saeedBzdev/NeonDialer/issues/ne
 
 ### ⬇️ دانلود
 
-آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.3.5.apk`) و نصب کنید.
+آخرین نسخه را از بخش [**Releases**](https://github.com/saeedBzdev/NeonDialer/releases/latest) دانلود کنید (`NeonDialer-v1.4.0.apk`) و نصب کنید.
 
 **پیش‌نیاز:** اندروید ۷٫۰ (API 24) یا بالاتر؛ بدون سرویس‌های گوگل هم کار می‌کند (مثلاً گوشی‌های هواوی). فایل APK **یونیورسال** است و روی همهٔ پردازنده‌ها نصب می‌شود.
 
