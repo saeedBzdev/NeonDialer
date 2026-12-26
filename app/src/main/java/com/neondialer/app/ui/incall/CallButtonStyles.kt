@@ -77,6 +77,7 @@ fun inCallStyleName(s: InCallButtonStyle, strings: com.neondialer.app.i18n.Strin
     InCallButtonStyle.HARMONY -> "HarmonyOS"
     InCallButtonStyle.NOTHING -> "Nothing"
     InCallButtonStyle.PREMIUM_GLASS -> strings.lbPremiumGlass
+    InCallButtonStyle.COLOROS -> "ColorOS 17"
 }
 
 /** Foreground, its inverse (icon on a selected button) and darkness of the current call palette. */
@@ -89,6 +90,7 @@ private fun callColors(): Triple<Color, Color, Boolean> {
 private val IosRed = Color(0xFFFF3B30)
 private val HarmonyRed = Color(0xFFF2423A)
 private val NothingRed = Color(0xFFD71921)
+private val ColorosRed = Color(0xFFEB3B2E)
 
 /**
  * The in-call control grid, drawn directly on the call background (no container panel) in one of
@@ -104,6 +106,7 @@ fun CallButtonGrid(style: InCallButtonStyle, buttons: List<CallBtnSpec>, small: 
         InCallButtonStyle.CLASSIC, InCallButtonStyle.IOS26, InCallButtonStyle.PREMIUM_GLASS -> if (small) 14.dp else 22.dp
         InCallButtonStyle.HARMONY -> if (small) 16.dp else 26.dp
         InCallButtonStyle.NOTHING -> if (small) 14.dp else 22.dp
+        InCallButtonStyle.COLOROS -> if (small) 16.dp else 24.dp
     }
     Column(modifier.widthIn(max = 420.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(rowGap)) {
         buttons.chunked(3).forEach { row ->
@@ -114,6 +117,7 @@ fun CallButtonGrid(style: InCallButtonStyle, buttons: List<CallBtnSpec>, small: 
                         InCallButtonStyle.HARMONY -> HarmonyButton(b, small)
                         InCallButtonStyle.NOTHING -> NothingButton(b, small)
                         InCallButtonStyle.PREMIUM_GLASS -> PremiumGlassButton(b, small, shape)
+                        InCallButtonStyle.COLOROS -> ColorosButton(b, small)
                     }
                 }
                 // keep a short last row aligned to the same columns
@@ -172,6 +176,18 @@ fun EndCallButton(style: InCallButtonStyle, small: Boolean, label: String, onCli
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
             }
+        }
+        // ColorOS 17: solid red core inside a slim light ring, soft shadow.
+        InCallButtonStyle.COLOROS -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
+            val fg = callColors().first
+            Box(
+                Modifier.fillMaxSize()
+                    .softShadow(CircleShape, ColorosRed.copy(alpha = 0.42f), blur = 16.dp, dy = 5.dp)
+                    .clip(CircleShape)
+                    .background(ColorosRed.copy(alpha = if (pressed) 0.88f else 1f))
+                    .border(2.dp, fg.copy(alpha = if (pressed) 0.85f else 0.55f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(32.dp)) }
         }
     }
 }
@@ -399,5 +415,46 @@ private fun ClassicButton(b: CallBtnSpec, size: Dp, labelW: Dp) {
             maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 6.dp),
         )
+    }
+}
+
+// ---------------------------------------------------------------- ColorOS 17: soft squircle glass
+
+private val ColorosKeyShape = RoundedCornerShape(30)
+
+/**
+ * ColorOS 17 in-call key: a large soft squircle with a frosted translucent fill and a bright
+ * top-to-bottom rim; selected keys fill solid with an inverse icon — clean, roomy, pastel.
+ */
+@Composable
+private fun ColorosButton(b: CallBtnSpec, small: Boolean) {
+    val (fg, inv, dark) = callColors()
+    val size = if (small) 64.dp else 74.dp
+    val w = if (small) 84.dp else 96.dp
+    Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
+        PressableCircle(b.onClick, b.label, size, enabled = b.enabled) { pressed ->
+            val fill = when {
+                b.selected -> Brush.verticalGradient(listOf(fg.copy(alpha = 0.96f), fg.copy(alpha = 0.82f)))
+                pressed -> Brush.verticalGradient(listOf(fg.copy(alpha = 0.22f), fg.copy(alpha = 0.10f)))
+                else -> Brush.verticalGradient(listOf(fg.copy(alpha = if (dark) 0.16f else 0.10f), fg.copy(alpha = if (dark) 0.09f else 0.05f)))
+            }
+            Box(
+                Modifier.fillMaxSize()
+                    .softShadow(ColorosKeyShape, Color.Black.copy(alpha = if (dark) 0.30f else 0.10f), blur = 15.dp, dy = 5.dp)
+                    .clip(ColorosKeyShape).background(fill)
+                    .border(1.dp, fg.copy(alpha = if (b.selected || pressed) 0.45f else 0.16f), ColorosKeyShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    b.icon, null, modifier = Modifier.size(size * 0.40f),
+                    tint = when {
+                        !b.enabled -> fg.copy(alpha = 0.35f)
+                        b.selected -> inv
+                        else -> fg
+                    },
+                )
+            }
+        }
+        ButtonLabel(b.label, b.enabled, w, fg.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium)
     }
 }

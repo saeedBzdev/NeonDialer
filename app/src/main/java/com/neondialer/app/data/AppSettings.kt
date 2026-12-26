@@ -57,7 +57,7 @@ enum class ButtonShape { ROUND, SQUIRCLE }
 enum class ButtonFill { GLASS, SOLID }
 
 /** Look of the in-call control buttons (original drawings inspired by each platform). */
-enum class InCallButtonStyle { IOS26, CLASSIC, HARMONY, NOTHING, PREMIUM_GLASS }
+enum class InCallButtonStyle { IOS26, CLASSIC, HARMONY, NOTHING, PREMIUM_GLASS, COLOROS }
 
 /**
  * Background of the Recents / Contacts / Favorites screens (2.0.3). [light]/[dark] are the colours

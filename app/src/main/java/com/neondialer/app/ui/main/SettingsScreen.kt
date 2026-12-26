@@ -1190,6 +1190,12 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
                 else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.12f))),
             ).border(1.2.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.25f), Color.White.copy(alpha = 0.85f))), CircleShape),
         )
+        InCallButtonStyle.COLOROS -> Box(
+            Modifier.size(20.dp).clip(RoundedCornerShape(30)).background(
+                if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.8f)))
+                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.12f))),
+            ).border(1.dp, Color.White.copy(alpha = if (selected) 0.9f else 0.45f), RoundedCornerShape(30)),
+        )
     }
 }
 
@@ -1199,6 +1205,7 @@ private fun MiniEndButton(style: InCallButtonStyle) {
         InCallButtonStyle.IOS26, InCallButtonStyle.CLASSIC, InCallButtonStyle.PREMIUM_GLASS -> Color(0xFFFF3B30)
         InCallButtonStyle.HARMONY -> Color(0xFFF2423A)
         InCallButtonStyle.NOTHING -> Color(0xFFD71921)
+        InCallButtonStyle.COLOROS -> Color(0xFFEB3B2E)
     }
     Box(Modifier.size(24.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) {
         Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(14.dp))
