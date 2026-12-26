@@ -528,7 +528,7 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium.copy(
                         brush = Brush.horizontalGradient(
                             listOf(fg().copy(alpha = 0.4f), fg(), fg().copy(alpha = 0.4f)),
-                            start = Offset(trackW * (shimmer * 1.8f - 0.6f), 0f), end = Offset(trackW * (shimmer * 1.8f - 0.1f), 0f),
+                            startX = trackW * (shimmer * 1.8f - 0.6f), endX = trackW * (shimmer * 1.8f - 0.1f),
                         ),
                     ),
                 )
@@ -545,7 +545,7 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
                                     else dx.animateTo(0f, spring(dampingRatio = 0.6f))
                                 }
                             },
-                        ) { ch, d -> ch.consume(); scope.launch { dx.snapTo((dx.value + d.x).coerceIn(-max, 0f)) } }
+                        ) { ch, d -> ch.consume(); scope.launch { dx.snapTo((dx.value + d).coerceIn(-max, 0f)) } }
                     },
                 contentAlignment = Alignment.Center,
             ) {
@@ -563,7 +563,7 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
                                     else ax.animateTo(0f, spring(dampingRatio = 0.6f))
                                 }
                             },
-                        ) { ch, d -> ch.consume(); scope.launch { ax.snapTo((ax.value + d.x).coerceIn(0f, max)) } }
+                        ) { ch, d -> ch.consume(); scope.launch { ax.snapTo((ax.value + d).coerceIn(0f, max)) } }
                     },
                 contentAlignment = Alignment.Center,
             ) {
