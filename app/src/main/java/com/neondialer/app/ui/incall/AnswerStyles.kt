@@ -107,6 +107,7 @@ fun AnswerControl(style: AnswerStyle, onAnswer: () -> Unit, onDecline: () -> Uni
         modifier.semantics {
             contentDescription = s.answer
             onClick(s.answer) { onAnswer(); true }
+            onClick(s.decline) { onDecline(); true }
         },
         contentAlignment = Alignment.Center,
     ) {
@@ -119,6 +120,7 @@ fun AnswerControl(style: AnswerStyle, onAnswer: () -> Unit, onDecline: () -> Uni
                 AnswerStyle.ASUS -> AsusTrack(onAnswer, onDecline)
                 AnswerStyle.HONOR -> HonorRing(onAnswer, onDecline)
                 AnswerStyle.NOTHING -> NothingSlide(onAnswer, onDecline)
+                AnswerStyle.COLOROS -> ColorosSlide(onAnswer, onDecline)
             }
         }
     }
@@ -480,6 +482,99 @@ private fun NothingSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     s.decline.uppercase(s.lang.locale), color = fg(), fontFamily = if (s.lang.arabicScript) null else FontFamily.Monospace,
                     fontSize = 13.sp, letterSpacing = 1.5.sp,
                 )
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ ColorOS 17: wide pill, two drag circles
+
+/**
+ * ColorOS 17-style incoming gesture: one wide translucent pill; drag the left red circle to the
+ * left to decline and the right green circle to the right to answer. A subtle shimmer runs over
+ * the hint text. The whole pill also exposes plain answer / decline clicks for accessibility
+ * (they are on the AnswerControl container semantics).
+ */
+@Composable
+private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
+    val s = LocalStrings.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val ax = remember { Animatable(0f) }
+    val dx = remember { Animatable(0f) }
+    var trackW by remember { mutableFloatStateOf(1f) }
+    val knob = 68.dp
+    val knobPx = with(density) { knob.toPx() }
+    val max = (trackW / 2f - knobPx).coerceAtLeast(1f)
+    val shimmer = pulse(2600)
+    val af = (ax.value / max).coerceIn(0f, 1f)
+    val df = ((-dx.value) / max).coerceIn(0f, 1f)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.widthIn(max = 380.dp).fillMaxWidth().height(knob + 16.dp)
+                .onSizeChanged { trackW = it.width.toFloat() }
+                .clip(RoundedCornerShape(50))
+                .background(Color.Black.copy(alpha = 0.24f + 0.22f * maxOf(af, df)))
+                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50)),
+            contentAlignment = Alignment.Center,
+        ) {
+            RtlText {
+                Text(
+                    s.slideToAnswer, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = knob + 14.dp)
+                        .alpha((1f - 1.6f * maxOf(af, df)).coerceIn(0f, 1f)),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        brush = Brush.horizontalGradient(
+                            listOf(fg().copy(alpha = 0.4f), fg(), fg().copy(alpha = 0.4f)),
+                            start = Offset(trackW * (shimmer * 1.8f - 0.6f), 0f), end = Offset(trackW * (shimmer * 1.8f - 0.1f), 0f),
+                        ),
+                    ),
+                )
+            }
+            // decline circle (drag left)
+            Box(
+                Modifier.align(Alignment.CenterStart).padding(8.dp).offset { IntOffset(dx.value.roundToInt(), 0) }
+                    .size(knob).clip(CircleShape).background(Red)
+                    .pointerInput(max) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                scope.launch {
+                                    if (dx.value < -max * 0.8f) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onDecline(); dx.snapTo(0f) }
+                                    else dx.animateTo(0f, spring(dampingRatio = 0.6f))
+                                }
+                            },
+                        ) { ch, d -> ch.consume(); scope.launch { dx.snapTo((dx.value + d.x).coerceIn(-max, 0f)) } }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.CallEnd, s.decline, tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+            // answer circle (drag right)
+            Box(
+                Modifier.align(Alignment.CenterEnd).padding(8.dp).offset { IntOffset(ax.value.roundToInt(), 0) }
+                    .size(knob).clip(CircleShape).background(Green)
+                    .pointerInput(max) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                scope.launch {
+                                    if (ax.value > max * 0.8f) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onAnswer(); ax.snapTo(0f) }
+                                    else ax.animateTo(0f, spring(dampingRatio = 0.6f))
+                                }
+                            },
+                        ) { ch, d -> ch.consume(); scope.launch { ax.snapTo((ax.value + d.x).coerceIn(0f, max)) } }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Call, s.answer, tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        RtlText {
+            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                Text(s.decline, color = fg().copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
+                Text(s.answer, color = fg().copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
             }
         }
     }

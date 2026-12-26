@@ -332,4 +332,16 @@
     <string name="delete_recording">حذف التسجيل</string>
     <string name="delete_recording_confirm">سيُحذف ملف التسجيل هذا من هاتفك، ولا يمكن التراجع عن ذلك.</string>
     <string name="recording_delete_failed">تعذّر حذف هذا التسجيل.</string>
+    <string name="filter_unknown">Filter unknown callers</string>
+    <string name="filter_unknown_sub">Show Unknown labels for unknown or private numbers</string>
+    <string name="hide_unknown">Hide unknown callers</string>
+    <string name="hide_unknown_sub">Hide unknown and private numbers from the Recents list</string>
+    <string name="unknown_caller">Unknown</string>
+    <string name="spam_hint">Spam?</string>
+    <string name="speed_dial">Speed dial</string>
+    <string name="speed_dial_sub">Long-press a key (2-9) on the keypad to assign a contact, then tap the key to call it.</string>
+    <string name="speed_dial_pick">Choose a contact for key</string>
+    <string name="speed_dial_none">Not assigned</string>
+    <string name="choose_contact">Choose a contact</string>
+    <string name="speed_dial_assigned">Speed dial set</string>
 </resources>

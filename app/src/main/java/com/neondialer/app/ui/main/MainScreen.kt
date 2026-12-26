@@ -339,7 +339,7 @@ private fun TabTopRow(
                 }
             }
             Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                if (recents && perm && hasCalls) RecentsFilter(state.missedOnly, { state.missedOnly = it }, pillH = 44.dp)
+                if (recents && perm && hasCalls) RecentsFilter(state.missedOnly, state.unknownOnly, { which -> state.missedOnly = which == 1; state.unknownOnly = which == 2 }, pillH = 44.dp)
             }
             val pill = RoundedCornerShape(50)
             Row(

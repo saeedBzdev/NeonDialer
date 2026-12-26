@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -76,10 +77,17 @@ fun KeypadScreen(state: DialerState, actions: DialerActions, modifier: Modifier 
     // key fires), so typing a digit no longer recomposes all twelve keys — only the display and links.
     val callbacks = remember(state, actions) {
         PadCallbacks(
-            onKey = { c -> actions.keyFeedback(c); state.number = state.number + c },
+            onKey = { c ->
+                actions.keyFeedback(c)
+                // 1.5.0 speed dial: an assigned digit 2-9 dials its contact when the pad is empty.
+                val sd = if (c in '2'..'9' && state.number.isEmpty()) actions.settings().speedDial[c] else null
+                if (sd != null) actions.call(sd.number) else state.number = state.number + c
+            },
             onLongKey = { k ->
                 if (k == '0') { actions.keyFeedback('+'); state.number = state.number + '+' }
                 else if (k == '1') actions.call("voicemail:")
+                // 1.5.0: long-press 2-9 assigns a speed-dial contact (picker sheet).
+                else if (k in '2'..'9') state.speedDialPick = k
             },
             onCall = { val n = state.number; if (n.isNotEmpty()) actions.call(n) },
             onBackspace = { actions.keyFeedback('<'); state.number = state.number.dropLast(1) },
@@ -153,9 +161,61 @@ fun KeypadScreen(state: DialerState, actions: DialerActions, modifier: Modifier 
                 showBackspace = number.isNotEmpty(),
                 labels = s.call to s.backspace,
                 cb = callbacks,
+                speedNames = settings.speedDial.mapValues { it.value.name },
             )
             Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
         }
+    }
+    SpeedDialPicker(state, settings, actions)
+}
+
+/**
+ * 1.5.0: the contact picker for a long-pressed keypad digit (2-9); choosing one stores the
+ * speed-dial assignment (Settings › Keypad › Speed dial manages / removes them).
+ */
+@Composable
+private fun SpeedDialPicker(state: DialerState, settings: com.neondialer.app.data.SettingsState, actions: DialerActions) {
+    val digit = state.speedDialPick ?: return
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    val withNumbers = remember(state.contacts) { state.contacts.filter { it.primaryNumber != null } }
+    com.neondialer.app.ui.components.GlassSheet(visible = true, onDismiss = { state.speedDialPick = null }) {
+        Text(
+            s.speedDialPick + " " + s.digits(digit.toString()),
+            style = MaterialTheme.typography.titleLarge, color = g.text, modifier = Modifier.padding(8.dp),
+        )
+        if (withNumbers.isEmpty()) {
+            Text(s.noContacts, style = MaterialTheme.typography.bodyMedium, color = g.textDim, modifier = Modifier.padding(16.dp))
+        } else {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
+            ) {
+                withNumbers.forEach { c ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                            .clickable(role = Role.Button, onClickLabel = c.name) {
+                                actions.updateSettings {
+                                    setSpeedDial(settings.speedDial + (digit to com.neondialer.app.data.SpeedDialEntry(c.id, c.name, c.primaryNumber ?: "")))
+                                }
+                                state.speedDialPick = null
+                                actions.toast(s.speedDialAssigned)
+                            }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Avatar(c.name, c.photoUri, 38.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(c.name, style = MaterialTheme.typography.titleSmall, color = g.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(PhoneFormat.format(c.primaryNumber ?: ""), style = MaterialTheme.typography.bodySmall, color = g.textDim, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 

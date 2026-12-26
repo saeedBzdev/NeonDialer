@@ -195,6 +195,7 @@ fun ContactsScreen(state: DialerState, actions: DialerActions, bottomPadding: Dp
 @Composable
 internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String, focusTick: Int = 0) {
     val g = LocalGlass.current
+    val s = LocalStrings.current
     // 1.2.2: focused when opened from a search button (focusTick > 0)
     val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.LaunchedEffect(focusTick) { if (focusTick > 0) runCatching { focus.requestFocus() } }
@@ -216,8 +217,9 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String
         }
         if (value.isNotEmpty()) {
             Icon(
-                Icons.Rounded.Close, null, tint = g.textDim,
-                modifier = Modifier.size(22.dp).clip(RoundedCornerShape(50)).clickable { onChange("") },
+                Icons.Rounded.Close, s.cancel, tint = g.textDim,
+                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(50))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = s.cancel) { onChange("") }.padding(8.dp),
             )
         }
     }

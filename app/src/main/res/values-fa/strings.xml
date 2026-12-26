@@ -332,4 +332,16 @@
     <string name="delete_recording">حذف ضبط</string>
     <string name="delete_recording_confirm">این فایل ضبط از گوشی حذف می‌شود و بازگردانی آن ممکن نیست.</string>
     <string name="recording_delete_failed">این ضبط حذف نشد.</string>
+    <string name="filter_unknown">فیلتر تماس‌های ناشناس</string>
+    <string name="filter_unknown_sub">برچسب ناشناس برای شماره‌های ناشناس یا خصوصی نشان داده می‌شود</string>
+    <string name="hide_unknown">پنهان‌کردن تماس‌های ناشناس</string>
+    <string name="hide_unknown_sub">شماره‌های ناشناس و خصوصی از فهرست تماس‌ها پنهان می‌شوند</string>
+    <string name="unknown_caller">ناشناس</string>
+    <string name="spam_hint">هرزنامه؟</string>
+    <string name="speed_dial">تماس سریع</string>
+    <string name="speed_dial_sub">با نگه‌داشتن یک کلید (۲ تا ۹) روی صفحه‌شمار، مخاطبی را انتخاب کنید و با لمس همان کلید به او زنگ بزنید.</string>
+    <string name="speed_dial_pick">انتخاب مخاطب برای کلید</string>
+    <string name="speed_dial_none">تعیین نشده</string>
+    <string name="choose_contact">انتخاب مخاطب</string>
+    <string name="speed_dial_assigned">تماس سریع تنظیم شد</string>
 </resources>

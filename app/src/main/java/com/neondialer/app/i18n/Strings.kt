@@ -340,6 +340,18 @@ class Strings(val lang: Lang, r: Resources) {
     val deleteRecording: String = r.getString(R.string.delete_recording)
     val deleteRecordingConfirm: String = r.getString(R.string.delete_recording_confirm)
     val recordingDeleteFailed: String = r.getString(R.string.recording_delete_failed)
+    val filterUnknown: String = r.getString(R.string.filter_unknown)
+    val filterUnknownSub: String = r.getString(R.string.filter_unknown_sub)
+    val hideUnknown: String = r.getString(R.string.hide_unknown)
+    val hideUnknownSub: String = r.getString(R.string.hide_unknown_sub)
+    val unknownCaller: String = r.getString(R.string.unknown_caller)
+    val spamHint: String = r.getString(R.string.spam_hint)
+    val speedDial: String = r.getString(R.string.speed_dial)
+    val speedDialSub: String = r.getString(R.string.speed_dial_sub)
+    val speedDialPick: String = r.getString(R.string.speed_dial_pick)
+    val speedDialNone: String = r.getString(R.string.speed_dial_none)
+    val chooseContact: String = r.getString(R.string.choose_contact)
+    val speedDialAssigned: String = r.getString(R.string.speed_dial_assigned)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */

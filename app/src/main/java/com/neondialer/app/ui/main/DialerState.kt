@@ -46,6 +46,10 @@ class DialerState {
     var message by mutableStateOf<String?>(null)
     var nowMs by mutableLongStateOf(System.currentTimeMillis())
     var missedOnly by mutableStateOf(false)
+    /** 1.5.0: the Recents "Unknown" filter chip (only unknown / private numbers). */
+    var unknownOnly by mutableStateOf(false)
+    /** 1.5.0: the keypad digit ('2'..'9') waiting for its speed-dial contact, null = closed. */
+    var speedDialPick by mutableStateOf<Char?>(null)
     var contactQuery by mutableStateOf("")
     /** 1.1.0: Recents search (name / number). */
     var recentsQuery by mutableStateOf("")

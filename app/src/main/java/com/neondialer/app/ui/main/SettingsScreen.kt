@@ -174,6 +174,7 @@ fun answerName(a: AnswerStyle) = when (a) {
     AnswerStyle.ASUS -> "ASUS"
     AnswerStyle.HONOR -> "Honor"
     AnswerStyle.NOTHING -> "Nothing"
+    AnswerStyle.COLOROS -> "ColorOS"
 }
 
 fun iconPreview(i: AppIcon): Int = when (i) {
@@ -581,11 +582,66 @@ private fun LazyListScope.keypadPage(settings: SettingsState, actions: DialerAct
             ToggleRow(Icons.AutoMirrored.Rounded.VolumeUp, s.keypadTone, settings.keypadTone) { actions.setTone(it) }
         }
     }
+    item { SpeedDialCard(settings, actions) }
+}
+
+/** 1.5.0: Speed dial — the 2-9 assignments made by long-pressing a keypad key; remove here. */
+@Composable
+private fun SpeedDialCard(settings: SettingsState, actions: DialerActions) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    Card {
+        CardTitle(Icons.Rounded.Dialpad, s.speedDial)
+        Text(s.speedDialSub, style = MaterialTheme.typography.bodySmall, color = g.textDim, modifier = Modifier.padding(bottom = 8.dp, start = 4.dp))
+        com.neondialer.app.data.SpeedDialJson.digits().forEach { d ->
+            val entry = settings.speedDial[d]
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.size(34.dp).clip(CircleShape).background(g.accent.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center,
+                ) { Text(s.digits(d.toString()), style = MaterialTheme.typography.titleMedium, color = g.accent) }
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    entry?.name ?: s.speedDialNone,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (entry != null) g.text else g.textDim,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (entry != null) {
+                    Text(
+                        s.delete, color = g.accent, style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.clip(RoundedCornerShape(50))
+                            .clickable(role = Role.Button, onClickLabel = s.delete) {
+                                actions.updateSettings { setSpeedDial(settings.speedDial - d) }
+                            }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                    )
+                }
+            }
+        }
+    }
 }
 
 // ================================================================= calls
 
 private fun LazyListScope.callsPage(settings: SettingsState, actions: DialerActions) {
+    item {
+        val s = LocalStrings.current
+        val g = LocalGlass.current
+        Card {
+            CardTitle(Icons.Rounded.Block, s.filterUnknown)
+            ToggleRow(Icons.Rounded.Info, s.filterUnknown, settings.filterUnknown, sub = s.filterUnknownSub) { v ->
+                actions.updateSettings { setFilterUnknown(v) }
+            }
+            ToggleRow(Icons.Rounded.Block, s.hideUnknown, settings.hideUnknown, sub = s.hideUnknownSub) { v ->
+                actions.updateSettings { setHideUnknown(v) }
+            }
+        }
+    }
     item {
         val s = LocalStrings.current
         val g = LocalGlass.current

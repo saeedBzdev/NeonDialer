@@ -50,7 +50,7 @@ enum class CallBg { MATTE, PHOTO, WALLPAPER }
 
 enum class IncomingStyle { FULL_SCREEN, BANNER }
 
-enum class AnswerStyle { IOS, PIXEL, HUAWEI, ASUS, HONOR, NOTHING }
+enum class AnswerStyle { IOS, PIXEL, HUAWEI, ASUS, HONOR, NOTHING, COLOROS }
 
 enum class ButtonShape { ROUND, SQUIRCLE }
 
@@ -90,6 +90,46 @@ enum class CallButton { MUTE, KEYPAD, AUDIO, HOLD, ADD_CALL, MERGE, MESSAGE }
  * except phones whose GPU driver streaks it, see BlurPolicy); OFF = never draw the live blur.
  */
 enum class GlassBlur { AUTO, OFF }
+
+/** One speed-dial assignment: the contact it dials (kept by value so the key works even before contacts load). */
+data class SpeedDialEntry(val contactId: Long, val name: String, val number: String)
+
+/** Speed dial persisted as a tiny JSON object {"2": {...}, ...} (org.json, no new dependency). */
+object SpeedDialJson {
+    private const val DIGITS = "23456789"
+
+    fun digits(): List<Char> = DIGITS.toList()
+
+    fun encode(map: Map<Char, SpeedDialEntry>): String {
+        val root = org.json.JSONObject()
+        map.forEach { (k, e) ->
+            root.put(
+                k.toString(),
+                org.json.JSONObject()
+                    .put("id", e.contactId)
+                    .put("name", e.name)
+                    .put("number", e.number),
+            )
+        }
+        return root.toString()
+    }
+
+    fun decode(raw: String?): Map<Char, SpeedDialEntry> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val root = org.json.JSONObject(raw)
+            val out = LinkedHashMap<Char, SpeedDialEntry>()
+            DIGITS.forEach { d ->
+                if (root.has(d.toString())) {
+                    val o = root.getJSONObject(d.toString())
+                    val number = o.optString("number")
+                    if (number.isNotBlank()) out[d] = SpeedDialEntry(o.optLong("id"), o.optString("name"), number)
+                }
+            }
+            out
+        }.getOrDefault(emptyMap())
+    }
+}
 
 /** Main-screen tabs, in the order of the default dock (like iOS: Favorites, Recents, Contacts, Keypad). */
 enum class Tab { FAVORITES, RECENTS, CONTACTS, KEYPAD }
@@ -165,6 +205,12 @@ data class SettingsState(
     val recordingNoticeShown: Boolean = false,
     /** 1.3.5: live backdrop blur of the glass surfaces (Auto = phone policy, Off = tint only). */
     val glassBlur: GlassBlur = GlassBlur.AUTO,
+    /** 1.5.0: label unknown / private numbers in Recents and allow filtering them out. */
+    val filterUnknown: Boolean = false,
+    /** 1.5.0: hide unknown / private numbers from the Recents list (display-only; never blocks). */
+    val hideUnknown: Boolean = false,
+    /** 1.5.0: speed dial, digit '2'..'9' -> the assigned contact (id, name, number). */
+    val speedDial: Map<Char, SpeedDialEntry> = emptyMap(),
 ) {
     val strings: Strings get() = Strings.of(lang)
 
@@ -300,6 +346,9 @@ class AppSettings private constructor(context: Context) {
             recordingTreeUri = p[stringPreferencesKey(K_REC_TREE)],
             recordingNoticeShown = p[booleanPreferencesKey(K_REC_NOTICE)] ?: d.recordingNoticeShown,
             glassBlur = p.enum(K_GLASS_BLUR, d.glassBlur),
+            filterUnknown = p[booleanPreferencesKey(K_FILTER_UNKNOWN)] ?: d.filterUnknown,
+            hideUnknown = p[booleanPreferencesKey(K_HIDE_UNKNOWN)] ?: d.hideUnknown,
+            speedDial = SpeedDialJson.decode(p[stringPreferencesKey(K_SPEED_DIAL)]),
         )
     }
 
@@ -372,6 +421,9 @@ class AppSettings private constructor(context: Context) {
     fun setRecordingNoticeShown() = set({ it.copy(recordingNoticeShown = true) }) { this[booleanPreferencesKey(K_REC_NOTICE)] = true }
     fun setGlassBlur(m: GlassBlur) = set({ it.copy(glassBlur = m) }) { str(K_GLASS_BLUR, m.name) }
     fun setBackgroundTipShown() = set({ it.copy(backgroundTipShown = true) }) { this[booleanPreferencesKey(K_BG_TIP)] = true }
+    fun setFilterUnknown(v: Boolean) = set({ it.copy(filterUnknown = v) }) { this[booleanPreferencesKey(K_FILTER_UNKNOWN)] = v }
+    fun setHideUnknown(v: Boolean) = set({ it.copy(hideUnknown = v) }) { this[booleanPreferencesKey(K_HIDE_UNKNOWN)] = v }
+    fun setSpeedDial(map: Map<Char, SpeedDialEntry>) = set({ it.copy(speedDial = map) }) { str(K_SPEED_DIAL, SpeedDialJson.encode(map)) }
 
     companion object {
         // v1 keys (migrated from SharedPreferences): lang, theme, keypad_vibration, keypad_tone, onboarded
@@ -419,6 +471,9 @@ class AppSettings private constructor(context: Context) {
         private const val K_REC_TREE = "record_tree_uri"
         private const val K_REC_NOTICE = "record_notice_shown"
         private const val K_GLASS_BLUR = "glass_blur"
+        private const val K_FILTER_UNKNOWN = "filter_unknown"
+        private const val K_HIDE_UNKNOWN = "hide_unknown"
+        private const val K_SPEED_DIAL = "speed_dial"
 
         @Volatile private var instance: AppSettings? = null
         fun get(context: Context): AppSettings =

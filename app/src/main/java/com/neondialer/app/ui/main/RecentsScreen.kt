@@ -65,6 +65,7 @@ import com.neondialer.app.ui.components.GlassPillButton
 import com.neondialer.app.ui.components.SectionHeader
 import com.neondialer.app.ui.theme.Avatar
 import com.neondialer.app.ui.theme.LocalGlass
+import com.neondialer.app.ui.theme.glass
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -73,7 +74,8 @@ import java.util.Locale
 /** 1.3.5: the last Recents list and its inputs (compared by identity), kept in [DialerState.recentsMemo]. */
 private class RecentsMemo(
     val calls: List<com.neondialer.app.logic.CallEntry>, val contacts: List<com.neondialer.app.data.Contact>,
-    val missedOnly: Boolean, val nowMs: Long, val query: String, val index: ContactIndex, val items: List<RecentItem>,
+    val missedOnly: Boolean, val unknownOnly: Boolean, val hideUnknown: Boolean, val nowMs: Long, val query: String,
+    val index: ContactIndex, val items: List<RecentItem>,
 )
 
 private sealed interface RecentItem {
@@ -92,6 +94,7 @@ fun RecentsScreen(
     val s = LocalStrings.current
     val settings = com.neondialer.app.ui.theme.LocalSettings.current
     val missedOnly = state.missedOnly
+    val unknownOnly = state.unknownOnly
     val query = state.recentsQuery
     // number -> contact, built once instead of a linear scan per row on every recomposition.
     // 1.3.5: the index and the flattened list are also memoized in the state (identity of their
@@ -102,23 +105,33 @@ fun RecentsScreen(
     val nowMs = state.nowMs
     val memo = state.recentsMemo as? RecentsMemo
     val (contactIndex, items) = memo?.takeIf {
-        it.calls === calls && it.contacts === contacts && it.missedOnly == missedOnly && it.nowMs == nowMs && it.query == query
+        it.calls === calls && it.contacts === contacts && it.missedOnly == missedOnly && it.unknownOnly == unknownOnly &&
+            it.hideUnknown == settings.hideUnknown && it.nowMs == nowMs && it.query == query
     }?.let { it.index to it.items } ?: run {
         val index = memo?.index?.takeIf { memo.contacts === contacts } ?: ContactIndex(contacts)
         val typed = if (missedOnly) calls.filter { it.type == CallType.MISSED } else calls
         // 1.1.0 search: contact / cached name or number, Persian & English digits alike
         val src = com.neondialer.app.logic.CallSearch.filter(typed, query) { n -> index.find(n)?.name }
+        // 1.5.0: unknown / private numbers (display-only filtering; never blocks a call)
+        val unknownOf: (com.neondialer.app.logic.CallEntry) -> Boolean = { c ->
+            com.neondialer.app.logic.SpamFilter.isUnknown(c.number, index.find(c.number), c.name)
+        }
+        val filtered = when {
+            unknownOnly -> src.filter { unknownOf(it) }
+            settings.hideUnknown -> src.filterNot { unknownOf(it) }
+            else -> src
+        }
         val list = buildList<RecentItem> {
             // 1.2.2: header key = its bucket (stable while new calls arrive); a bucket that repeats
             // (call log not in date order) gets a counter so keys stay unique
             val seen = HashMap<DayBucket, Int>()
-            CallGrouping.sections(src, nowMs).forEach { sec ->
+            CallGrouping.sections(filtered, nowMs).forEach { sec ->
                 val n = seen.merge(sec.bucket, 1, Int::plus) ?: 1
                 add(RecentItem.Header(sec.bucket, if (n == 1) "h_${sec.bucket}" else "h_${sec.bucket}_$n"))
                 sec.groups.forEachIndexed { i, g -> add(RecentItem.Row(g, i == 0, i == sec.groups.lastIndex)) }
             }
         }
-        state.recentsMemo = RecentsMemo(calls, contacts, missedOnly, nowMs, query, index, list)
+        state.recentsMemo = RecentsMemo(calls, contacts, missedOnly, unknownOnly, settings.hideUnknown, nowMs, query, index, list)
         index to list
     }
     // 1.3.5: call id -> its recordings, matched off the main thread once per load (see HomeActivity).
@@ -158,6 +171,8 @@ fun RecentsScreen(
                                 val playerKey = "r:" + g.key
                                 RecentRow(
                                     group = g, contact = contact,
+                                    unknown = com.neondialer.app.logic.SpamFilter.isUnknown(g.number, contact, g.name) && settings.filterUnknown,
+                                    spam = remember(g.number, calls, state.nowMs) { com.neondialer.app.logic.SpamFilter.isSpam(calls, g.number, state.nowMs) },
                                     recording = rec, playerOpen = rec != null && state.openPlayer == playerKey,
                                     onRecording = { state.openPlayer = if (state.openPlayer == playerKey) null else playerKey },
                                     onRecordingMissing = { u -> state.openPlayer = null; actions.recordingMissing(u) },
@@ -177,18 +192,25 @@ fun RecentsScreen(
                 }
             }
         }
-        // Floating, centred "All / Missed" pill with the same glass lens as the bottom dock.
-        if (showFilter) RecentsFilter(missedOnly, { state.missedOnly = it }, Modifier.align(Alignment.TopCenter).padding(top = topInset + 2.dp))
+        // Floating, centred "All / Missed / Unknown" pill with the same glass lens as the bottom dock.
+        if (showFilter) RecentsFilter(
+            missedOnly, unknownOnly,
+            { which -> state.missedOnly = which == 1; state.unknownOnly = which == 2 },
+            Modifier.align(Alignment.TopCenter).padding(top = topInset + 2.dp),
+        )
     }
 }
 
 @Composable
-fun RecentsFilter(missedOnly: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, preview: com.neondialer.app.ui.main.DockPreview? = null, pillH: androidx.compose.ui.unit.Dp = 40.dp) {
+fun RecentsFilter(
+    missedOnly: Boolean, unknownOnly: Boolean = false, onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier, preview: com.neondialer.app.ui.main.DockPreview? = null, pillH: androidx.compose.ui.unit.Dp = 40.dp,
+) {
     val s = LocalStrings.current
-    val labels = listOf(s.all, s.missed)
+    val labels = listOf(s.all, s.missed, s.unknownCaller)
     LiquidLensBar(
-        count = 2, selectedIndex = if (missedOnly) 1 else 0, onSelect = { onChange(it == 1) }, labels = labels,
-        modifier = modifier.widthIn(max = 228.dp).fillMaxWidth(), pillH = pillH, margin = 4.dp, preview = preview, tabRole = false,
+        count = 3, selectedIndex = if (unknownOnly) 2 else if (missedOnly) 1 else 0, onSelect = onSelect, labels = labels,
+        modifier = modifier.widthIn(max = 300.dp).fillMaxWidth(), pillH = pillH, margin = 4.dp, preview = preview, tabRole = false,
     ) { i, tint, bold ->
         Text(
             labels.getOrElse(i) { "" }, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -244,6 +266,7 @@ private fun RecentRow(
     recording: com.neondialer.app.recording.RecordingRef? = null, playerOpen: Boolean = false,
     onRecording: () -> Unit = {}, onRecordingMissing: (String) -> Unit = {},
     onRecordingDelete: (com.neondialer.app.recording.RecordingRef) -> Unit = {},
+    unknown: Boolean = false, spam: Boolean = false,
 ) {
     val s = LocalStrings.current
     val g = LocalGlass.current
@@ -272,6 +295,21 @@ private fun RecentRow(
                     }
                     if (group.count > 1) {
                         Text(" " + s.digits("(${group.count})"), style = MaterialTheme.typography.titleSmall, color = titleColor.copy(alpha = 0.8f), maxLines = 1)
+                    }
+                    // 1.5.0: display-only Unknown label and missed-call "Spam?" badge (never blocks).
+                    if (spam) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            s.spamHint, style = MaterialTheme.typography.labelSmall, color = g.red,
+                            modifier = Modifier.glass(RoundedCornerShape(50), blur = false).padding(horizontal = 6.dp, vertical = 1.dp), maxLines = 1,
+                        )
+                    }
+                    if (unknown) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            s.unknownCaller, style = MaterialTheme.typography.labelSmall, color = g.textDim,
+                            modifier = Modifier.glass(RoundedCornerShape(50), blur = false).padding(horizontal = 6.dp, vertical = 1.dp), maxLines = 1,
+                        )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

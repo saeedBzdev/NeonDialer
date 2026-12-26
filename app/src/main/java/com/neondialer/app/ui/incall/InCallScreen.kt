@@ -570,7 +570,12 @@ private fun IncomingContent(c: CallUi, actions: InCallActions) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(if (small) 24.dp else 56.dp))
-            CallerHeader(c, s.incomingCall, if (small) 104 else 136, statusColor = g.accent)
+            val avatar = when {
+                small -> 104
+                LocalSettings.current.answerStyle == com.neondialer.app.data.AnswerStyle.COLOROS -> 168
+                else -> 136
+            }
+            CallerHeader(c, s.incomingCall, avatar, statusColor = g.accent)
             Spacer(Modifier.weight(1f))
             Row(
                 Modifier.glass(RoundedCornerShape(50)).clickable(role = Role.Button) { showReplies = true }.padding(horizontal = 18.dp, vertical = 10.dp),
