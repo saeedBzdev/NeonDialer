@@ -344,4 +344,8 @@
     <string name="speed_dial_none">Not assigned</string>
     <string name="choose_contact">Choose a contact</string>
     <string name="speed_dial_assigned">Speed dial set</string>
+    <string name="profile_bio">bio</string>
+    <string name="last_seen_recently">Last seen recently</string>
+    <string name="profile_private">Private</string>
+    <string name="search_contacts_t9">Search name, number or T9 digits</string>
 </resources>

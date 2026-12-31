@@ -344,4 +344,8 @@
     <string name="speed_dial_none">Not assigned</string>
     <string name="choose_contact">Choose a contact</string>
     <string name="speed_dial_assigned">Speed dial set</string>
+    <string name="profile_bio">소개</string>
+    <string name="last_seen_recently">최근에 확인함</string>
+    <string name="profile_private">비공개</string>
+    <string name="search_contacts_t9">이름, 번호 또는 T9 숫자 검색</string>
 </resources>

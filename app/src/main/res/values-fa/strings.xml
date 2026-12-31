@@ -344,4 +344,8 @@
     <string name="speed_dial_none">تعیین نشده</string>
     <string name="choose_contact">انتخاب مخاطب</string>
     <string name="speed_dial_assigned">تماس سریع تنظیم شد</string>
+    <string name="profile_bio">درباره</string>
+    <string name="last_seen_recently">اخیراً دیده شده</string>
+    <string name="profile_private">خصوصی</string>
+    <string name="search_contacts_t9">جستجوی نام، شماره یا ارقام T9</string>
 </resources>

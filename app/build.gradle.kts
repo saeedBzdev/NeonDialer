@@ -60,7 +60,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "fa", "de", "ar", "hi", "zh-rCN", "ko", "fr", "ja", "ur", "ps")
+        localeFilters += listOf("en", "fa", "de", "ar", "hi", "zh-rCN", "ko", "fr", "ja", "ur", "ps", "tr")
     }
 
     // In-app language switch: keep every language in the base APK when shipped as an App Bundle.

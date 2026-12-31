@@ -1,0 +1,348 @@
+# key|Türkçe — standard Turkish translations (added 2026-12-31)
+appName|Neon Dialer
+tabKeypad|Tuş takımı
+tabRecents|Son aramalar
+tabContacts|Kişiler
+tabFavorites|Favoriler
+settings|Ayarlar
+onboardTitle|Neon Dialer'ı telefon uygulamanız yapın
+onboardBody|Android, arama yapma ve alma, arama ekranını gösterme ve SIM kartlarınızı yönetme yetkisini yalnızca varsayılan telefon uygulamasına verir.
+onboardPoint1|Cam arama ekranı ve gelen arama uyarıları
+onboardPoint2|Arama geçmişi, kişiler ve numara engelleme
+onboardPoint3|İnternet yok, izleme yok — her şey telefonunuzda kalır
+onboardSetDefault|Varsayılan yap
+onboardLater|Sonra
+notDefaultBanner|Neon Dialer henüz varsayılan telefon uygulamanız değil
+permissionsNeeded|Bunu göstermek için izin gerekiyor
+grant|İzin ver
+enterNumber|Bir numara girin
+paste|Yapıştır
+addToContacts|Kişilere ekle
+sendSms|SMS gönder
+call|Ara
+backspace|Sil
+voicemail|Sesli posta
+all|Tümü
+missed|Cevapsız
+today|Bugün
+yesterday|Dün
+thisWeek|Bu hafta
+older|Daha eski
+noRecents|Henüz arama yok
+privateNumber|Gizli numara
+incoming|Gelen
+outgoing|Giden
+missedCall|Cevapsız
+rejected|Reddedildi
+blockedCall|Engellendi
+callDetails|Arama ayrıntıları
+copyNumber|Numarayı kopyala
+copied|Numara kopyalandı
+blockNumber|Numarayı engelle
+unblockNumber|Engeli kaldır
+blocked|Numara engellendi
+unblocked|Numaranın engeli kaldırıldı
+blockFailed|Engelleme için Neon Dialer varsayılan telefon uygulaması olmalı
+deleteFromLog|Geçmişten sil
+clearCallLog|Arama geçmişini temizle
+clearCallLogConfirm|Tüm arama geçmişi temizlensin mi?
+cancel|İptal
+delete|Sil
+searchContacts|Kişilerde ara
+noContacts|Kişi bulunamadı
+favoritesHeader|Yıldızlı
+noFavorites|Henüz favori yok. Bir kişideki yıldıza dokunun.
+addFavorite|Favorilere ekle
+removeFavorite|Favorilerden kaldır
+newContact|Yeni kişi
+mobile|Cep
+home|Ev
+work|İş
+other|Diğer
+openContact|Kişiyi görüntüle
+numbers|numara
+dialing|Arıyor…
+incomingCall|Gelen arama
+active|Aramada
+onHold|Beklemede
+connecting|Bağlanıyor…
+callEnded|Arama sona erdi
+mute|Sessiz
+speaker|Hoparlör
+keypad|Tuş takımı
+hold|Beklet
+resume|Devam et
+addCall|Arama ekle
+merge|Birleştir
+swap|Değiştir
+audio|Ses
+endCall|Aramayı bitir
+answer|Yanıtla
+decline|Reddet
+replySms|SMS ile yanıtla
+swipeToAnswer|Yanıtlamak için yukarı kaydırın
+holdAndAnswer|Beklet ve yanıtla
+endAndAnswer|Bitir ve yanıtla
+conference|Konferans araması
+earpiece|Telefon
+bluetooth|Bluetooth
+wiredHeadset|Kulaklık
+audioRoute|Ses çıkışı
+hideKeypad|Tuş takımını gizle
+customReply|Kendi yanıtınızı yazın…
+send|Gönder
+chooseSim|SIM seç
+sim|SIM
+ongoingCall|Devam eden arama
+message|Mesaj
+language|Dil
+theme|Tema
+themeSystem|Sistem
+themeLight|Açık
+themeDark|Koyu
+keypadVibration|Tuş takımı titreşimi
+keypadTone|Tuş sesleri
+defaultPhoneApp|Varsayılan telefon uygulaması
+isDefault|Neon Dialer varsayılan
+makeDefault|Varsayılan yap
+blockedNumbers|Engellenen numaralar
+noBlocked|Engellenen numara yok
+about|Hakkında
+version|Sürüm
+maker|Geliştiren
+github|GitHub
+telegram|Telegram
+aboutBody|Sıvı cam bir telefon uygulaması. İnternet yok, reklam yok, izleme yok.
+fontCredit|Vazirmatn yazı tipi — SIL OFL 1.1
+callSettings|Sistem arama ayarları
+back|Geri
+noPermission|İzin reddedildi
+quickReply1|Şu an konuşamıyorum. Seni geri ararım.
+quickReply2|Toplantıdayım, bana yaz.
+quickReply3|Yoldayım, birazdan ararım.
+quickReply4|Bana mesaj atabilir misin?
+settingsDisplay|Görünüm
+displaySub|Tema, renkler, yazı tipi, tarihler
+keypadSub|Görünüm, sesler, titreşim
+settingsCalls|Aramalar
+callsSub|Gelen arama, yanıt stili, arka plan, düğmeler, flaş
+settingsGestures|Hareketler
+gesturesSub|Dokunma ve kaydırma işlemleri
+settingsNav|Alt çubuk
+navSub|Sekmeleri seçin ve sıralayın
+appIcon|Uygulama simgesi
+appIconHint|Başlatıcınızın yeni simgeyi göstermesi birkaç saniye sürebilir.
+background|Arka plan
+bgWhite|Beyaz
+bgBlack|Siyah
+surface|Yüzey
+matte|Mat
+frosted|Buzlu
+frostAmount|Bulanıklık / buz miktarı
+style|Stil
+styleNeon|Neon
+styleExpressive|Material You Expressive
+styleGlass|Sıvı Cam
+accentColor|Vurgu rengi
+dynamicColor|Duvar kağıdı renkleri
+fontSize|Yazı tipi boyutu
+small|Küçük
+medium|Orta
+large|Büyük
+customFont|Özel yazı tipi
+importFont|Yazı tipi içe aktar (.ttf / .otf)
+resetFont|Varsayılana sıfırla
+defaultFont|Varsayılan
+fontApplied|Yazı tipi uygulandı
+fontInvalid|Bu dosya kullanılabilir bir yazı tipi değil
+pageAnimations|iOS tarzı sayfa animasyonları
+calendar|Takvim
+jalali|Hicri Şemsi
+gregorian|Miladi
+showCallerInfo|Arayan bilgisini göster
+showCallerInfoSub|Numara, SIM ve telefon türü
+showSearchBar|Arama çubuğunu göster
+showNumbers|Telefon numaralarını göster
+search|Ara
+keypadSkin|Tuş takımı stili
+skinClassic|Neon cam
+incomingStyle|Gelen arama ekranı
+fullScreen|Tam ekran
+banner|Bildirim şeridi
+bannerHint|Telefonu kullanırken aramalar bildirim şeridi olarak görünür. Kilit ekranında her zaman tam ekran açılır.
+answerStyle|Yanıt stili
+livePreview|Canlı önizleme — hareketi deneyin
+answered|Yanıtlandı
+declined|Reddedildi
+slideToAnswer|yanıtlamak için kaydırın
+swipeDownDecline|Reddetmek için aşağı kaydırın
+swipeUp|Yukarı kaydırın
+dragSidesHint|Yanıtlamak için sağa, reddetmek için sola sürükleyin
+dragOutHint|Yanıtlamak için yukarı, reddetmek için aşağı sürükleyin
+callBackground|Arama içi arka plan
+bgPhoto|Kişi fotoğrafı
+bgWallpaper|Duvar kağıdı
+pickFromGallery|Galeriden seç
+blur|Bulanıklık
+wpAurora|Kutup ışığı
+wpWaves|Cam dalgaları
+wpSunset|Gün batımı
+wpOcean|Okyanus
+wpMint|Nane
+wpMidnight|Gece yarısı neon
+callButtons|Arama içi düğmeler
+callButtonsHint|En fazla 6 tane seçin ve sıralarını belirleyin
+buttonShape|Düğme şekli
+round|Yuvarlak
+squircle|Kare yuvarlak
+buttonStyle|Düğme stili
+glass|Cam
+solid|Dolu
+moveUp|Yukarı taşı
+moveDown|Aşağı taşı
+flashAlert|Flaş uyarısı
+flashAlertSub|Telefon çalarken kamera flaşını yakıp söndür
+noFlash|Bu telefonda kamera flaşı yok
+tapAction|Bir arama veya kişiye dokunma
+openProfile|Ayrıntıları aç
+swipeLeft|Sola kaydır
+swipeRight|Sağa kaydır
+actNone|Hiçbir şey
+actBlock|Engelle
+gesturesHint|Silme yalnızca arama geçmişinde çalışır; kişiler kaydırmayla asla silinmez.
+navTabs|Alt çubuktaki sekmeler
+navMin|En az 2 sekme görünür kalmalı
+iconGlassWhite|Cam beyaz
+iconNeon|Neon
+iconBubble|Balon
+iconMaterial|Material
+iconGlassBlack|Cam siyah
+iconSunset|Gün batımı
+iconDotMatrix|Nokta matrisi
+languageHint|Android'in uygulama dili ayarlarından da değiştirebilirsiniz.
+appearance|Görünüm
+dates|Tarihler
+lists|Listeler
+preview|Önizleme
+inCallButtonStyle|Arama içi düğme stili
+inCallButtonStyleHint|Arama ekranındaki düğmelerin görünümü
+defaultTab|Varsayılan sekme
+defaultTabHint|Uygulama bu sekmede açılır
+editContact|Kişiyi düzenle
+shareContact|Kişiyi paylaş
+deleteContact|Kişiyi sil
+deleteContactTitle|Kişi silinsin mi?
+deleteContactConfirm|Bu telefondan ve eşitlendiği hesaplardan kaldırılacak.
+contactDeleted|Kişi silindi
+contactDeleteFailed|Kişi silinemedi
+copyCrashLog|Son çökme kaydını kopyala
+crashLogSub|Geliştiriciye sorun bildirmek için
+noCrashLog|Kaydedilmiş bir çökme yok
+crashLogCopied|Çökme kaydı kopyalandı
+wallpaperFailed|Bu fotoğraf açılamadı, mat arka plan kullanıldı
+inCallStyleClassic|Klasik cam panel
+listBackground|Son aramalar ve Kişiler arka planı
+listBackgroundHint|Favoriler için de kullanılır
+lbDefault|Mat (varsayılan)
+lbLightGrey|Açık gri
+lbBeige|Sıcak bej
+lbMint|Nane
+lbSky|Gök mavisi
+lbLavender|Lavanta
+lbPink|Pembe
+lbGraphite|Koyu grafit
+lbAmoled|AMOLED siyahı
+lbPremiumGlass|Premium Cam
+keypadSize|Tuş takımı boyutu
+keypadFont|Tuş takımı yazı tipi
+kfAuto|Stil varsayılanı
+kfVazirmatn|Vazirmatn
+kfSystem|Sistem yazı tipi
+kfRounded|Yuvarlak
+kfThin|İnce
+kfMono|Eş aralıklı
+kfDot|Nokta matrisi
+kfCustom|İçe aktarılan yazı tipi
+kfCustomHint|Önce Görünüm › Özel yazı tipi'nden bir yazı tipi içe aktarın
+searchRecents|Son aramalarda ara
+noSearchResults|Sonuç yok
+defaultHintTitle|Varsayılan telefon uygulamasını ayarla
+defaultHintBody|Telefonunuz isteği göstermedi. Ayarlar'da Varsayılan uygulamalar › Telefon uygulaması bölümünü açın ve Neon Dialer'ı seçin. Seçenek gri görünüyorsa önce Uygulama bilgisi › ⋮ › Kısıtlı ayarlara izin ver yolunu izleyin.
+openSettings|Ayarları aç
+bgTipTitle|Arka plan ve otomatik başlatma
+bgTipBody|Bazı telefonlar (Huawei, Realme ve diğerleri) uygulamaları arka planda durdurur, bu yüzden gelen aramalar görünmeyebilir. Neon Dialer'ın pil iyileştirmesini yok saymasına ve otomatik başlamasına izin verin.
+bgTipBattery|Pil
+bgTipAutostart|Otomatik başlatma
+notNow|Şimdi değil
+actionUnavailable|Bu ayar telefonunuzda kullanılamıyor
+fsHintFsi|Tam ekran bildirimler kapalı, bu yüzden arama ekranı kilit ekranında açılamıyor. Neon Dialer için bunlara izin verin.
+fsHintOverlay|Telefonunuz başka uygulamaları kullanırken arama ekranını engelliyor. Neon Dialer için “Diğer uygulamaların üzerinde göster” seçeneğine izin verin (arka planda çalışırken açılır pencereler).
+deleteNumberHistory|Bu numaranın geçmişini sil
+viewFullHistory|Tüm geçmişi görüntüle
+callHistoryTitle|Arama geçmişi
+safeModeTitle|Neon Dialer beklenmedik şekilde kapandı
+safeModeBody|Hata bu telefona kaydedildi. Kopyalayıp geliştiriciye gönderin.
+safeModeContinue|Neon Dialer'ı aç
+callRecording|Arama kaydı
+callRecordingSub|Arama ekranına bir Kayıt düğmesi ekler. Çoğu telefonda yalnızca mikrofon kaydedilebilir; en iyi sonuç için hoparlörü kullanın.
+autoRecord|Tüm aramaları otomatik kaydet
+autoRecordSub|Arama bağlanır bağlanmaz kaydı başlatır
+recordingFolder|Kayıt klasörü
+chooseFolder|Klasör seç
+resetFolder|Varsayılana sıfırla
+defaultFolderTag|Varsayılan
+recordingNoticeTitle|Aramaları kaydetmeden önce
+recordingNoticeBody|Bulunduğunuz yerin yasalarına bağlı olarak bir aramayı kaydetmek için karşı tarafın onayı gerekebilir. Arama kaydını yasalara uygun kullanmaktan siz sorumlusunuz.
+iUnderstand|Anladım
+record|Kaydet
+stopRecording|Durdur
+recordingNow|Kaydediliyor
+recordingPaused|Kayıt duraklatıldı
+recordingSaved|Kayıt kaydedildi
+recordingFailed|Bu arama kaydedilemedi
+recordingNoMic|Arama kaydetmek için mikrofon izni gerekiyor
+recordingFolderLost|Seçilen klasör artık kullanılamıyor. Kayıtlar varsayılan Neon Dialer klasörüne kaydedilir.
+recordingMicHint|Mikrofon üzerinden kaydediliyor; karşı tarafın duyulması için hoparlörü açın
+recordingSilent|Bu telefonda kayıt cihazına arama sesi ulaşmıyor. Hoparlörü veya kayıt yardımcısını açın.
+improveRecording|Kayıt kalitesini artır (iki taraf)
+improveRecordingSub|Erişilebilirlik'te “Neon Dialer kayıt yardımcısı”nı açın. Android 10+ kullanan birçok telefonda bu, iki tarafın da daha net kaydedilmesini sağlar.
+statusEnabled|Etkin
+statusDisabled|Devre dışı
+recordingHelperName|Neon Dialer kayıt yardımcısı
+recordingHelperDesc|Android 10 ve üstünde Neon Dialer'ın telefon aramalarını daha net kaydetmesine yardımcı olur. Ekranınızda ne olduğunu okumaz, hiçbir işlem yapmaz ve hiçbir yere veri göndermez. Yalnızca bir aramayı kaydederken kullanılır ve istediğiniz zaman kapatabilirsiniz.
+recordingChannel|Arama kaydı
+glassBlur|Cam bulanıklığı
+glassBlurAuto|Otomatik
+glassBlurOff|Kapalı
+glassBlurHint|Kapalı olduğunda cam, canlı bulanıklık olmadan (yalnızca ton ve kenarlık) çizilir. Cam çubuklarda ince çizgiler veya titreme görünürse bunu kullanın. Hemen uygulanır.
+glassBlurDeviceOff|Bu telefonda Otomatik zaten camı canlı bulanıklık olmadan çiziyor.
+playRecording|Kaydı oynat
+pauseRecording|Duraklat
+recordingMissing|Kayıt bulunamadı; taşınmış veya silinmiş olabilir.
+recordingPlayFailed|Bu kayıt oynatılamıyor.
+videoCall|Görüntülü arama
+whatsApp|WhatsApp
+carrierVideoCall|Operatör görüntülü araması
+chooseVideoApp|Görüntülü arama:
+noVideoApps|Bu kişi için kullanılabilir bir görüntülü arama uygulaması yok.
+appCallFailed|Bu arama için uygulama açılamadı.
+deleteThisEntry|Bu kaydı sil
+deleteRecording|Kaydı sil
+deleteRecordingConfirm|Bu kayıt dosyası telefonunuzdan silinecek. Bu işlem geri alınamaz.
+recordingDeleteFailed|Bu kayıt silinemedi.
+filterUnknown|Bilinmeyen arayanları filtrele
+filterUnknownSub|Bilinmeyen veya gizli numaralar için Bilinmeyen etiketlerini göster
+hideUnknown|Bilinmeyen arayanları gizle
+hideUnknownSub|Bilinmeyen ve gizli numaraları Son aramalar listesinden gizle
+unknownCaller|Bilinmeyen
+spamHint|Spam mi?
+speedDial|Hızlı arama
+speedDialSub|Tuş takımında bir tuşa (2-9) uzun basarak kişi atayın, ardından aramak için tuşa dokunun.
+speedDialPick|Şu tuş için kişi seçin:
+speedDialNone|Atanmadı
+chooseContact|Bir kişi seçin
+speedDialAssigned|Hızlı arama ayarlandı
+profileBio|hakkında
+lastSeenRecently|Son görülme: yakın zamanda
+profilePrivate|Gizli
+searchContactsT9|Ad, numara veya T9 rakamlarıyla ara

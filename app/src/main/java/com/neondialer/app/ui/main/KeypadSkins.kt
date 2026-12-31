@@ -88,6 +88,7 @@ class PadCallbacks(
 fun SkinnedKeypad(
     skin: KeypadSkin,
     persian: Boolean,
+    turkish: Boolean = false,
     compact: Boolean,
     keySize: Dp,
     showBackspace: Boolean,
@@ -97,13 +98,13 @@ fun SkinnedKeypad(
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         when (skin) {
-            KeypadSkin.IOS -> IosPad(persian, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
-            KeypadSkin.PIXEL -> PixelPad(persian, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
-            KeypadSkin.HUAWEI -> HuaweiPad(persian, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
-            KeypadSkin.NOTHING -> NothingPad(persian, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
-            KeypadSkin.CLASSIC -> ClassicPad(persian, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
+            KeypadSkin.IOS -> IosPad(persian, turkish, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
+            KeypadSkin.PIXEL -> PixelPad(persian, turkish, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
+            KeypadSkin.HUAWEI -> HuaweiPad(persian, turkish, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
+            KeypadSkin.NOTHING -> NothingPad(persian, turkish, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
+            KeypadSkin.CLASSIC -> ClassicPad(persian, turkish, compact, keySize, showBackspace, labels, cb, speedNames = speedNames)
             // 1.1.0: iOS layout with Premium Glass keys (translucent 30 dp blur + bright rim)
-            KeypadSkin.PREMIUM_GLASS -> IosPad(persian, compact, keySize, showBackspace, labels, cb, premium = true, speedNames = speedNames)
+            KeypadSkin.PREMIUM_GLASS -> IosPad(persian, turkish, compact, keySize, showBackspace, labels, cb, premium = true, speedNames = speedNames)
         }
     }
 }
@@ -161,7 +162,7 @@ private fun Backspace(size: Dp, label: String, tint: Color, cb: PadCallbacks) {
 // ----------------------------------------------------------------- iOS
 
 @Composable
-private fun IosPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, premium: Boolean = false, speedNames: Map<Char, String> = emptyMap()) {
+private fun IosPad(persian: Boolean, turkish: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, premium: Boolean = false, speedNames: Map<Char, String> = emptyMap()) {
     val g = LocalGlass.current
     val size = keySize + 6.dp
     val hGap = if (compact) 22.dp else 28.dp
@@ -173,13 +174,13 @@ private fun IosPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Bo
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             KeyDigit(k, size, g.text, FontWeight.Normal, (size.value * 0.44f).sp, (size.value * 0.48f).sp, skinFamily = FontFamily.Default)
                             val sd = speedNames[k]
-                            val l = T9.lettersFor(k, persian)
+                            val l = T9.lettersFor(k, persian, turkish)
                             if (sd != null) SpeedName(sd, size * 0.8f, g.accent)
                             else if (k == '1') Icon(Icons.Rounded.Voicemail, null, tint = g.text, modifier = Modifier.size((size.value * 0.17f).dp))
                             else if (l.isNotEmpty()) Text(
                                 l, color = g.text, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-                                fontSize = (size.value * if (persian && k != '0') 0.12f else 0.125f).sp, lineHeight = (size.value * 0.16f).sp,
-                                letterSpacing = if (persian) 0.sp else 1.6.sp,
+                                fontSize = (size.value * when { persian && k != '0' -> 0.12f; turkish -> 0.098f; else -> 0.125f }).sp, lineHeight = (size.value * 0.16f).sp,
+                                letterSpacing = if (persian || turkish) 0.sp else 1.6.sp,
                             )
                         }
                     }
@@ -346,7 +347,7 @@ private fun CallKey(size: Dp, shape: Shape, fill: Color, tint: Color, label: Str
 // ----------------------------------------------------------------- Pixel
 
 @Composable
-private fun PixelPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
+private fun PixelPad(persian: Boolean, turkish: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
     val g = LocalGlass.current
     val keyH = keySize * 0.86f
     val fill = g.accent.copy(alpha = if (g.dark) 0.16f else 0.09f).compositeOn(if (g.dark) Color(0xFF1E1F23) else Color(0xFFF3F4F9))
@@ -363,11 +364,11 @@ private fun PixelPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             KeyDigit(k, keyH, g.text, FontWeight.Medium, (keyH.value * 0.4f).sp, (keyH.value * 0.44f).sp, skinFamily = FontFamily.Default)
                             val sd = speedNames[k]
-                            val l = if (k == '1') "" else T9.lettersFor(k, persian)
+                            val l = if (k == '1') "" else T9.lettersFor(k, persian, turkish)
                             if (sd != null) SpeedName(sd, keyH * 0.9f, g.accent)
                             else if (k == '1') Icon(Icons.Rounded.Voicemail, null, tint = g.textDim, modifier = Modifier.size((keyH.value * 0.18f).dp))
                             else Text(l.ifEmpty { " " }, color = g.textDim, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false,
-                                fontSize = (keyH.value * 0.14f).sp, lineHeight = (keyH.value * 0.18f).sp)
+                                fontSize = (keyH.value * if (turkish) 0.105f else 0.14f).sp, lineHeight = (keyH.value * 0.18f).sp)
                         }
                     }
                 }
@@ -394,7 +395,7 @@ private fun Color.compositeOn(bg: Color): Color {
 // ----------------------------------------------------------------- Huawei
 
 @Composable
-private fun HuaweiPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
+private fun HuaweiPad(persian: Boolean, turkish: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
     val g = LocalGlass.current
     val line = g.text.copy(alpha = 0.10f)
     val cellH = keySize * 0.92f
@@ -415,7 +416,7 @@ private fun HuaweiPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack:
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             KeyDigit(k, cellH, g.text, FontWeight.Light, (cellH.value * 0.42f).sp, (cellH.value * 0.46f).sp, skinFamily = FontFamily.Default)
-                            val l = T9.lettersFor(k, persian)
+                            val l = T9.lettersFor(k, persian, turkish)
                             if (speedNames[k] != null) {
                                 Spacer(Modifier.width(6.dp))
                                 SpeedName(speedNames[k]!!, keySize * 0.5f, g.accent)
@@ -424,7 +425,7 @@ private fun HuaweiPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack:
                                 Icon(Icons.Rounded.Voicemail, null, tint = g.textDim, modifier = Modifier.size(14.dp))
                             } else if (l.isNotEmpty()) {
                                 Spacer(Modifier.width(6.dp))
-                                Text(l, color = g.textDim, maxLines = 1, softWrap = false, fontSize = (cellH.value * 0.15f).sp)
+                                Text(l, color = g.textDim, maxLines = 1, softWrap = false, fontSize = (cellH.value * if (turkish) 0.115f else 0.15f).sp)
                             }
                         }
                     }
@@ -447,7 +448,7 @@ private fun HuaweiPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack:
 // ----------------------------------------------------------------- Nothing
 
 @Composable
-private fun NothingPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
+private fun NothingPad(persian: Boolean, turkish: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
     val g = LocalGlass.current
     val ink = if (g.dark) Color.White else Color.Black
     val size = keySize
@@ -461,12 +462,12 @@ private fun NothingPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack
                             KeyDigit(k, size, ink, FontWeight.Normal, (size.value * 0.42f).sp, (size.value * 0.46f).sp, skinFamily = FontFamily.Default, skinDot = true, accentIndex = if (k == '5') 17 else -1)
                             Spacer(Modifier.height(3.dp))
                             val sd = speedNames[k]
-                            val l = if (k == '1') "VM" else T9.lettersFor(k, persian)
+                            val l = if (k == '1') "VM" else T9.lettersFor(k, persian, turkish)
                             if (sd != null) SpeedName(sd, size * 0.8f, NothingRed)
                             else Text(
                                 l.ifEmpty { " " }, color = ink.copy(alpha = 0.6f), fontFamily = if (persian) null else FontFamily.Monospace,
-                                maxLines = 1, softWrap = false, fontSize = (size.value * 0.11f).sp, lineHeight = (size.value * 0.14f).sp,
-                                letterSpacing = if (persian) 0.sp else 1.sp,
+                                maxLines = 1, softWrap = false, fontSize = (size.value * if (turkish) 0.09f else 0.11f).sp, lineHeight = (size.value * 0.14f).sp,
+                                letterSpacing = if (persian || turkish) 0.sp else 1.sp,
                             )
                         }
                     }
@@ -486,7 +487,7 @@ private fun NothingPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack
 // ----------------------------------------------------------------- Neon glass (v1)
 
 @Composable
-private fun ClassicPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
+private fun ClassicPad(persian: Boolean, turkish: Boolean, compact: Boolean, keySize: Dp, showBack: Boolean, labels: Pair<String, String>, cb: PadCallbacks, speedNames: Map<Char, String> = emptyMap()) {
     val g = LocalGlass.current
     Column(
         Modifier.widthIn(max = 420.dp).glass(RoundedCornerShape(36.dp)).padding(horizontal = 14.dp, vertical = if (compact) 10.dp else 16.dp),
@@ -502,14 +503,14 @@ private fun ClassicPad(persian: Boolean, compact: Boolean, keySize: Dp, showBack
                                 k, keySize, g.text, FontWeight.Medium, (keySize.value * 0.4f).sp, (keySize.value * 0.46f).sp,
                                 style = MaterialTheme.typography.displayMedium,
                             )
-                            val letters = T9.lettersFor(k, persian)
+                            val letters = T9.lettersFor(k, persian, turkish)
                             when {
                                 speedNames[k] != null -> SpeedName(speedNames[k]!!, keySize * 0.8f, g.accent)
                                 k == '1' -> Icon(Icons.Rounded.Voicemail, null, tint = g.textDim, modifier = Modifier.size((keySize.value * 0.2f).dp))
                                 letters.isNotEmpty() -> Text(
                                     letters, color = g.textDim, maxLines = 1, softWrap = false,
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = (keySize.value * (if (persian) 0.115f else 0.13f)).sp,
+                                        fontSize = (keySize.value * (if (persian) 0.115f else if (turkish) 0.10f else 0.13f)).sp,
                                         lineHeight = (keySize.value * 0.17f).sp,
                                     ),
                                 )

@@ -104,6 +104,8 @@ interface DialerActions {
     fun openContact(contact: Contact) {}
     fun editContact(contact: Contact) {}
     fun shareContact(contact: Contact) {}
+    /** 1.6.0: shares plain text (the profile's Share button for a number that is not a contact). */
+    fun shareText(text: String) {}
     fun deleteContact(contact: Contact) {}
     fun copyCrashLog() {}
     fun hasCrashLog(): Boolean = false

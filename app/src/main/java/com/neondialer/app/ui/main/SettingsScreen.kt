@@ -526,7 +526,7 @@ private fun LazyListScope.keypadPage(settings: SettingsState, actions: DialerAct
                 contentAlignment = Alignment.Center,
             ) {
                 SkinnedKeypad(
-                    settings.keypadSkin, persian = s.lang.arabicScript, compact = true,
+                    settings.keypadSkin, persian = s.lang.arabicScript, turkish = s.lang == com.neondialer.app.i18n.Lang.TR, compact = true,
                     keySize = (58f * settings.keypadScale.coerceIn(0.8f, 1.12f)).dp, showBackspace = true,
                     labels = s.call to s.backspace, cb = PadCallbacks({}, {}, {}, {}, {}),
                 )

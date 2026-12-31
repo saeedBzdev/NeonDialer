@@ -1,21 +1,34 @@
 package com.neondialer.app.logic
 
 /**
- * T9 (ITU E.161) matching for Latin and Persian names.
- * Persian follows the E.161 Arabic layout extended with the Persian-only letters
- * (پ چ ژ گ ک ی) on the key of their base letter.
+ * T9 (ITU E.161) matching for Latin, Turkish, Persian, Arabic-script and other names.
+ *
+ * Latin letters use the standard E.161 keypad. Turkish letters sit on the key of their base
+ * letter (ç → 2, ğ/ı → 4, ö → 6, ş → 7, ü → 8) and every other accented Latin letter is
+ * folded to its base letter first (é → e, ñ → n, ł → l, ß → s …), so "Çağrı", "Işık" and
+ * "Gökçe" can be typed with plain digits. Persian follows the E.161 Arabic layout extended
+ * with the Persian-only letters (پ چ ژ گ ک ی) on the key of their base letter; the same table
+ * also covers Urdu/Arabic variants (ٹ ڈ ڑ ں ے ہ ھ) and Arabic-Indic digits.
  */
 object T9 {
 
     private val keyLetters: Map<Char, String> = mapOf(
-        '2' to "abcب پ ت ث ة",
-        '3' to "defا آ أ إ ء ئ ؤ",
-        '4' to "ghiس ش ص ض",
-        '5' to "jklد ذ ر ز ژ",
-        '6' to "mnoج چ ح خ",
-        '7' to "pqrsن ه و ی ي",
-        '8' to "tuvف ق ک ك گ ل م",
+        '2' to "abcçب پ ت ث ة ٹ ۃ",
+        '3' to "deféèêëا آ أ إ ء ئ ؤ",
+        '4' to "ghiğışس ش ص ض",
+        '5' to "jklد ذ ر ز ژ ڈ ڑ",
+        '6' to "mnoöج چ ح خ",
+        '7' to "pqrsşن ه و ی ي ى ہ ھ ے ں",
+        '8' to "tuvüف ق ک ك گ ل م",
         '9' to "wxyzط ظ ع غ",
+    )
+
+    /** Latin letters that Unicode NFD does not decompose to a plain a-z letter. */
+    private val foldedLatin: Map<Char, Char> = mapOf(
+        'ı' to 'i', 'İ' to 'i', 'i' to 'i', 'ß' to 's', 'ẞ' to 's', 'æ' to 'a', 'Æ' to 'a',
+        'ø' to 'o', 'Ø' to 'o', 'œ' to 'o', 'Œ' to 'o', 'ł' to 'l', 'Ł' to 'l', 'đ' to 'd',
+        'Đ' to 'd', 'ð' to 'd', 'Ð' to 'd', 'þ' to 't', 'Þ' to 't', 'ħ' to 'h', 'ŋ' to 'n',
+        'ſ' to 's',
     )
 
     private val charToDigit: Map<Char, Char> = buildMap {
@@ -24,12 +37,36 @@ object T9 {
         }
     }
 
+    /**
+     * The plain letter an accented / variant character stands for: NFD removes the marks
+     * (é → e, ñ → n, ā → a, Arabic harakat → dropped) and the remaining few special Latin
+     * letters are mapped by hand. Returns the lower-cased character itself when nothing better exists.
+     */
+    private fun fold(c: Char): Char {
+        val lower = c.lowercaseChar()
+        foldedLatin[lower]?.let { return it }
+        if (lower.code < 0x80) return lower
+        val nfd = java.text.Normalizer.normalize(lower.toString(), java.text.Normalizer.Form.NFD)
+        val base = nfd.firstOrNull { it.code < 0x80 && it in 'a'..'z' }
+        return base ?: lower
+    }
+
     /** Letters shown under each key, per language. */
-    fun lettersFor(digit: Char, persian: Boolean): String = when (digit) {
+    fun lettersFor(digit: Char, persian: Boolean, turkish: Boolean = false): String = when (digit) {
         '0' -> "+"
         '1' -> ""
-        else -> if (persian) persianLabel[digit].orEmpty() else latinLabel[digit].orEmpty()
+        else -> when {
+            persian -> persianLabel[digit].orEmpty()
+            turkish -> turkishLabel[digit].orEmpty()
+            else -> latinLabel[digit].orEmpty()
+        }
     }
+
+    /** Turkish Q-keyboard letters: the five extra letters follow the E.161 letters of their key. */
+    private val turkishLabel = mapOf(
+        '2' to "ABCÇ", '3' to "DEF", '4' to "GHIĞİ", '5' to "JKL",
+        '6' to "MNOÖ", '7' to "PQRSŞ", '8' to "TUVÜ", '9' to "WXYZ",
+    )
 
     private val latinLabel = mapOf(
         '2' to "ABC", '3' to "DEF", '4' to "GHI", '5' to "JKL",
@@ -42,10 +79,17 @@ object T9 {
     ).mapValues { it.value.replace(' ', '\u2009') }
 
     fun digitFor(c: Char): Char? {
+        // Fast paths (no allocation): the hot loop of every keystroke in the keypad and contacts search.
         if (c in '0'..'9') return c
+        charToDigit[c]?.let { return it }
+        if (c in 'A'..'Z') charToDigit[c.lowercaseChar()]?.let { return it }
         val p = PhoneFormat.toLatinDigits(c.toString()).firstOrNull() ?: c
         if (p in '0'..'9') return p
-        return charToDigit[c.lowercaseChar()]
+        val lower = p.lowercaseChar()
+        charToDigit[lower]?.let { return it }
+        val base = fold(p)
+        if (base != lower) charToDigit[base]?.let { return it }
+        return null
     }
 
     /** Converts each word of a name to its key sequence. Unknown characters are dropped. */

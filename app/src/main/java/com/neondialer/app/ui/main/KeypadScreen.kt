@@ -156,6 +156,7 @@ fun KeypadScreen(state: DialerState, actions: DialerActions, modifier: Modifier 
             SkinnedKeypad(
                 skin = settings.keypadSkin,
                 persian = s.lang.arabicScript,
+                turkish = s.lang == com.neondialer.app.i18n.Lang.TR,
                 compact = padCompact,
                 keySize = keySize,
                 showBackspace = number.isNotEmpty(),

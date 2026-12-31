@@ -145,59 +145,8 @@ private fun AppActionsRow(state: DialerState, actions: DialerActions, contact: C
 
 @Composable
 fun CallDetailsSheet(state: DialerState, actions: DialerActions) {
-    val group: CallGroup? = state.detailsGroup
-    val s = LocalStrings.current
-    val g = LocalGlass.current
-    GlassSheet(visible = group != null, onDismiss = { state.detailsGroup = null }) {
-        if (group != null) {
-            val contact = if (group.number.isBlank()) null else state.contactFor(group.number)
-            SheetHeader(contact?.name ?: group.name, group.number, contact?.photoUri ?: group.latest.photoUri)
-            if (group.number.isNotBlank()) {
-                ActionsRow(group.number, contact, actions, state, extra = {
-                    // 1.3.5: Video call / WhatsApp here too (the number resolved to its contact).
-                    if (!com.neondialer.app.logic.NumberHistory.isPrivate(group.number)) AppActionsRow(state, actions, contact, group.number)
-                }) { state.detailsGroup = null }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(s.callDetails, style = MaterialTheme.typography.titleSmall, color = g.textDim, modifier = Modifier.padding(horizontal = 8.dp))
-            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).glass(RoundedCornerShape(20.dp), blur = false).padding(vertical = 4.dp)) {
-                group.calls.forEach { c ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val tint = when {
-                            CallType.isMissedLike(c.type) -> g.red
-                            c.type == CallType.OUTGOING -> g.accent
-                            else -> g.green
-                        }
-                        Icon(typeIcon(c.type), null, tint = tint, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text(typeLabel(c.type, s), style = MaterialTheme.typography.bodyMedium, color = g.text, modifier = Modifier.weight(1f))
-                        if (c.durationSec > 0) {
-                            Text(s.digits(PhoneFormat.formatDuration(c.durationSec)), style = MaterialTheme.typography.bodySmall, color = g.textDim)
-                            Spacer(Modifier.width(12.dp))
-                        }
-                        Text(DateText.full(c.date, s, com.neondialer.app.ui.theme.LocalSettings.current.jalali), style = MaterialTheme.typography.bodySmall, color = g.textDim)
-                    }
-                }
-            }
-            // 1.3.0: every call with this number on its own glass sheet.
-            SheetRow(Icons.Rounded.History, s.viewFullHistory, {
-                state.historyCalls = com.neondialer.app.logic.NumberHistory.historyFor(group, emptyList())
-                state.historySims = emptyMap()
-                state.historyGroup = group
-                state.detailsGroup = null
-                actions.loadNumberHistory(group)
-            })
-            // 1.4.0: only this entry (the calls of the row you opened), the same as a row swipe.
-            SheetRow(Icons.Rounded.Delete, s.deleteThisEntry, {
-                actions.deleteCalls(group.calls.map { it.id }); state.detailsGroup = null
-            }, color = g.red)
-            // 1.3.0: deletes the number's whole history (all its calls), not only this entry.
-            val privateNumber = com.neondialer.app.logic.NumberHistory.isPrivate(group.number)
-            SheetRow(Icons.Rounded.DeleteForever, if (privateNumber) s.deleteFromLog else s.deleteNumberHistory, {
-                actions.deleteNumberHistory(group); state.detailsGroup = null
-            }, color = g.red)
-        }
-    }
+    // 1.6.0: the redesigned "Personalized Profiles" sheet (see ProfileSheet.kt).
+    CallProfileSheet(state, actions)
 }
 
 /**
@@ -295,63 +244,8 @@ fun NumberHistorySheet(state: DialerState, actions: DialerActions) {
 
 @Composable
 fun ContactDetailsSheet(state: DialerState, actions: DialerActions) {
-    val c: Contact? = state.detailsContact
-    val s = LocalStrings.current
-    val g = LocalGlass.current
-    GlassSheet(visible = c != null, onDismiss = { state.detailsContact = null }) {
-        if (c != null) {
-            // Re-read the live contact so the star reflects toggles.
-            val live = state.contacts.firstOrNull { it.id == c.id } ?: c
-            SheetHeader(live.name, null, live.photoUri)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                Row(
-                    Modifier.padding(top = 8.dp).clip(RoundedCornerShape(50)).clickable { actions.toggleStar(live) }.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(if (live.starred) Icons.Rounded.Star else Icons.Rounded.StarBorder, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (live.starred) s.removeFavorite else s.addFavorite, style = MaterialTheme.typography.labelLarge, color = g.text)
-                }
-            }
-            // 1.3.5: Video call (always the chooser sheet) and WhatsApp (opens the chat).
-            AppActionsRow(state, actions, live, null)
-            live.phones.forEach { p ->
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).glass(RoundedCornerShape(20.dp), blur = false)
-                        .clickable { actions.call(p.number); state.detailsContact = null }.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        NumberText(p.number, MaterialTheme.typography.titleMedium, g.text)
-                        Text(phoneTypeLabel(p.type, p.label, s), style = MaterialTheme.typography.bodySmall, color = g.textDim)
-                    }
-                    Icon(
-                        Icons.Rounded.Sms, s.message, tint = g.text,
-                        modifier = Modifier.size(40.dp).clip(CircleShape).clickable { actions.sms(p.number) }.padding(9.dp),
-                    )
-                    Icon(
-                        Icons.Rounded.ContentCopy, s.copyNumber, tint = g.text,
-                        modifier = Modifier.size(40.dp).clip(CircleShape).clickable { actions.copy(p.number) }.padding(10.dp),
-                    )
-                    Box(
-                        Modifier.size(40.dp).glass(CircleShape, tint = g.green.copy(alpha = 0.92f), blur = false),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Rounded.Call, s.call, tint = Color.White, modifier = Modifier.size(20.dp)) }
-                }
-            }
-            SheetRow(Icons.AutoMirrored.Rounded.OpenInNew, s.openContact, { actions.openContact(live) })
-            SheetRow(Icons.Rounded.Edit, s.editContact, { actions.editContact(live) })
-            SheetRow(Icons.Rounded.Share, s.shareContact, { actions.shareContact(live) })
-            live.primaryNumber?.let { n ->
-                val blocked = state.isBlocked(n)
-                SheetRow(Icons.Rounded.Block, if (blocked) s.unblockNumber else s.blockNumber, {
-                    if (blocked) actions.unblock(n) else actions.block(n)
-                }, color = if (blocked) null else g.red)
-            }
-            SheetRow(Icons.Rounded.DeleteForever, s.deleteContact, { state.confirmDeleteContact = live }, color = g.red)
-        }
-    }
-    DeleteContactDialog(state, actions)
+    // 1.6.0: the redesigned "Personalized Profiles" sheet (see ProfileSheet.kt).
+    ContactProfileSheet(state, actions)
 }
 
 /** "Delete contact?" confirmation; the delete itself asks for WRITE_CONTACTS when needed. */

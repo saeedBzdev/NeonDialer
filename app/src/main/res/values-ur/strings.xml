@@ -344,4 +344,8 @@
     <string name="speed_dial_none">Not assigned</string>
     <string name="choose_contact">Choose a contact</string>
     <string name="speed_dial_assigned">Speed dial set</string>
+    <string name="profile_bio">تعارف</string>
+    <string name="last_seen_recently">حال ہی میں دیکھا گیا</string>
+    <string name="profile_private">نجی</string>
+    <string name="search_contacts_t9">نام، نمبر یا T9 ہندسوں سے تلاش کریں</string>
 </resources>

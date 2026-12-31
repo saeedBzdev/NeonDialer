@@ -344,4 +344,8 @@
     <string name="speed_dial_none">Not assigned</string>
     <string name="choose_contact">Choose a contact</string>
     <string name="speed_dial_assigned">Speed dial set</string>
+    <string name="profile_bio">简介</string>
+    <string name="last_seen_recently">最近上线</string>
+    <string name="profile_private">私密</string>
+    <string name="search_contacts_t9">搜索姓名、号码或 T9 数字</string>
 </resources>
