@@ -490,10 +490,12 @@ private fun NothingSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
 // ------------------------------------------------------------------ ColorOS 17: wide pill, two drag circles
 
 /**
- * ColorOS 17-style incoming gesture: one wide translucent pill; drag the left red circle to the
- * left to decline and the right green circle to the right to answer. A subtle shimmer runs over
- * the hint text. The whole pill also exposes plain answer / decline clicks for accessibility
- * (they are on the AnswerControl container semantics).
+ * ColorOS 17-style incoming gesture: one wide translucent pill with two drag circles. The green
+ * answer circle sits on the left and must be dragged to the right; the red decline circle sits on
+ * the right and must be dragged to the left (the same physical direction on every phone, also in
+ * RTL layouts: [AnswerControl] locks the gesture geometry to LTR). A subtle shimmer runs over the
+ * hint text. The whole pill also exposes plain answer / decline clicks for accessibility (they are
+ * on the AnswerControl container semantics).
  */
 @Composable
 private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
@@ -501,8 +503,8 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    val ax = remember { Animatable(0f) }
-    val dx = remember { Animatable(0f) }
+    val ax = remember { Animatable(0f) }   // answer knob: 0 (left edge) -> +max (drag right)
+    val dx = remember { Animatable(0f) }   // decline knob: 0 (right edge) -> -max (drag left)
     var trackW by remember { mutableFloatStateOf(1f) }
     val knob = 68.dp
     val knobPx = with(density) { knob.toPx() }
@@ -510,12 +512,13 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
     val shimmer = pulse(2600)
     val af = (ax.value / max).coerceIn(0f, 1f)
     val df = ((-dx.value) / max).coerceIn(0f, 1f)
+    val drag = maxOf(af, df)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.widthIn(max = 380.dp).fillMaxWidth().height(knob + 16.dp)
                 .onSizeChanged { trackW = it.width.toFloat() }
                 .clip(RoundedCornerShape(50))
-                .background(Color.Black.copy(alpha = 0.24f + 0.22f * maxOf(af, df)))
+                .background(Color.Black.copy(alpha = 0.24f + 0.22f * drag))
                 .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50)),
             contentAlignment = Alignment.Center,
         ) {
@@ -524,7 +527,7 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     s.slideToAnswer, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = knob + 14.dp)
-                        .alpha((1f - 1.6f * maxOf(af, df)).coerceIn(0f, 1f)),
+                        .alpha((1f - 1.6f * drag).coerceIn(0f, 1f)),
                     style = MaterialTheme.typography.titleMedium.copy(
                         brush = Brush.horizontalGradient(
                             listOf(fg().copy(alpha = 0.4f), fg(), fg().copy(alpha = 0.4f)),
@@ -533,28 +536,11 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     ),
                 )
             }
-            // decline circle (drag left)
+            // answer circle on the left: drag it to the right to answer
             Box(
-                Modifier.align(Alignment.CenterStart).padding(8.dp).offset { IntOffset(dx.value.roundToInt(), 0) }
-                    .size(knob).clip(CircleShape).background(Red)
-                    .pointerInput(max) {
-                        detectHorizontalDragGestures(
-                            onDragEnd = {
-                                scope.launch {
-                                    if (dx.value < -max * 0.8f) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onDecline(); dx.snapTo(0f) }
-                                    else dx.animateTo(0f, spring(dampingRatio = 0.6f))
-                                }
-                            },
-                        ) { ch, d -> ch.consume(); scope.launch { dx.snapTo((dx.value + d).coerceIn(-max, 0f)) } }
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.CallEnd, s.decline, tint = Color.White, modifier = Modifier.size(30.dp))
-            }
-            // answer circle (drag right)
-            Box(
-                Modifier.align(Alignment.CenterEnd).padding(8.dp).offset { IntOffset(ax.value.roundToInt(), 0) }
+                Modifier.align(Alignment.CenterStart).padding(8.dp).offset { IntOffset(ax.value.roundToInt(), 0) }
                     .size(knob).clip(CircleShape).background(Green)
+                    .semantics { contentDescription = s.answer }
                     .pointerInput(max) {
                         detectHorizontalDragGestures(
                             onDragEnd = {
@@ -567,15 +553,36 @@ private fun ColorosSlide(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Call, s.answer, tint = Color.White, modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.Call, null, tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+            // decline circle on the right: drag it to the left to decline
+            Box(
+                Modifier.align(Alignment.CenterEnd).padding(8.dp).offset { IntOffset(dx.value.roundToInt(), 0) }
+                    .size(knob).clip(CircleShape).background(Red)
+                    .semantics { contentDescription = s.decline }
+                    .pointerInput(max) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                scope.launch {
+                                    if (dx.value < -max * 0.8f) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onDecline(); dx.snapTo(0f) }
+                                    else dx.animateTo(0f, spring(dampingRatio = 0.6f))
+                                }
+                            },
+                        ) { ch, d -> ch.consume(); scope.launch { dx.snapTo((dx.value + d).coerceIn(-max, 0f)) } }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(30.dp))
             }
         }
         Spacer(Modifier.height(10.dp))
-        RtlText {
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                Text(s.decline, color = fg().copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
-                Text(s.answer, color = fg().copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
-            }
+        // labels sit under their circles: answer (left), decline (right) — same side as the knobs
+        Row(
+            Modifier.widthIn(max = 380.dp).fillMaxWidth().padding(horizontal = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(s.answer, color = fg().copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
+            Text(s.decline, color = fg().copy(alpha = 0.75f), style = MaterialTheme.typography.labelMedium)
         }
     }
 }

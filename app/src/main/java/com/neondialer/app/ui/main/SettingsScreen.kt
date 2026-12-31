@@ -88,6 +88,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1190,11 +1191,15 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
                 else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.12f))),
             ).border(1.2.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.25f), Color.White.copy(alpha = 0.85f))), CircleShape),
         )
+        // ColorOS 17: round, clearer Premium Glass disc with a bright refracted rim (same as the call screen).
         InCallButtonStyle.COLOROS -> Box(
-            Modifier.size(20.dp).clip(RoundedCornerShape(30)).background(
-                if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.8f)))
-                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.12f))),
-            ).border(1.dp, Color.White.copy(alpha = if (selected) 0.9f else 0.45f), RoundedCornerShape(30)),
+            m.background(
+                if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.86f)))
+                else Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f)),
+                    center = Offset(6f, 6f), radius = 22f,
+                ),
+            ).border(0.9.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.75f))), CircleShape),
         )
     }
 }
