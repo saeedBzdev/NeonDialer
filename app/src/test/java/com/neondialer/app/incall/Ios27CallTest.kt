@@ -2,11 +2,15 @@ package com.neondialer.app.incall
 
 import android.telecom.Call
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.neondialer.app.data.CallBg
@@ -24,6 +28,7 @@ import com.neondialer.app.ui.incall.NoopInCallActions
 import com.neondialer.app.ui.theme.LocalAnimate
 import com.neondialer.app.ui.theme.NeonTheme
 import com.neondialer.app.ui.theme.Wallpapers
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -90,15 +95,25 @@ class Ios27CallTest {
         val img = compose.onRoot().captureToImage()
         val px = img.toPixelMap()
         assertTrue(px.width > 100 && px.height > 100)
-        // End disc: flat matte red (#CB1D20) in the centre column, second row - scan the centre
-        // column of the lower half for an opaque red pixel block.
-        var redRun = 0
-        val cx = px.width / 2
-        for (y in (px.height * 0.55f).toInt()..(px.height * 0.95f).toInt()) {
-            val c = px[cx, y]
-            if (c.red > 0.70f && c.green < 0.22f && c.blue < 0.22f) redRun++
+        // --- End disc: flat matte red (#CB1D20), same diameter as the glass discs, centred in row 2.
+        // Semantics first: the End label sits in the same row as the 4th/5th controls (row 2) and
+        // below the first row's labels, and its column is the horizontal centre of the screen.
+        fun boxOf(text: String) = compose.onAllNodesWithText(text).fetchSemanticsNodes().first().boundsInRoot
+        val endBox = boxOf(s.endLabel)
+        val row2Box = boxOf(s.hold)
+        val row1Box = boxOf(s.mute)
+        assertTrue("End label y=${endBox.top} should sit in row 2 like hold y=${row2Box.top}", abs(endBox.top - row2Box.top) < px.height * 0.05f)
+        assertTrue("End label y=${endBox.top} should be well below row 1 (mute y=${row1Box.top})", endBox.top - row1Box.top > px.height * 0.06f)
+        assertTrue("End column centre x=${endBox.center.x} should be the screen centre ${px.width / 2f}", abs(endBox.center.x - px.width / 2f) < px.width * 0.03f)
+        // ...then the pixels: count the red disc just above the End label.
+        fun isEndRed(c: Color) = c.red > 0.70f && c.green < 0.24f && c.blue < 0.24f
+        var red = 0
+        val yTop = endBox.top.toInt().coerceAtMost(px.height)
+        val yFrom = (yTop - px.height * 0.22f).toInt().coerceAtLeast(0)
+        for (x in (px.width * 0.34f).toInt()..(px.width * 0.66f).toInt()) {
+            for (y in yFrom until yTop) { if (isEndRed(px[x, y])) red++ }
         }
-        assertTrue("expected the red End disc on the centre column of row 2, found $redRun red px", redRun > px.height * 0.02f)
+        assertTrue("expected the red End disc above its label (centre column, row 2); found $red red px in the column", red > px.height * 0.8f)
         if (settings.callBg == CallBg.WALLPAPER) {
             // the default backdrop is the warm brown iOS 27 wallpaper: red > blue near the top,
             // and bright enough that the photo scrim (which darkens heavily) is not applied
@@ -156,7 +171,10 @@ class Ios27CallTest {
         assertTrue("default grid should show a More disc", has(s.more))
         assertTrue("add call belongs to the More sheet by default", !has(s.addCall))
         assertTrue("merge belongs to the More sheet by default", !has(s.merge))
-        compose.onNodeWithText(s.more).performClick()
+        // the disc's click action carries the button label; the Text below it is not clickable
+        compose.onNode(SemanticsMatcher("click label = ${s.more}") { node ->
+            node.config.getOrNull(SemanticsActions.OnClick)?.label == s.more
+        }).performClick()
         compose.waitForIdle()
         assertTrue("More should reveal add call", has(s.addCall))
         assertTrue("More should reveal merge", has(s.merge))
