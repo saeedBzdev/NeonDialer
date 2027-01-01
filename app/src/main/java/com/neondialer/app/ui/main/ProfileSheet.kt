@@ -14,7 +14,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -58,6 +57,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -70,23 +71,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.neondialer.app.compat.glassSource
 import com.neondialer.app.data.Contact
 import com.neondialer.app.i18n.LocalStrings
 import com.neondialer.app.logic.CallType
 import com.neondialer.app.logic.PhoneFormat
-import com.neondialer.app.ui.components.SheetRow
 import com.neondialer.app.ui.theme.Avatar
 import com.neondialer.app.ui.theme.GlassColors
 import com.neondialer.app.ui.theme.LocalFlatGlass
@@ -94,9 +89,7 @@ import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.LocalHazeState
 import com.neondialer.app.ui.theme.glass
 import com.neondialer.app.ui.theme.liquidRim
-import com.neondialer.app.ui.theme.onTint
 import com.neondialer.app.ui.theme.softShadow
-import dev.chrisbanes.haze.rememberHazeState
 
 /**
  * 1.6.0 "Personalized Profiles": the contact / number profile from the new design — a warm,
@@ -105,9 +98,12 @@ import dev.chrisbanes.haze.rememberHazeState
  * (Message, Call, Video call, Private) and a translucent bio card. The call details card and
  * the history / delete rows continue below the bio, so nothing the old sheets offered is lost.
  *
- * Real backdrop blur: the sheet records its own warm backdrop as a Haze source and every glass
- * element inside (top bar, capsules, cards) blurs THAT backdrop with the app's Haze pipeline
- * (and falls back to tint-only glass where live blur is unavailable, like the rest of the app).
+ * The warm backdrop is painted by the sheet itself (soft radial colour clouds + dot grain), so it
+ * is already "out of focus" and the glass pieces on top are translucent tint + sheen + rim over it.
+ * No Haze source/effect lives inside the sheet: Haze 2.2 refuses a blur node that draws inside its
+ * own source ("Modifier.hazeEffect nodes cannot draw an ancestor Modifier.hazeSource"), which
+ * crashed the profile on phones with live blur. Keeping the sheet self-contained also means its
+ * scroll never re-blurs a screen-sized layer.
  */
 @Composable
 fun ProfileSheet(
@@ -134,7 +130,6 @@ fun ProfileSheet(
         ) {
             BoxWithConstraints(Modifier.fillMaxWidth().statusBarsPadding(), contentAlignment = Alignment.BottomCenter) {
                 val maxH = (maxHeight - 8.dp).coerceAtLeast(240.dp)
-                val haze = rememberHazeState()
                 val shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp, bottomStart = 34.dp, bottomEnd = 34.dp)
                 Box(
                     Modifier.widthIn(max = 560.dp).fillMaxWidth()
@@ -143,10 +138,9 @@ fun ProfileSheet(
                         .softShadow(shape, g.shadow, blur = 28.dp, dy = 12.dp)
                         .clip(shape),
                 ) {
-                    // Warm backdrop = Haze source for everything glass inside the profile.
+                    // Warm backdrop: pre-softened colour clouds drawn by the sheet itself.
                     Box(
                         Modifier.matchParentSize()
-                            .glassSource(haze, zIndex = 0f)
                             .drawWithCache {
                                 val dots = dotTile()
                                 val base = Brush.verticalGradient(profileBase(g))
@@ -167,7 +161,9 @@ fun ProfileSheet(
                                 }
                             },
                     )
-                    CompositionLocalProvider(LocalHazeState provides haze, LocalFlatGlass provides false) {
+                    // Self-contained glass: no Haze state flows into the sheet (see the class comment),
+                    // and anything glass nested in the content stays flat/translucent.
+                    CompositionLocalProvider(LocalHazeState provides null, LocalFlatGlass provides true) {
                         Column(
                             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                                 .padding(horizontal = 18.dp).padding(top = 64.dp, bottom = 20.dp),
@@ -247,6 +243,13 @@ private fun cardTint(): Color {
     return if (g.dark) Color(0x2EFFFFFF) else Color(0x73FFFFFF)
 }
 
+/** Tint of a capsule while pressed: a touch brighter so the touch reads on flat glass too. */
+@Composable
+private fun capsuleTintPressed(): Color {
+    val g = LocalGlass.current
+    return if (g.dark) Color(0x66FFFFFF) else Color(0xC2FFFFFF)
+}
+
 @Composable
 private fun ProfileRoundButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     val g = LocalGlass.current
@@ -257,7 +260,8 @@ private fun ProfileRoundButton(icon: ImageVector, label: String, onClick: () -> 
     Box(
         Modifier.size(44.dp).scale(scale)
             .softShadow(CircleShape, g.shadow, blur = 10.dp, dy = 4.dp)
-            .glass(CircleShape, strong = pressed, tint = capsuleTint(), blur = true)
+            // blur = false: the backdrop is already soft, so the bubble is translucent tint (no Haze layer)
+            .glass(CircleShape, strong = pressed, tint = if (pressed) capsuleTintPressed() else capsuleTint(), blur = false)
             .liquidRim(CircleShape, g.dark, 0.9f)
             .clickable(src, null, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -283,7 +287,8 @@ private fun CapsuleAction(icon: ImageVector, label: String, enabled: Boolean = t
         Box(
             Modifier.width(64.dp).height(46.dp).scale(scale)
                 .softShadow(shape, g.shadow, blur = 12.dp, dy = 5.dp)
-                .glass(shape, strong = pressed, tint = capsuleTint(), blur = true)
+                // translucent tint over the soft backdrop (flat glass, no Haze layer inside the sheet)
+                .glass(shape, strong = pressed, tint = if (pressed) capsuleTintPressed() else capsuleTint(), blur = false)
                 .liquidRim(shape, g.dark, 0.95f)
                 .clickable(src, null, enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick),
             contentAlignment = Alignment.Center,
@@ -359,11 +364,16 @@ private fun RowIconButton(icon: ImageVector, label: String, onClick: () -> Unit)
 fun CallProfileSheet(state: DialerState, actions: DialerActions) {
     val s = LocalStrings.current
     val group = state.detailsGroup
-    val number = group?.number.orEmpty()
+    // The sheet content must stay on screen while it slides out (group is already null then), so the
+    // last opened group is kept and used for that exit frame; otherwise the sheet empties for a frame.
+    val lastGroup = remember { mutableStateOf<com.neondialer.app.logic.CallGroup?>(null) }
+    SideEffect { if (group != null) lastGroup.value = group }
+    val shown = group ?: lastGroup.value
+    val number = shown?.number.orEmpty()
     val privateNumber = number.isBlank()
-    val live = remember(group?.number, state.contacts) { if (privateNumber) null else state.contactFor(number) }
+    val live = remember(shown?.number, state.contacts) { if (privateNumber) null else state.contactFor(number) }
     val blocked = remember(number, state.blocked) { !privateNumber && state.isBlocked(number) }
-    val title = live?.name ?: group?.name?.takeIf { it.isNotBlank() } ?: if (privateNumber) s.privateNumber else PhoneFormat.format(number)
+    val title = live?.name ?: shown?.name?.takeIf { it.isNotBlank() } ?: if (privateNumber) s.privateNumber else PhoneFormat.format(number)
     val photo = live?.photoUri
 
     ProfileSheet(
@@ -376,8 +386,8 @@ fun CallProfileSheet(state: DialerState, actions: DialerActions) {
             { if (live != null) actions.editContact(live) else actions.addContact(number) }
         },
     ) {
-        if (group == null) return@ProfileSheet
-        val latest = remember(group) { group.calls.firstOrNull() }
+        if (shown == null) return@ProfileSheet
+        val latest = remember(shown) { shown.calls.firstOrNull() }
         ProfileHeader(title, photo, blocked)
         if (!privateNumber) {
             Spacer(Modifier.height(22.dp))
@@ -398,15 +408,15 @@ fun CallProfileSheet(state: DialerState, actions: DialerActions) {
             }
         }
         Spacer(Modifier.height(18.dp))
-        ProfileBioCard(live, group, latest)
+        ProfileBioCard(live, shown, latest)
         Spacer(Modifier.height(14.dp))
-        CallDetailsCard(group)
+        CallDetailsCard(shown)
         Spacer(Modifier.height(10.dp))
         ProfileCard {
             InfoRow(Icons.Rounded.History, s.viewFullHistory) {
                 state.detailsGroup = null
-                state.historyGroup = group
-                actions.loadNumberHistory(group)
+                state.historyGroup = shown
+                actions.loadNumberHistory(shown)
             }
             if (live != null) {
                 InfoRow(Icons.AutoMirrored.Rounded.OpenInNew, s.openContact) { actions.openContact(live) }
@@ -421,14 +431,14 @@ fun CallProfileSheet(state: DialerState, actions: DialerActions) {
                 }
                 if (live == null) InfoRow(Icons.Rounded.PersonAdd, s.addToContacts) { actions.addContact(number) }
             }
-            InfoRow(Icons.Rounded.Delete, s.deleteThisEntry, tint = MaterialTheme.colorScheme.error) {
+            InfoRow(Icons.Rounded.Delete, s.deleteThisEntry, tint = LocalGlass.current.red) {
                 state.detailsGroup = null
-                actions.deleteCalls(group.calls.map { it.id })
+                actions.deleteCalls(shown.calls.map { it.id })
             }
-            if (group.calls.isNotEmpty()) {
-                InfoRow(Icons.Rounded.DeleteForever, s.deleteNumberHistory, tint = MaterialTheme.colorScheme.error) {
+            if (shown.calls.isNotEmpty()) {
+                InfoRow(Icons.Rounded.DeleteForever, s.deleteNumberHistory, tint = LocalGlass.current.red) {
                     state.detailsGroup = null
-                    actions.deleteNumberHistory(group)
+                    actions.deleteNumberHistory(shown)
                 }
             }
         }
@@ -440,13 +450,17 @@ fun CallProfileSheet(state: DialerState, actions: DialerActions) {
 fun ContactProfileSheet(state: DialerState, actions: DialerActions) {
     val s = LocalStrings.current
     val contact = state.detailsContact
-    val live = remember(contact?.id, state.contacts) { contact?.let { c -> state.contacts.firstOrNull { it.id == c.id } ?: c } }
+    // Keep the last contact for the slide-out frame (detailsContact is already null while exiting).
+    val lastContact = remember { mutableStateOf<Contact?>(null) }
+    SideEffect { if (contact != null) lastContact.value = contact }
+    val shown = contact ?: lastContact.value
+    val live = remember(shown?.id, state.contacts) { shown?.let { c -> state.contacts.firstOrNull { it.id == c.id } ?: c } }
     val number = live?.primaryNumber
     val blocked = remember(number, state.blocked) { !number.isNullOrBlank() && state.isBlocked(PhoneFormat.normalize(number)) }
     val title = live?.name ?: ""
 
     ProfileSheet(
-        visible = live != null,
+        visible = contact != null && live != null,
         onDismiss = { state.detailsContact = null },
         onShare = { live?.let { actions.shareContact(it) } },
         onEdit = { live?.let { actions.editContact(it) } },
@@ -500,9 +514,10 @@ fun ContactProfileSheet(state: DialerState, actions: DialerActions) {
             state.appTargets[key]?.whatsApp?.let { wa ->
                 InfoRow(Icons.AutoMirrored.Rounded.Chat, s.whatsApp) { actions.startAppCall(wa) }
             }
-            InfoRow(Icons.Rounded.Delete, s.deleteContact, tint = MaterialTheme.colorScheme.error) {
-                state.detailsContact = null
-                actions.deleteContact(live)
+            // 1.6.0 regression fix: ask first, like the other destructive rows ("Delete contact?").
+            // The dialog clears detailsContact itself once the contact is really deleted.
+            InfoRow(Icons.Rounded.Delete, s.deleteContact, tint = LocalGlass.current.red) {
+                state.confirmDeleteContact = live
             }
         }
     }

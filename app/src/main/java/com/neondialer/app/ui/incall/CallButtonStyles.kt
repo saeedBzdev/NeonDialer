@@ -138,20 +138,33 @@ fun EndCallButton(style: InCallButtonStyle, small: Boolean, label: String, onCli
         InCallButtonStyle.IOS26 -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
             Box(
                 Modifier.fillMaxSize()
-                    .softShadow(CircleShape, IosRed.copy(alpha = 0.45f), blur = 16.dp, dy = 5.dp)
-                    .clip(CircleShape)
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFF5A4F), IosRed, Color(0xFFE5261C))))
-                    .liquidRim(CircleShape, dark = true, strength = if (pressed) 1f else 0.85f),
+                    .softShadow(CircleShape, IosRed.copy(alpha = 0.45f), blur = 16.dp, dy = 5.dp),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
+            ) {
+                // the red disc is the glass layer: AGSL refraction bends its gradient and adds the rim caustic
+                Box(
+                    Modifier.matchParentSize()
+                        .glassRefract(GlassRefract.SUBTLE, pressed)
+                        .clip(CircleShape)
+                        .background(Brush.verticalGradient(listOf(Color(0xFFFF5A4F), IosRed, Color(0xFFE5261C))))
+                        .liquidRim(CircleShape, dark = true, strength = if (pressed) 1f else 0.85f),
+                )
+                Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp))
+            }
         }
         InCallButtonStyle.PREMIUM_GLASS -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
             Box(
                 Modifier.fillMaxSize()
-                    .softShadow(CircleShape, IosRed.copy(alpha = 0.38f), blur = 16.dp, dy = 5.dp)
-                    .premiumGlassButton(CircleShape, pressed = pressed, tint = IosRed.copy(alpha = 0.80f)),
+                    .softShadow(CircleShape, IosRed.copy(alpha = 0.38f), blur = 16.dp, dy = 5.dp),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
+            ) {
+                Box(
+                    Modifier.matchParentSize()
+                        .glassRefract(GlassRefract.STRONG, pressed)
+                        .premiumGlassButton(CircleShape, pressed = pressed, tint = IosRed.copy(alpha = 0.80f)),
+                )
+                Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp))
+            }
         }
         InCallButtonStyle.HARMONY -> PressableCircle(onClick, label, if (small) 66.dp else 72.dp, modifier) { pressed ->
             Box(
@@ -177,14 +190,17 @@ fun EndCallButton(style: InCallButtonStyle, small: Boolean, label: String, onCli
                 ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
             }
         }
-        // ColorOS 17: round liquid-red glass disc (AGSL lens on Android 13+), soft shadow.
+        // ColorOS 17: solid red core inside a slim light ring, soft shadow.
         InCallButtonStyle.COLOROS -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
+            val fg = callColors().first
             Box(
                 Modifier.fillMaxSize()
-                    .softShadow(CircleShape, ColorosRed.copy(alpha = 0.42f), blur = 18.dp, dy = 5.dp)
-                    .colorosKeyGlass(red = true, selected = true, pressed = pressed),
+                    .softShadow(CircleShape, ColorosRed.copy(alpha = 0.42f), blur = 16.dp, dy = 5.dp)
+                    .clip(CircleShape)
+                    .background(ColorosRed.copy(alpha = if (pressed) 0.88f else 1f))
+                    .border(2.dp, fg.copy(alpha = if (pressed) 0.85f else 0.55f), CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
+            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(32.dp)) }
         }
     }
 }
@@ -229,11 +245,16 @@ private fun IosButton(b: CallBtnSpec, small: Boolean, shape: Shape) {
             }
             Box(
                 Modifier.fillMaxSize()
-                    .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.28f else 0.12f), blur = 14.dp, dy = 4.dp)
-                    .glass(shape, tint = tint)
-                    .liquidRim(shape, dark = dark, strength = if (b.selected || pressed) 1f else 0.85f),
+                    .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.28f else 0.12f), blur = 14.dp, dy = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
+                // glass only in the AGSL layer: backdrop bend + dispersion, icon stays crisp above it
+                Box(
+                    Modifier.matchParentSize()
+                        .glassRefract(GlassRefract.SUBTLE, pressed, enabled = b.enabled)
+                        .glass(shape, tint = tint)
+                        .liquidRim(shape, dark = dark, strength = if (b.selected || pressed) 1f else 0.85f),
+                )
                 Icon(
                     b.icon, null, modifier = Modifier.size(size * 0.40f),
                     tint = when {
@@ -260,10 +281,15 @@ private fun PremiumGlassButton(b: CallBtnSpec, small: Boolean, shape: Shape) {
         PressableCircle(b.onClick, b.label, size, enabled = b.enabled) { pressed ->
             Box(
                 Modifier.fillMaxSize()
-                    .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.30f else 0.12f), blur = 16.dp, dy = 5.dp)
-                    .premiumGlassButton(shape, pressed = pressed, selected = b.selected),
+                    .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.30f else 0.12f), blur = 16.dp, dy = 5.dp),
                 contentAlignment = Alignment.Center,
             ) {
+                // Premium Glass: the stronger refraction (deeper bend, wider colour split, brighter caustic)
+                Box(
+                    Modifier.matchParentSize()
+                        .glassRefract(GlassRefract.STRONG, pressed, enabled = b.enabled)
+                        .premiumGlassButton(shape, pressed = pressed, selected = b.selected),
+                )
                 Icon(
                     b.icon, null, modifier = Modifier.size(size * 0.40f),
                     tint = when {
@@ -415,25 +441,31 @@ private fun ClassicButton(b: CallBtnSpec, size: Dp, labelW: Dp) {
     }
 }
 
-// ---------------------------------------------------------------- ColorOS 17: round premium glass (AGSL lens)
+// ---------------------------------------------------------------- ColorOS 17: soft squircle glass
+
+private val ColorosKeyShape = RoundedCornerShape(30)
 
 /**
- * ColorOS 17 in-call key: a round disc, same footprint as the iOS 26 keys, rendered as "Premium
- * Glass" that is clearer (more transparent) than the iOS 26 glass: a nearly clear body, a refracted
- * bright band + Fresnel rim, soft specular highlights (AGSL lens shader on Android 13+, gradient
- * fallback below). Selected keys fill with milky light glass and an inverse icon.
+ * ColorOS 17 in-call key: a large soft squircle with a frosted translucent fill and a bright
+ * top-to-bottom rim; selected keys fill solid with an inverse icon — clean, roomy, pastel.
  */
 @Composable
 private fun ColorosButton(b: CallBtnSpec, small: Boolean) {
-    val (fg, inv, _) = callColors()
-    val size = if (small) 66.dp else 76.dp
+    val (fg, inv, dark) = callColors()
+    val size = if (small) 64.dp else 74.dp
     val w = if (small) 84.dp else 96.dp
     Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
         PressableCircle(b.onClick, b.label, size, enabled = b.enabled) { pressed ->
+            val fill = when {
+                b.selected -> Brush.verticalGradient(listOf(fg.copy(alpha = 0.96f), fg.copy(alpha = 0.82f)))
+                pressed -> Brush.verticalGradient(listOf(fg.copy(alpha = 0.22f), fg.copy(alpha = 0.10f)))
+                else -> Brush.verticalGradient(listOf(fg.copy(alpha = if (dark) 0.16f else 0.10f), fg.copy(alpha = if (dark) 0.09f else 0.05f)))
+            }
             Box(
                 Modifier.fillMaxSize()
-                    .softShadow(CircleShape, Color.Black.copy(alpha = if (LocalGlass.current.dark) 0.34f else 0.14f), blur = 18.dp, dy = 5.dp)
-                    .colorosKeyGlass(red = false, selected = b.selected, pressed = pressed),
+                    .softShadow(ColorosKeyShape, Color.Black.copy(alpha = if (dark) 0.30f else 0.10f), blur = 15.dp, dy = 5.dp)
+                    .clip(ColorosKeyShape).background(fill)
+                    .border(1.dp, fg.copy(alpha = if (b.selected || pressed) 0.45f else 0.16f), ColorosKeyShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

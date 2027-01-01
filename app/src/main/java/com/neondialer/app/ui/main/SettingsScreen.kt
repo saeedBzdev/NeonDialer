@@ -88,7 +88,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -144,6 +143,7 @@ import com.neondialer.app.ui.components.swipeColor
 import com.neondialer.app.ui.components.swipeIcon
 import com.neondialer.app.ui.components.swipeLabel
 import com.neondialer.app.ui.incall.AnswerPreviewCard
+import com.neondialer.app.ui.incall.GlassRefract
 import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.Palettes
 import com.neondialer.app.ui.theme.SquircleShape
@@ -1173,11 +1173,20 @@ private fun InCallStyleTile(style: InCallButtonStyle, selected: Boolean, modifie
 
 @Composable
 private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
+    // AGSL preview glass (Android 13+): the same lens ring / dispersion as the real in-call buttons,
+    // iOS 26 subtle and Premium Glass stronger. Below 13 (or if the GPU refuses) the gradient stays.
+    val iosShade = remember(selected) { GlassRefract.previewBrushOrNull(GlassRefract.SUBTLE, selected) }
+    val pgShade = remember(selected) { GlassRefract.previewBrushOrNull(GlassRefract.STRONG, selected) }
     val m = Modifier.size(20.dp).clip(CircleShape)
     when (style) {
         InCallButtonStyle.IOS26 -> Box(
-            m.background(if (selected) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.2f))
-                .border(0.8.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.1f), Color.White.copy(alpha = 0.5f))), CircleShape),
+            m.then(
+                when {
+                    iosShade != null -> Modifier.background(iosShade)
+                    selected -> Modifier.background(Color.White.copy(alpha = 0.92f))
+                    else -> Modifier.background(Color.White.copy(alpha = 0.2f))
+                },
+            ).border(0.8.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.1f), Color.White.copy(alpha = 0.5f))), CircleShape),
         )
         InCallButtonStyle.CLASSIC -> Box(
             Modifier.size(20.dp).clip(RoundedCornerShape(30)).background(if (selected) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.22f))
@@ -1186,20 +1195,19 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
         InCallButtonStyle.HARMONY -> Box(m.background(if (selected) Color.White else Color.White.copy(alpha = 0.16f)))
         InCallButtonStyle.NOTHING -> Box(m.background(if (selected) Color.White else Color.Transparent).border(1.dp, Color.White, CircleShape))
         InCallButtonStyle.PREMIUM_GLASS -> Box(
-            m.background(
-                if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.85f)))
-                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.12f))),
+            m.then(
+                when {
+                    pgShade != null -> Modifier.background(pgShade)
+                    selected -> Modifier.background(Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.85f))))
+                    else -> Modifier.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.12f))))
+                },
             ).border(1.2.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.25f), Color.White.copy(alpha = 0.85f))), CircleShape),
         )
-        // ColorOS 17: round, clearer Premium Glass disc with a bright refracted rim (same as the call screen).
         InCallButtonStyle.COLOROS -> Box(
-            m.background(
-                if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.86f)))
-                else Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f)),
-                    center = Offset(6f, 6f), radius = 22f,
-                ),
-            ).border(0.9.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.75f))), CircleShape),
+            Modifier.size(20.dp).clip(RoundedCornerShape(30)).background(
+                if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.8f)))
+                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.12f))),
+            ).border(1.dp, Color.White.copy(alpha = if (selected) 0.9f else 0.45f), RoundedCornerShape(30)),
         )
     }
 }
