@@ -572,6 +572,39 @@ fun Modifier.liquidRim(shape: Shape, dark: Boolean, strength: Float = 1f): Modif
 }
 
 /**
+ * iOS 27 liquid glass: a soft specular bloom that sits in the upper-left of the disc (the key-light
+ * side, matching the rim in [liquidRim]) and a fine bright catch-light along the top edge, clipped
+ * to [shape]. Over a smooth gradient the blur alone has nothing to show; this highlight, together
+ * with the rim and the refraction, is what makes the surface read as a real glass button.
+ * [strength] 0..1 scales it (pressed buttons shine a little more).
+ */
+fun Modifier.liquidSpecular(shape: Shape, strength: Float = 1f): Modifier = this.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val path = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
+    val r = minOf(size.width, size.height) / 2f
+    val bloomC = Offset(size.width * 0.34f, size.height * 0.24f)
+    val bloom = Brush.radialGradient(
+        0f to Color.White.copy(alpha = 0.40f * strength),
+        0.42f to Color.White.copy(alpha = 0.14f * strength),
+        1f to Color.Transparent,
+        center = bloomC, radius = r * 0.68f,
+    )
+    val top = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.26f * strength),
+        0.18f to Color.White.copy(alpha = 0.06f * strength),
+        1f to Color.Transparent,
+        startY = 0f, endY = r * 0.85f,
+    )
+    onDrawWithContent {
+        drawContent()
+        clipPath(path) {
+            drawCircle(bloom, radius = r * 0.68f, center = bloomC)
+            drawRect(top)
+        }
+    }
+}
+
+/**
  * Turns whatever is drawn (text, icons) into a dot-matrix pattern, like the dotted type of
  * Nothing OS. Works for any script because it masks the rendered glyphs with a grid of dots.
  */

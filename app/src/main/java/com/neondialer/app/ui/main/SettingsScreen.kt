@@ -1174,15 +1174,22 @@ private fun InCallStyleTile(style: InCallButtonStyle, selected: Boolean, modifie
 @Composable
 private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
     // AGSL preview glass (Android 13+): the same lens ring / dispersion as the real Premium Glass
-    // in-call buttons. Below 13 (or if the GPU refuses) the gradient stays. iOS 27 is flat (no AGSL):
-    // a matte milky disc, darker inside on the light sheet so it stays visible.
+    // and iOS 27 liquid-glass in-call buttons. Below 13 (or if the GPU refuses) the gradient stays.
     val pgShade = remember(selected) { GlassRefract.previewBrushOrNull(GlassRefract.STRONG, selected) }
+    val ios27Shade = remember(selected) { GlassRefract.previewBrushOrNull(GlassRefract.IOS27, selected) }
     val m = Modifier.size(20.dp).clip(CircleShape)
     when (style) {
         InCallButtonStyle.IOS27 -> Box(
-            m.background(
-                if (selected) LocalGlass.current.text.copy(alpha = 0.92f)
-                else Color(0xFFE9E1DA).copy(alpha = 0.55f),
+            m.then(
+                when {
+                    ios27Shade != null -> Modifier.background(ios27Shade)
+                    selected -> Modifier.background(LocalGlass.current.text.copy(alpha = 0.92f))
+                    else -> Modifier.background(Brush.verticalGradient(listOf(Color(0xFFEFE7E0).copy(alpha = 0.62f), Color(0xFFD9CEC6).copy(alpha = 0.34f))))
+                },
+            ).border(
+                1.1.dp,
+                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.92f), Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.55f))),
+                CircleShape,
             ),
         )
         InCallButtonStyle.CLASSIC -> Box(
@@ -1212,7 +1219,7 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
 @Composable
 private fun MiniEndButton(style: InCallButtonStyle) {
     val c = when (style) {
-        InCallButtonStyle.IOS27 -> Color(0xFFE33A2F)
+        InCallButtonStyle.IOS27 -> Color(0xFFE4262B)
         InCallButtonStyle.CLASSIC, InCallButtonStyle.PREMIUM_GLASS -> Color(0xFFFF3B30)
         InCallButtonStyle.HARMONY -> Color(0xFFF2423A)
         InCallButtonStyle.NOTHING -> Color(0xFFD71921)

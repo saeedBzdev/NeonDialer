@@ -80,6 +80,8 @@ class Ios27CallTest {
         assertTrue(has(s.keypad))
         assertTrue(has(s.mute))
         assertTrue(has(s.hold))
+        // iOS 27 draws the short End label under its red disc, like the reference
+        assertTrue(has(s.endLabel))
         // forces a real draw of the milky buttons, the matte End disc and the wallpaper
         val img = compose.onRoot().captureToImage()
         val px = img.toPixelMap()
@@ -89,6 +91,9 @@ class Ios27CallTest {
             // and bright enough that the photo scrim (which darkens heavily) is not applied
             val c = px[px.width / 2, (px.height * 0.12f).toInt()]
             assertTrue("top backdrop should be warm brown, was $c", c.red > c.blue && c.red > 0.25f)
+            // ...while the foot of the backdrop has cooled into slate-violet
+            val foot = px[px.width / 2, (px.height * 0.97f).toInt()]
+            assertTrue("bottom backdrop should be cool slate, was $foot", foot.blue >= foot.red - 0.01f)
         }
     }
 

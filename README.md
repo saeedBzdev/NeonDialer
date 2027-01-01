@@ -39,10 +39,10 @@
 - 🎨 **Themes** – Liquid Glass, Neon and Material You Expressive; light / dark / system, accent colours, font size and custom font
 - 💧 **iOS 26 liquid-glass sliding-lens dock**, customisable, with a selectable default tab
 - ⌨️ **Keypad skins** – iOS, Pixel, Huawei, Nothing and Neon, plus **keypad size** and **digit fonts** (Vazirmatn, Rounded, Thin, Monospace, Dot matrix, …)
-- 🔘 **6 in-call button styles** – iOS 27 (milky frosted glass, default), Classic glass panel, HarmonyOS, Nothing, Premium Glass and ColorOS 17
+- 🔘 **6 in-call button styles** – iOS 27 (liquid glass, default), Classic glass panel, HarmonyOS, Nothing, Premium Glass and ColorOS 17
 - 👆 **Answer-slide styles** – iOS, Pixel, Huawei, ASUS, Honor and Nothing
 - 📲 **Full-screen or banner** incoming calls
-- 🖼️ **In-call backgrounds** – matte, your own (blurred) photo or built-in wallpapers (default: the warm brown **iOS 27** backdrop)
+- 🖼️ **In-call backgrounds** – matte, your own (blurred) photo or built-in wallpapers (default: the **iOS 27** golden-brown to slate-violet backdrop)
 - 🌈 **Recents / Contacts background colours** – matte, light grey, warm beige, mint, sky blue, lavender, pink, graphite, AMOLED and liquid glass
 - 🌍 **11 languages** – English (default), فارسی (RTL, Persian digits and **Jalali dates**), Deutsch, العربية, हिन्दी, 简体中文, 한국어, Français, 日本語, اردو, پښتو
 - 👋 **Gestures** – swipe list rows left/right to call, message, delete or block
@@ -134,10 +134,10 @@ Bugs & ideas: [open an issue](https://github.com/saeedBzdev/NeonDialer/issues/ne
 - 🎨 **تم‌ها**: Liquid Glass، نئون و Material You Expressive — روشن / تیره / مطابق سیستم، رنگ اصلی، اندازه و فونت دلخواه
 - 💧 **نوار پایین شیشه‌ای با لنز لغزان به سبک iOS 26**، قابل شخصی‌سازی و انتخاب تب پیش‌فرض
 - ⌨️ **پوسته‌های صفحه‌کلید**: iOS، Pixel، Huawei، Nothing و نئون — با **اندازهٔ صفحه‌کلید** و **فونت ارقام** (وزیرمتن، گرد، نازک، تک‌فاصله، ماتریس نقطه‌ای و…)
-- 🔘 **۶ سبک دکمه‌های صفحهٔ تماس**: iOS 27 (شیشهٔ شیری مات، پیش‌فرض)، پنل شیشه‌ای کلاسیک، HarmonyOS، Nothing، Premium Glass و ColorOS 17
+- 🔘 **۶ سبک دکمه‌های صفحهٔ تماس**: iOS 27 (شیشهٔ مایع، پیش‌فرض)، پنل شیشه‌ای کلاسیک، HarmonyOS، Nothing، Premium Glass و ColorOS 17
 - 👆 **سبک‌های کشیدن برای پاسخ**: iOS، Pixel، Huawei، ASUS، Honor و Nothing
 - 📲 **تماس ورودی تمام‌صفحه یا بنری**
-- 🖼️ **پس‌زمینهٔ صفحهٔ تماس**: مات، عکس شخصی (مات‌شده) یا والپیپرهای داخلی (پیش‌فرض: پس‌زمینهٔ **iOS 27** قهوه‌ای گرم)
+- 🖼️ **پس‌زمینهٔ صفحهٔ تماس**: مات، عکس شخصی (مات‌شده) یا والپیپرهای داخلی (پیش‌فرض: پس‌زمینهٔ **iOS 27** از قهوه‌ای طلایی تا بنفشِ خاکستری)
 - 🌈 **رنگ پس‌زمینهٔ اخیر و مخاطبین**: مات، خاکستری، کرم، نعنایی، آبی آسمانی، اسطوخودوسی، صورتی، گرافیت، AMOLED و شیشهٔ مایع
 - 🌍 **۱۱ زبان**: English (پیش‌فرض)، فارسی (راست‌به‌چپ، اعداد فارسی و **تاریخ شمسی**)، Deutsch، العربية، हिन्दी، 简体中文، 한국어، Français، 日本語، اردو، پښتو
 - 👋 **ژست‌ها**: کشیدن ردیف‌ها به چپ/راست برای تماس، پیامک، حذف یا مسدود کردن

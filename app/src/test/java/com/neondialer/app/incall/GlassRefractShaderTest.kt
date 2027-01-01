@@ -32,7 +32,7 @@ class GlassRefractShaderTest {
 
     @Test
     fun refractionShader_compilesAndAcceptsEveryHostUniform() {
-        for (level in floatArrayOf(GlassRefract.SUBTLE, GlassRefract.STRONG)) {
+        for (level in floatArrayOf(GlassRefract.SUBTLE, GlassRefract.IOS27, GlassRefract.STRONG)) {
             val handle = GlassRefract.createOrNull()
             assertNotNull("RuntimeShader(GlassRefract.SRC) compiled", handle)
             // effectOrNull sets exactly the four uniforms the graphicsLayer host writes (uCenter,
@@ -51,7 +51,7 @@ class GlassRefractShaderTest {
 
     @Test
     fun previewShader_compilesAndAcceptsEveryHostUniform() {
-        for ((level, selected) in listOf(GlassRefract.SUBTLE to false, GlassRefract.STRONG to true)) {
+        for ((level, selected) in listOf(GlassRefract.SUBTLE to false, GlassRefract.IOS27 to false, GlassRefract.IOS27 to true, GlassRefract.STRONG to true)) {
             assertNotNull("previewBrush level $level selected $selected", GlassRefract.previewBrushOrNull(level, selected))
         }
         // previewBrush sets uLevel / uSelected eagerly and uSize when the brush is asked for a

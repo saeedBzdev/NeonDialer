@@ -131,35 +131,60 @@ object Wallpapers {
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF05050A)), startY = h * 0.6f, endY = h))
                 stars(0x5EED, 40)
             }
-            else -> { // iOS 27: warm brown frosted backdrop - a soft matte blur, lighter at the top
+            else -> { // iOS 27 liquid-glass backdrop: warm golden brown up top, a milky haze
+                // drifting through the middle, cooling into slate-violet at the bottom - the
+                // out-of-focus warmth of the reference call screen (original gradient artwork).
                 drawRect(
                     Brush.verticalGradient(
-                        0f to Color(0xFF845F49), 0.28f to Color(0xFF70503D), 0.55f to Color(0xFF5C4233),
-                        0.8f to Color(0xFF3E2E26), 1f to Color(0xFF241C19),
+                        0f to Color(0xFF664A2D), 0.30f to Color(0xFF6A513A), 0.52f to Color(0xFF67544D),
+                        0.72f to Color(0xFF4F434C), 0.88f to Color(0xFF3D3A48), 1f to Color(0xFF34323E),
                     ),
                 )
-                // warm light haze drifting in from the upper left
-                val haze = Offset(w * 0.22f, h * 0.22f)
+                // warm on the left, cooler mauve on the right
+                drawRect(
+                    Brush.horizontalGradient(
+                        0f to Color(0xFF73522A).copy(alpha = 0.34f), 0.50f to Color(0xFF60482F).copy(alpha = 0.0f),
+                        0.62f to Color(0xFF56526E).copy(alpha = 0.0f), 1f to Color(0xFF56526E).copy(alpha = 0.30f),
+                    ),
+                )
+                // golden light pooling in the upper left
+                val gold = Offset(w * 0.20f, h * 0.22f)
                 drawCircle(
                     Brush.radialGradient(
-                        listOf(Color(0xFFC08F6C).copy(alpha = 0.40f), Color(0xFFB0805F).copy(alpha = 0.16f), Color.Transparent),
-                        haze, r * 0.62f,
+                        0f to Color(0xFF96693A).copy(alpha = 0.34f), 0.55f to Color(0xFF8A6034).copy(alpha = 0.14f),
+                        1f to Color(0xFF8A6034).copy(alpha = 0f), center = gold, radius = w * 0.62f,
                     ),
-                    r * 0.62f, haze,
+                    w * 0.62f, gold,
                 )
-                // faint cooler cloud on the right, so the brown is not a flat band
-                val cloud = Offset(w * 0.92f, h * 0.42f)
+                // milky warm haze across the middle (a little right of centre)
+                val haze = Offset(w * 0.60f, h * 0.56f)
                 drawCircle(
-                    Brush.radialGradient(listOf(Color(0xFF9C8474).copy(alpha = 0.24f), Color.Transparent), cloud, r * 0.46f),
-                    r * 0.46f, cloud,
-                )
-                // soft vignette into the dark bottom
-                drawRect(
-                    Brush.verticalGradient(
-                        listOf(Color.Transparent, Color(0xFF16100E).copy(alpha = 0.55f)),
-                        startY = h * 0.55f, endY = h,
+                    Brush.radialGradient(
+                        0f to Color(0xFFB49D95).copy(alpha = 0.42f), 0.5f to Color(0xFFA08A82).copy(alpha = 0.18f),
+                        1f to Color(0xFFA08A82).copy(alpha = 0f), center = haze, radius = w * 0.55f,
                     ),
+                    w * 0.55f, haze,
                 )
+                val haze2 = Offset(w * 0.34f, h * 0.50f)
+                drawCircle(
+                    Brush.radialGradient(
+                        0f to Color(0xFFA38C82).copy(alpha = 0.12f), 1f to Color(0xFFA38C82).copy(alpha = 0f),
+                        center = haze2, radius = w * 0.36f,
+                    ),
+                    w * 0.36f, haze2,
+                )
+                // cool slate-violet pooling toward the bottom right
+                val violet = Offset(w * 0.82f, h * 0.86f)
+                drawCircle(
+                    Brush.radialGradient(
+                        0f to Color(0xFF53516F).copy(alpha = 0.36f), 1f to Color(0xFF53516F).copy(alpha = 0f),
+                        center = violet, radius = w * 0.60f,
+                    ),
+                    w * 0.60f, violet,
+                )
+                // light fall-off at the very top and a deeper shade at the foot
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF241C14).copy(alpha = 0.16f), Color.Transparent), startY = 0f, endY = h * 0.10f))
+                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF1F1D28).copy(alpha = 0.34f)), startY = h * 0.76f, endY = h))
             }
         }
     }

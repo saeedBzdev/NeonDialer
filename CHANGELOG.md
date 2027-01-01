@@ -3,11 +3,11 @@
 ## 1.6.0 — unreleased
 
 ### Changed
-- **In-call buttons: iOS 27.** The former *iOS 26* look is renamed **iOS 27** and redrawn as milky frosted glass: the call backdrop blurs through a soft warm-white veil, with no refraction ring, glossy rim or sheen. **End** is a flat matte red disc. Layout, labels and icons are unchanged; a stored `IOS26` setting still resolves to iOS 27.
-- **New default call background — iOS 27.** The warm brown frosted backdrop behind the iOS 27 buttons is now a built-in wallpaper (*Settings › Calls › Call background › Wallpapers*) and the default call background. Existing installs keep their chosen background.
+- **In-call buttons: iOS 27.** The former *iOS 26* look is renamed **iOS 27** and redrawn as liquid glass: the call backdrop refracts through an AGSL lens (Android 13+) and blurs under a warm milky veil, finished with a bright light-catching rim, a top gloss and a specular bloom; the icon sits at 40% of the disc. **End** is a vivid flat-red disc with the white handset and the short *End* label under it. A stored `IOS26` setting still resolves to iOS 27.
+- **New default call background — iOS 27.** The blurred backdrop behind the iOS 27 buttons is now a built-in wallpaper (*Settings › Calls › Call background › Wallpapers*) and the default call background: warm golden brown at the top, a milky haze through the middle, cooling into slate-violet at the foot. Existing installs keep their chosen background.
 
-فارسی: ظاهر دکمه‌های صفحهٔ تماس «iOS 26» به **iOS 27** تغییر نام داد و بازطراحی شد: شیشهٔ شیری مات که پس‌زمینهٔ تماس از پشت آن محو دیده می‌شود، بدون حلقهٔ شکست نور، لبهٔ براق یا درخشش. دکمهٔ **End** یک دایرهٔ قرمز مات و ساده است. چیدمان، لیبل‌ها و آیکون‌ها تغییر نکرده‌اند و مقدار ذخیره‌شدهٔ قبلی (IOS26) هنوز روی iOS 27 می‌افتد.
-فارسی: **پس‌زمینهٔ پیش‌فرض جدید صفحهٔ تماس — iOS 27**: همان پس‌زمینهٔ قهوه‌ای گرم و ماتِ پشت دکمه‌های iOS 27 حالا یک والپیپر داخلی در «تنظیمات › تماس › پس‌زمینهٔ تماس › والپیپرها» و پیش‌فرض تماس است. نصب‌های قبلی همان پس‌زمینهٔ انتخاب‌شدهٔ خود را نگه می‌دارند.
+فارسی: ظاهر دکمه‌های صفحهٔ تماس «iOS 26» به **iOS 27** تغییر نام داد و از نو به‌شکل شیشهٔ مایع بازطراحی شد: پس‌زمینهٔ تماس از پشت یک عدسی AGSL (اندروید ۱۳+) رد و شکسته می‌شود و زیر یک لایهٔ شیری گرم محو می‌شود؛ دور دکمه لبهٔ روشن و براق، براقیت بالا و یک هالهٔ نور در بالا-چپ دارد و آیکون ۴۰٪ دایره است. دکمهٔ **End** دایرهٔ قرمز پررنگ و تخت با گوشی سفید و برچسب کوتاه *پایان* زیر آن است. مقدار ذخیره‌شدهٔ قبلی (IOS26) هنوز روی iOS 27 می‌افتد.
+فارسی: **پس‌زمینهٔ پیش‌فرض جدید صفحهٔ تماس — iOS 27**: پس‌زمینهٔ محوِ پشت دکمه‌های iOS 27 حالا یک والپیپر داخلی در «تنظیمات › تماس › پس‌زمینهٔ تماس › والپیپرها» و پیش‌فرض تماس است: قهوه‌ای طلایی گرم در بالا، هالهٔ شیری در میانه و بنفشِ تیرهٔ مایل به خاکستری در پایین. نصب‌های قبلی همان پس‌زمینهٔ انتخاب‌شدهٔ خود را نگه می‌دارند.
 
 ## 1.4.0 — 2026-12-22
 

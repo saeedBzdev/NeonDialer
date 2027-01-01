@@ -349,4 +349,5 @@
     <string name="profile_private">プライベート</string>
     <string name="search_contacts_t9">名前・番号・T9数字で検索</string>
     <string name="wp_ios27">iOS 27</string>
+    <string name="end_label">終了</string>
 </resources>
