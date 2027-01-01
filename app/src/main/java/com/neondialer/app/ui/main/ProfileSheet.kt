@@ -320,8 +320,9 @@ private fun InfoRow(
     title: String,
     subtitle: String? = null,
     tint: Color = LocalGlass.current.text,
-    onClick: (() -> Unit)? = null,
+    // NOTE: onClick must stay the LAST parameter: most call sites pass it as a trailing lambda.
     trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     val g = LocalGlass.current
     val interaction = remember { MutableInteractionSource() }

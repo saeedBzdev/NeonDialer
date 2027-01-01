@@ -97,6 +97,8 @@ class ProfileSheetTest {
         assertTrue("call", has(s.call))
         assertTrue("video call", has(s.videoCall))
         assertTrue("private", has(s.profilePrivate))
+        // opening the sheet must not fire any row action (trailing-lambda regression guard)
+        assertTrue("details state kept", st.detailsGroup != null)
         // header bits
         assertTrue("name", has("Arash Rezaei"))
         assertTrue("last seen", has(s.lastSeenRecently))
@@ -142,8 +144,11 @@ class ProfileSheetTest {
         assertTrue(has(s.videoCall))
         assertTrue(has(s.profilePrivate))
         assertTrue(has(s.removeFavorite))
-        assertTrue(has(s.copyNumber))
+        assertTrue("copy number icon", hasDesc(s.copyNumber))
+        assertTrue("message icon", hasDesc(s.message))
         assertTrue(has(s.deleteContact))
+        assertTrue("profile stays open: delete did not run by itself", st.detailsContact != null)
+        assertFalse("delete dialog closed until the row is tapped", has(s.deleteContactTitle))
     }
 
     /** The regression: the old sheet put Haze blur nodes inside a Haze source -> crash on device. */

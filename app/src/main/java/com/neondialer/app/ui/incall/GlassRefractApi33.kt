@@ -24,14 +24,20 @@ internal object GlassRefractApi33 {
         return RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
     }
 
+    /**
+     * Compiled eagerly (inside the caller's runCatching) so a driver that refuses the preview script
+     * falls back to the plain gradient instead of throwing during draw.
+     */
     @JvmStatic
-    fun previewBrush(level: Float, selected: Boolean): ShaderBrush = object : ShaderBrush() {
-        override fun createShader(size: Size): Shader {
-            val sh = RuntimeShader(GlassRefract.PREVIEW_SRC)
-            sh.setFloatUniform("uSize", size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
-            sh.setFloatUniform("uLevel", level)
-            sh.setFloatUniform("uSelected", if (selected) 1f else 0f)
-            return sh
+    fun previewBrush(level: Float, selected: Boolean): ShaderBrush {
+        val sh = RuntimeShader(GlassRefract.PREVIEW_SRC)
+        sh.setFloatUniform("uLevel", level)
+        sh.setFloatUniform("uSelected", if (selected) 1f else 0f)
+        return object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                sh.setFloatUniform("uSize", size.width.coerceAtLeast(1f), size.height.coerceAtLeast(1f))
+                return sh
+            }
         }
     }
 }
