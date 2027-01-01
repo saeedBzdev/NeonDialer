@@ -119,9 +119,9 @@ class PreviewV203 {
         isIncoming = false, accountLabel = "ایرانسل", suggestedAccounts = emptyList(), disconnectLabel = null,
     )
 
-    private fun inCall(name: String, style: InCallButtonStyle, settings: SettingsState, audio: AudioUi = AudioUi(muted = true)) = shot(name) {
+    private fun inCall(name: String, style: InCallButtonStyle, settings: SettingsState, audio: AudioUi = AudioUi(muted = true), caller: String = "سعید بهرامی") = shot(name) {
         NeonTheme(settings) {
-            InCallScreen(listOf(callUi(Call.STATE_ACTIVE, "سعید بهرامی", "09129998877", connectAgoSec = 125)), audio, null, NoopInCallActions, nowProvider = { now })
+            InCallScreen(listOf(callUi(Call.STATE_ACTIVE, caller, "09129998877", connectAgoSec = 125)), audio, null, NoopInCallActions, nowProvider = { now })
         }
     }
 
@@ -139,6 +139,14 @@ class PreviewV203 {
             callButtons = listOf(CallButton.AUDIO, CallButton.MUTE, CallButton.KEYPAD, CallButton.HOLD, CallButton.MESSAGE),
         ),
         audio = AudioUi(),
+    )
+    // v4: the user's own setup - English UI, default six controls (so the More disc and its
+    // overflow sheet are in play) on the iOS 27 wallpaper. This is the shot that reproduces the
+    // v3 "upside-down call screen" (header gone, grid at the top) and now guards its fix.
+    @Test fun incallIos27DefaultEn() = inCall(
+        "01c_incall_ios27_default_en", InCallButtonStyle.IOS27,
+        base.copy(inCallStyle = InCallButtonStyle.IOS27, lang = Lang.EN, theme = ThemeMode.DARK),
+        audio = AudioUi(), caller = "Arash Rezaei",
     )
     @Test fun incallClassic() = inCall("02_incall_classic_glass_panel", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, wallpaper = 1))
     @Test fun incallClassicMatte() = inCall("02b_incall_classic_glass_panel_matte_light", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, callBg = CallBg.MATTE))
