@@ -73,7 +73,7 @@ data class CallBtnSpec(
 
 /** Brand-free display names of the in-call button looks (platform names are descriptive only). */
 fun inCallStyleName(s: InCallButtonStyle, strings: com.neondialer.app.i18n.Strings) = when (s) {
-    InCallButtonStyle.IOS26 -> "iOS 26"
+    InCallButtonStyle.IOS27 -> "iOS 27"
     InCallButtonStyle.CLASSIC -> strings.inCallStyleClassic
     InCallButtonStyle.HARMONY -> "HarmonyOS"
     InCallButtonStyle.NOTHING -> "Nothing"
@@ -89,13 +89,17 @@ private fun callColors(): Triple<Color, Color, Boolean> {
 }
 
 private val IosRed = Color(0xFFFF3B30)
+
+/** iOS 27 End: flat matte red, no gradient and no light edge. */
+private val Ios27Red = Color(0xFFE33A2F)
+private val Milk = Color(0xFFF4EDE6)
 private val HarmonyRed = Color(0xFFF2423A)
 private val NothingRed = Color(0xFFD71921)
 private val ColorosRed = ColorosEndRed
 
 /**
  * The in-call control grid, drawn directly on the call background (no container panel) in one of
- * three original looks inspired by iOS 26, HarmonyOS NEXT and Nothing OS. Three per row.
+ * three original looks inspired by iOS 27, HarmonyOS NEXT and Nothing OS. Three per row.
  */
 @Composable
 fun CallButtonGrid(style: InCallButtonStyle, buttons: List<CallBtnSpec>, small: Boolean, modifier: Modifier = Modifier, shape: Shape = CircleShape) {
@@ -104,7 +108,7 @@ fun CallButtonGrid(style: InCallButtonStyle, buttons: List<CallBtnSpec>, small: 
         return
     }
     val rowGap = when (style) {
-        InCallButtonStyle.CLASSIC, InCallButtonStyle.IOS26, InCallButtonStyle.PREMIUM_GLASS -> if (small) 14.dp else 22.dp
+        InCallButtonStyle.CLASSIC, InCallButtonStyle.IOS27, InCallButtonStyle.PREMIUM_GLASS -> if (small) 14.dp else 22.dp
         InCallButtonStyle.HARMONY -> if (small) 16.dp else 26.dp
         InCallButtonStyle.NOTHING -> if (small) 14.dp else 22.dp
         InCallButtonStyle.COLOROS -> if (small) 16.dp else 24.dp
@@ -114,7 +118,7 @@ fun CallButtonGrid(style: InCallButtonStyle, buttons: List<CallBtnSpec>, small: 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 row.forEach { b ->
                     when (style) {
-                        InCallButtonStyle.IOS26, InCallButtonStyle.CLASSIC -> IosButton(b, small, shape)
+                        InCallButtonStyle.IOS27, InCallButtonStyle.CLASSIC -> IosButton(b, small, shape, ios27 = style == InCallButtonStyle.IOS27)
                         InCallButtonStyle.HARMONY -> HarmonyButton(b, small)
                         InCallButtonStyle.NOTHING -> NothingButton(b, small)
                         InCallButtonStyle.PREMIUM_GLASS -> PremiumGlassButton(b, small, shape)
@@ -136,22 +140,13 @@ fun EndCallButton(style: InCallButtonStyle, small: Boolean, label: String, onCli
             onClick = onClick, modifier = modifier, size = if (small) 70.dp else 78.dp,
             tint = LocalGlass.current.red.copy(alpha = 0.95f), contentDescription = label,
         ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
-        InCallButtonStyle.IOS26 -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
+        // iOS 27: flat matte red disc with the white handset - no gradient, no rim, no glow.
+        InCallButtonStyle.IOS27 -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
             Box(
-                Modifier.fillMaxSize()
-                    .softShadow(CircleShape, IosRed.copy(alpha = 0.45f), blur = 16.dp, dy = 5.dp),
+                Modifier.fillMaxSize().clip(CircleShape)
+                    .background(if (pressed) Color(0xFFC53229) else Ios27Red),
                 contentAlignment = Alignment.Center,
-            ) {
-                // the red disc is the glass layer: AGSL refraction bends its gradient and adds the rim caustic
-                Box(
-                    Modifier.matchParentSize()
-                        .glassRefract(GlassRefract.SUBTLE, pressed)
-                        .clip(CircleShape)
-                        .background(Brush.verticalGradient(listOf(Color(0xFFFF5A4F), IosRed, Color(0xFFE5261C))))
-                        .liquidRim(CircleShape, dark = true, strength = if (pressed) 1f else 0.85f),
-                )
-                Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp))
-            }
+            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(34.dp)) }
         }
         InCallButtonStyle.PREMIUM_GLASS -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
             Box(
@@ -236,40 +231,69 @@ private fun ButtonLabel(text: String, enabled: Boolean, width: Dp, color: Color,
     )
 }
 
-// ---------------------------------------------------------------- iOS 26: liquid glass
+// ---------------------------------------------------------------- iOS 27: milky frosted glass
 
+/**
+ * iOS 27 control: a round milky (frosted, warm-white) glass disc - the call backdrop blurs through
+ * a soft matte veil, with no AGSL refraction, no glossy rim and no specular sheen. [ios27] false
+ * keeps the older Classic glass button look.
+ */
 @Composable
-private fun IosButton(b: CallBtnSpec, small: Boolean, shape: Shape) {
+private fun IosButton(b: CallBtnSpec, small: Boolean, shape: Shape, ios27: Boolean = false) {
     val (fg, inv, dark) = callColors()
+    val g = LocalGlass.current
     val size = if (small) 66.dp else 76.dp
     val w = if (small) 84.dp else 96.dp
     Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
         PressableCircle(b.onClick, b.label, size, enabled = b.enabled) { pressed ->
-            val tint = when {
-                b.selected -> fg.copy(alpha = 0.94f)
-                pressed -> fg.copy(alpha = if (dark) 0.30f else 0.12f)
-                else -> fg.copy(alpha = if (dark) 0.16f else 0.06f)
-            }
-            Box(
-                Modifier.fillMaxSize()
-                    .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.28f else 0.12f), blur = 14.dp, dy = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                // glass only in the AGSL layer: backdrop bend + dispersion, icon stays crisp above it
+            if (ios27) {
+                val milk = when {
+                    b.selected -> fg.copy(alpha = 0.94f)
+                    pressed -> Milk.copy(alpha = if (dark) 0.30f else if (g.solid) 0.55f else 0.44f)
+                    else -> Milk.copy(alpha = if (dark) 0.16f else if (g.solid) 0.40f else 0.34f)
+                }
                 Box(
-                    Modifier.matchParentSize()
-                        .glassRefract(GlassRefract.SUBTLE, pressed, enabled = b.enabled)
-                        .glass(shape, tint = tint)
-                        .liquidRim(shape, dark = dark, strength = if (b.selected || pressed) 1f else 0.85f),
-                )
-                Icon(
-                    b.icon, null, modifier = Modifier.size(size * 0.40f),
-                    tint = when {
-                        !b.enabled -> fg.copy(alpha = 0.35f)
-                        b.selected -> inv
-                        else -> fg
-                    },
-                )
+                    Modifier.fillMaxSize()
+                        .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.14f else 0.08f), blur = 10.dp, dy = 3.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // milky frosted fill only: backdrop blur + warm white veil, flat (no sheen, no rim)
+                    Box(Modifier.matchParentSize().glass(shape, tint = milk, rim = false, sheen = false))
+                    Icon(
+                        b.icon, null, modifier = Modifier.size(size * 0.40f),
+                        tint = when {
+                            !b.enabled -> fg.copy(alpha = 0.35f)
+                            b.selected -> inv
+                            else -> fg
+                        },
+                    )
+                }
+            } else {
+                val tint = when {
+                    b.selected -> fg.copy(alpha = 0.94f)
+                    pressed -> fg.copy(alpha = if (dark) 0.30f else 0.12f)
+                    else -> fg.copy(alpha = if (dark) 0.16f else 0.06f)
+                }
+                Box(
+                    Modifier.fillMaxSize()
+                        .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.28f else 0.12f), blur = 14.dp, dy = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        Modifier.matchParentSize()
+                            .glassRefract(GlassRefract.SUBTLE, pressed, enabled = b.enabled)
+                            .glass(shape, tint = tint)
+                            .liquidRim(shape, dark = dark, strength = if (b.selected || pressed) 1f else 0.85f),
+                    )
+                    Icon(
+                        b.icon, null, modifier = Modifier.size(size * 0.40f),
+                        tint = when {
+                            !b.enabled -> fg.copy(alpha = 0.35f)
+                            b.selected -> inv
+                            else -> fg
+                        },
+                    )
+                }
             }
         }
         ButtonLabel(b.label, b.enabled, w, fg.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium)

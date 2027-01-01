@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
  *
  * Robolectric's native graphics mode loads Skia (the same SkSL compiler Android uses for
  * RuntimeShader), so [RuntimeShader] here compiles the exact strings the app ships:
- *  - GlassRefract.SRC        iOS 26 (.34) / Premium Glass (1.0) in-call keys and the red End disc
+ *  - GlassRefract.SRC        Premium Glass (1.0) in-call keys, the Classic glass button (.34) and its End disc
  *  - GlassRefract.PREVIEW_SRC the Settings preview tiles
  * A malformed shader, or a uniform name the Kotlin host sets that the shader does not declare
  * (which aborts the process in native code on a device), fails these tests.

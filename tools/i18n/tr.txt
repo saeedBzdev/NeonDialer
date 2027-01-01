@@ -346,3 +346,4 @@ profileBio|hakkında
 lastSeenRecently|Son görülme: yakın zamanda
 profilePrivate|Gizli
 searchContactsT9|Ad, numara veya T9 rakamlarıyla ara
+wpIos27|iOS 27

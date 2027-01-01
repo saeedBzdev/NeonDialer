@@ -122,15 +122,15 @@ class PreviewV202 {
     }
 
     // ---- B4: in-call button styles (no container panel)
-    @Test fun incallIos26() = inCall("01_incall_buttons_ios26", InCallButtonStyle.IOS26, base.copy(inCallStyle = InCallButtonStyle.IOS26, wallpaper = 1))
+    @Test fun incallIos27() = inCall("01_incall_buttons_ios27", InCallButtonStyle.IOS27, base.copy(inCallStyle = InCallButtonStyle.IOS27, wallpaper = 1))
     @Test fun incallHarmony() = inCall("02_incall_buttons_harmonyos", InCallButtonStyle.HARMONY, base.copy(inCallStyle = InCallButtonStyle.HARMONY, wallpaper = 3))
     @Test fun incallNothing() = inCall("03_incall_buttons_nothing", InCallButtonStyle.NOTHING, base.copy(inCallStyle = InCallButtonStyle.NOTHING, wallpaper = 5))
     @Test fun incallNothingEn() = inCall("03b_incall_buttons_nothing_english", InCallButtonStyle.NOTHING, base.copy(inCallStyle = InCallButtonStyle.NOTHING, wallpaper = 0, lang = Lang.EN))
-    @Test fun incallIosMatteLight() = inCall("03c_incall_buttons_ios26_matte_light", InCallButtonStyle.IOS26, base.copy(inCallStyle = InCallButtonStyle.IOS26, callBg = CallBg.MATTE))
+    @Test fun incallIosMatteLight() = inCall("03c_incall_buttons_ios27_matte_light", InCallButtonStyle.IOS27, base.copy(inCallStyle = InCallButtonStyle.IOS27, callBg = CallBg.MATTE))
     @Test fun incallHarmonyMatteDark() = inCall("03d_incall_buttons_harmonyos_matte_dark", InCallButtonStyle.HARMONY, base.copy(inCallStyle = InCallButtonStyle.HARMONY, callBg = CallBg.MATTE, theme = ThemeMode.DARK))
     /** User photo that cannot be opened -> matte fallback (no crash). */
     @Test fun incallBrokenPhoto() = inCall(
-        "03e_incall_missing_photo_matte_fallback", InCallButtonStyle.IOS26,
+        "03e_incall_missing_photo_matte_fallback", InCallButtonStyle.IOS27,
         base.copy(callBg = CallBg.WALLPAPER, wallpaper = com.neondialer.app.data.WALLPAPER_CUSTOM, customWallpaper = "content://media/picker/0/missing"),
     )
 

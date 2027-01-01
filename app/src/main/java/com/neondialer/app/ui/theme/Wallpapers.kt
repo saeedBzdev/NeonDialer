@@ -41,7 +41,10 @@ import kotlin.math.sin
  * (original artwork, no image files, no copyrighted pictures) so they are sharp at any size.
  */
 object Wallpapers {
-    const val COUNT = 6
+    const val COUNT = 7
+
+    /** The iOS 27 warm brown frosted backdrop (default call background). */
+    const val IOS27 = com.neondialer.app.data.WALLPAPER_IOS27
 
     fun name(i: Int, s: Strings) = when (i) {
         0 -> s.wpAurora
@@ -49,7 +52,8 @@ object Wallpapers {
         2 -> s.wpSunset
         3 -> s.wpOcean
         4 -> s.wpMint
-        else -> s.wpMidnight
+        5 -> s.wpMidnight
+        else -> s.wpIos27
     }
 
     fun draw(scope: DrawScope, i: Int) = with(scope) {
@@ -117,7 +121,7 @@ object Wallpapers {
                     drawCircle(Color.White.copy(alpha = 0.6f), w * rad, c, style = Stroke(1.2.dp.toPx()))
                 }
             }
-            else -> { // Midnight neon: black with glowing magenta / cyan rings
+            5 -> { // Midnight neon: black with glowing magenta / cyan rings
                 drawRect(Color(0xFF05050A))
                 val c = Offset(w * 0.5f, h * 0.45f)
                 listOf(Color(0xFFFF2BD6) to 0.42f, Color(0xFF00E5FF) to 0.32f, Color(0xFF7C4DFF) to 0.22f).forEach { (col, rad) ->
@@ -126,6 +130,36 @@ object Wallpapers {
                 }
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF05050A)), startY = h * 0.6f, endY = h))
                 stars(0x5EED, 40)
+            }
+            else -> { // iOS 27: warm brown frosted backdrop - a soft matte blur, lighter at the top
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color(0xFF845F49), 0.28f to Color(0xFF70503D), 0.55f to Color(0xFF5C4233),
+                        0.8f to Color(0xFF3E2E26), 1f to Color(0xFF241C19),
+                    ),
+                )
+                // warm light haze drifting in from the upper left
+                val haze = Offset(w * 0.22f, h * 0.22f)
+                drawCircle(
+                    Brush.radialGradient(
+                        listOf(Color(0xFFC08F6C).copy(alpha = 0.40f), Color(0xFFB0805F).copy(alpha = 0.16f), Color.Transparent),
+                        haze, r * 0.62f,
+                    ),
+                    r * 0.62f, haze,
+                )
+                // faint cooler cloud on the right, so the brown is not a flat band
+                val cloud = Offset(w * 0.92f, h * 0.42f)
+                drawCircle(
+                    Brush.radialGradient(listOf(Color(0xFF9C8474).copy(alpha = 0.24f), Color.Transparent), cloud, r * 0.46f),
+                    r * 0.46f, cloud,
+                )
+                // soft vignette into the dark bottom
+                drawRect(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Color(0xFF16100E).copy(alpha = 0.55f)),
+                        startY = h * 0.55f, endY = h,
+                    ),
+                )
             }
         }
     }
@@ -185,8 +219,11 @@ fun rememberWallpaperFile(path: String?, maxLongSidePx: Int = 0): WallpaperLoad 
 @Composable
 fun CallBackdrop(settings: SettingsState, photoUri: String?, modifier: Modifier = Modifier) {
     val blurDp = (settings.callBlur * 48f).dp
+    // The iOS 27 backdrop is already a soft frosted gradient: blurring it again would only fade its
+    // edges, and it keeps its own colours without the heavy photo scrim.
+    val ios27 = settings.callBg == CallBg.WALLPAPER && settings.wallpaper == Wallpapers.IOS27
     // RenderEffect blur exists on Android 12+ only; 10-11 show the picture unblurred.
-    val blurMod = if (blurDp > 0.5.dp && Build.VERSION.SDK_INT >= 31) Modifier.blur(blurDp) else Modifier
+    val blurMod = if (!ios27 && blurDp > 0.5.dp && Build.VERSION.SDK_INT >= 31) Modifier.blur(blurDp) else Modifier
     val customSelected = settings.callBg == CallBg.WALLPAPER && settings.wallpaper == WALLPAPER_CUSTOM
     val custom = if (customSelected) rememberWallpaperFile(settings.customWallpaper) else null
     if (settings.callBg == CallBg.MATTE || custom == WallpaperLoad.Failed) {
@@ -203,9 +240,9 @@ fun CallBackdrop(settings: SettingsState, photoUri: String?, modifier: Modifier 
         }
         // legibility scrim (stronger for photos, which may be bright)
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Color.Black.copy(alpha = if (photo != null || custom != null) 0.36f else 0.26f))
-            drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = size.height * 0.45f))
-            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f)), startY = size.height * 0.45f, endY = size.height))
+            drawRect(Color.Black.copy(alpha = when { photo != null || custom != null -> 0.36f; ios27 -> 0.04f; else -> 0.26f }))
+            if (!ios27) drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = size.height * 0.45f))
+            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (ios27) 0.12f else 0.45f)), startY = size.height * 0.45f, endY = size.height))
         }
     }
 }

@@ -348,4 +348,5 @@
     <string name="last_seen_recently">हाल ही में देखा गया</string>
     <string name="profile_private">निजी</string>
     <string name="search_contacts_t9">नाम, नंबर या T9 अंक खोजें</string>
+    <string name="wp_ios27">iOS 27</string>
 </resources>

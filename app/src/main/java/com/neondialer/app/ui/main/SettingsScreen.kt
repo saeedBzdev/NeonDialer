@@ -425,7 +425,7 @@ private fun LazyListScope.displayPage(settings: SettingsState, actions: DialerAc
         val g = LocalGlass.current
         Card {
             CardTitle(Icons.Rounded.Call, s.inCallButtonStyle)
-            // 5 looks, two per row (iOS 26 default, the restored 2.0.1 classic glass panel, HarmonyOS, Nothing, Premium Glass)
+            // 6 looks, two per row (iOS 27 default, the restored 2.0.1 classic glass panel, HarmonyOS, Nothing, Premium Glass, ColorOS 17)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 InCallButtonStyle.entries.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1173,20 +1173,17 @@ private fun InCallStyleTile(style: InCallButtonStyle, selected: Boolean, modifie
 
 @Composable
 private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
-    // AGSL preview glass (Android 13+): the same lens ring / dispersion as the real in-call buttons,
-    // iOS 26 subtle and Premium Glass stronger. Below 13 (or if the GPU refuses) the gradient stays.
-    val iosShade = remember(selected) { GlassRefract.previewBrushOrNull(GlassRefract.SUBTLE, selected) }
+    // AGSL preview glass (Android 13+): the same lens ring / dispersion as the real Premium Glass
+    // in-call buttons. Below 13 (or if the GPU refuses) the gradient stays. iOS 27 is flat (no AGSL):
+    // a matte milky disc, darker inside on the light sheet so it stays visible.
     val pgShade = remember(selected) { GlassRefract.previewBrushOrNull(GlassRefract.STRONG, selected) }
     val m = Modifier.size(20.dp).clip(CircleShape)
     when (style) {
-        InCallButtonStyle.IOS26 -> Box(
-            m.then(
-                when {
-                    iosShade != null -> Modifier.background(iosShade)
-                    selected -> Modifier.background(Color.White.copy(alpha = 0.92f))
-                    else -> Modifier.background(Color.White.copy(alpha = 0.2f))
-                },
-            ).border(0.8.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.1f), Color.White.copy(alpha = 0.5f))), CircleShape),
+        InCallButtonStyle.IOS27 -> Box(
+            m.background(
+                if (selected) LocalGlass.current.text.copy(alpha = 0.92f)
+                else Color(0xFFE9E1DA).copy(alpha = 0.55f),
+            ),
         )
         InCallButtonStyle.CLASSIC -> Box(
             Modifier.size(20.dp).clip(RoundedCornerShape(30)).background(if (selected) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.22f))
@@ -1215,7 +1212,8 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
 @Composable
 private fun MiniEndButton(style: InCallButtonStyle) {
     val c = when (style) {
-        InCallButtonStyle.IOS26, InCallButtonStyle.CLASSIC, InCallButtonStyle.PREMIUM_GLASS -> Color(0xFFFF3B30)
+        InCallButtonStyle.IOS27 -> Color(0xFFE33A2F)
+        InCallButtonStyle.CLASSIC, InCallButtonStyle.PREMIUM_GLASS -> Color(0xFFFF3B30)
         InCallButtonStyle.HARMONY -> Color(0xFFF2423A)
         InCallButtonStyle.NOTHING -> Color(0xFFD71921)
         InCallButtonStyle.COLOROS -> Color(0xFFDB382C)

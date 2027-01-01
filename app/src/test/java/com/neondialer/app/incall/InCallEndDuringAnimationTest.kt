@@ -69,9 +69,9 @@ class InCallEndDuringAnimationTest {
         assertTrue(compose.onAllNodesWithText(s.dialing, substring = true).fetchSemanticsNodes().isEmpty())
     }
 
-    @Test fun endOnlyCallWhileDialing_disconnected() = run(InCallButtonStyle.IOS26) { c -> listOf(c) to c }
+    @Test fun endOnlyCallWhileDialing_disconnected() = run(InCallButtonStyle.IOS27) { c -> listOf(c) to c }
 
-    @Test fun endOnlyCallWhileDialing_removedFromList() = run(InCallButtonStyle.IOS26) { _ -> emptyList<CallUi>() to null }
+    @Test fun endOnlyCallWhileDialing_removedFromList() = run(InCallButtonStyle.IOS27) { _ -> emptyList<CallUi>() to null }
 
     @Test fun endOnlyCallWhileDialing_classicPanel() = run(InCallButtonStyle.CLASSIC) { c -> emptyList<CallUi>() to c }
 

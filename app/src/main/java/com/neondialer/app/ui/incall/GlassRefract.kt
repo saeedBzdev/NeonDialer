@@ -22,13 +22,14 @@ import com.neondialer.app.ui.theme.LocalGlass
  * fringe) and a caustic ring where light gathers at the edge. Nothing is animated by the shader, so
  * there is no per-frame cost beyond the layer redraw itself.
  *
- * Two strengths, as asked: [SUBTLE] for the iOS 26 glass and [STRONG] for Premium Glass (which is
+ * Two strengths, as asked: [SUBTLE] for the Classic glass button (and the Settings previews) and
+ * [STRONG] for Premium Glass (which is
  * the more refracting / brighter of the two). Callers that cannot run the shader (Android < 13, the
  * GPU driver refuses it or the Material You solid theme) simply keep the plain glass:
  * [Modifier.glassRefract] is a no-op there.
  */
 object GlassRefract {
-    /** iOS 26: light bend, almost no colour split. */
+    /** Subtle: light bend, almost no colour split (Classic glass button / previews). */
     const val SUBTLE = 0.34f
 
     /** Premium Glass: deeper bend, visible dispersion, brighter caustic. */

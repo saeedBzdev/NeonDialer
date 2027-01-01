@@ -56,8 +56,11 @@ enum class ButtonShape { ROUND, SQUIRCLE }
 
 enum class ButtonFill { GLASS, SOLID }
 
-/** Look of the in-call control buttons (original drawings inspired by each platform). */
-enum class InCallButtonStyle { IOS26, CLASSIC, HARMONY, NOTHING, PREMIUM_GLASS, COLOROS }
+/**
+ * Look of the in-call control buttons. [IOS27] is the milky frosted look (formerly IOS26; a stored
+ * "IOS26" value falls back to the default, which is now IOS27, so old installs keep the same look).
+ */
+enum class InCallButtonStyle { IOS27, CLASSIC, HARMONY, NOTHING, PREMIUM_GLASS, COLOROS }
 
 /**
  * Background of the Recents / Contacts / Favorites screens (2.0.3). [light]/[dark] are the colours
@@ -142,6 +145,8 @@ enum class AppIcon(val alias: String) {
 
 /** Wallpaper selection: one of the bundled generated wallpapers or the user's own picture. */
 const val WALLPAPER_CUSTOM = -1
+/** Index of the bundled iOS 27 warm brown backdrop (see ui/theme/Wallpapers.kt): the default call background. */
+const val WALLPAPER_IOS27 = 6
 
 data class SettingsState(
     /** 1.0.1: English is the default UI language (Persian, RTL + Jalali, stays in the picker). */
@@ -169,13 +174,13 @@ data class SettingsState(
     val keypadVibration: Boolean = true,
     val keypadTone: Boolean = true,
     val callBg: CallBg = CallBg.WALLPAPER,
-    val wallpaper: Int = 0,
+    val wallpaper: Int = WALLPAPER_IOS27,
     val customWallpaper: String? = null,
     val callBlur: Float = 0.35f,
     val callButtons: List<CallButton> = DEFAULT_CALL_BUTTONS,
     val buttonShape: ButtonShape = ButtonShape.ROUND,
     val buttonFill: ButtonFill = ButtonFill.GLASS,
-    val inCallStyle: InCallButtonStyle = InCallButtonStyle.IOS26,
+    val inCallStyle: InCallButtonStyle = InCallButtonStyle.IOS27,
     /** 2.0.3: Recents / Contacts / Favorites background. */
     val listBg: ListBg = ListBg.DEFAULT,
     /** 2.0.3: dial-pad key size, 0.8..1.3 (clamped to what fits the screen). */

@@ -348,4 +348,5 @@
     <string name="last_seen_recently">Son görülme: yakın zamanda</string>
     <string name="profile_private">Gizli</string>
     <string name="search_contacts_t9">Ad, numara veya T9 rakamlarıyla ara</string>
+    <string name="wp_ios27">iOS 27</string>
 </resources>

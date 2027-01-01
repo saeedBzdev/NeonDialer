@@ -169,7 +169,7 @@ fun AppBackground(modifier: Modifier = Modifier, forceFrosted: Boolean = false) 
  * 29-30), plus a specular top sheen and a light-catching gradient rim.
  */
 @Composable
-fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, blur: Boolean = true): Modifier {
+fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, blur: Boolean = true, rim: Boolean = true, sheen: Boolean = true): Modifier {
     val g = LocalGlass.current
     val haze = LocalHazeState.current
     if (g.solid) {
@@ -200,24 +200,25 @@ fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, b
         )
         else -> base.background(if (tint != null) tint.copy(alpha = 0.85f) else g.glassFallback)
     }
-    return blurred
-        .drawWithContent {
-            // specular sheen on the upper half, under the content
-            drawRect(
-                Brush.verticalGradient(
-                    0f to g.highlight, 0.45f to Color.Transparent, 1f to Color.Transparent,
-                ),
-            )
-            drawContent()
-        }
-        .border(
-            width = 1.dp,
-            brush = Brush.linearGradient(
-                0f to g.rimTop, 0.5f to g.rimBottom, 1f to g.rimTop.copy(alpha = g.rimTop.alpha * 0.5f),
-                start = Offset.Zero, end = Offset.Infinite,
+    // iOS 27 milky look: the same frosted fill without the specular sheen or the glossy rim.
+    val withSheen = if (!sheen) blurred else blurred.drawWithContent {
+        // specular sheen on the upper half, under the content
+        drawRect(
+            Brush.verticalGradient(
+                0f to g.highlight, 0.45f to Color.Transparent, 1f to Color.Transparent,
             ),
-            shape = shape,
         )
+        drawContent()
+    }
+    if (!rim) return withSheen
+    return withSheen.border(
+        width = 1.dp,
+        brush = Brush.linearGradient(
+            0f to g.rimTop, 0.5f to g.rimBottom, 1f to g.rimTop.copy(alpha = g.rimTop.alpha * 0.5f),
+            start = Offset.Zero, end = Offset.Infinite,
+        ),
+        shape = shape,
+    )
 }
 
 /** Glass card with padding. */

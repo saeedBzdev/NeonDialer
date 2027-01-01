@@ -125,7 +125,7 @@ class PreviewV203 {
     }
 
     // ---- 2: four in-call button styles (incl. the restored classic glass panel)
-    @Test fun incallIos26() = inCall("01_incall_ios26_default", InCallButtonStyle.IOS26, base.copy(inCallStyle = InCallButtonStyle.IOS26, wallpaper = 1))
+    @Test fun incallIos27() = inCall("01_incall_ios27_default", InCallButtonStyle.IOS27, base.copy(inCallStyle = InCallButtonStyle.IOS27, wallpaper = 1))
     @Test fun incallClassic() = inCall("02_incall_classic_glass_panel", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, wallpaper = 1))
     @Test fun incallClassicMatte() = inCall("02b_incall_classic_glass_panel_matte_light", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, callBg = CallBg.MATTE))
     @Test fun incallClassicDark() = inCall("02c_incall_classic_glass_panel_matte_dark", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, callBg = CallBg.MATTE, theme = ThemeMode.DARK))
