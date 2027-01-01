@@ -31,9 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -387,20 +385,21 @@ private fun Ios27EndDisc(onClick: () -> Unit, contentDesc: String, label: String
  * ~20 dp from the screen sides), unlike the centred 3-cell grid of the other looks.
  */
 @Composable
-fun Ios27CallGrid(specs: List<CallBtnSpec>, small: Boolean, endLabel: String, onEnd: () -> Unit, modifier: Modifier = Modifier) {
+fun Ios27CallGrid(
+    specs: List<CallBtnSpec>, small: Boolean, endLabel: String, onEnd: () -> Unit,
+    modifier: Modifier = Modifier, onMore: () -> Unit = {},
+) {
     val s = LocalStrings.current
     val g = LocalGlass.current
     val w = if (small) 80.dp else 92.dp
     val rowGap = if (small) 12.dp else 20.dp
     val overflow = specs.size >= 6
-    val sheetSpecs = if (overflow) specs.drop(4) else emptyList()
     val row2Left = if (!overflow && specs.size >= 4) specs[3] else null
     val row2Right = when {
         specs.size == 5 -> specs[4]
         overflow -> specs[3]
         else -> null
     }
-    var more by remember { mutableStateOf(false) }
     Column(modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(rowGap)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             for (i in 0..2) {
@@ -411,7 +410,7 @@ fun Ios27CallGrid(specs: List<CallBtnSpec>, small: Boolean, endLabel: String, on
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (overflow) {
-                    Ios27Disc(Icons.Outlined.MoreHoriz, { more = true }, s.more, small, selected = false)
+                    Ios27Disc(Icons.Outlined.MoreHoriz, onMore, s.more, small, selected = false)
                     ButtonLabel(s.more, true, w, g.text.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium, padTop = 10.dp)
                 } else if (row2Left != null) {
                     IosButton(row2Left, small, CircleShape, ios27 = true)
@@ -423,27 +422,42 @@ fun Ios27CallGrid(specs: List<CallBtnSpec>, small: Boolean, endLabel: String, on
             }
         }
     }
-    if (sheetSpecs.isNotEmpty()) {
-        GlassSheet(more, { more = false }) {
-            Text(s.more, style = MaterialTheme.typography.titleLarge, color = g.text, modifier = Modifier.padding(8.dp))
-            sheetSpecs.forEach { sp ->
-                val ink = if (sp.selected) g.accent else g.text
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                        .combinedClickable(
-                            interactionSource = remember { MutableInteractionSource() }, indication = null,
-                            enabled = sp.enabled, role = Role.Button, onClickLabel = sp.label,
-                            onClick = { more = false; sp.onClick() },
-                        ).padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(sp.thinIcon, null, tint = ink, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Text(sp.label, style = MaterialTheme.typography.titleMedium, color = ink)
-                }
+}
+
+/**
+ * The overflow controls of the iOS 27 grid (the ones after the fourth) in a glass sheet.
+ *
+ * v4: this sheet is NOT emitted by [Ios27CallGrid] any more. [GlassSheet] always lays down a
+ * `fillMaxSize` overlay, so while it sat inside the grid's Column it became an unweighted
+ * full-height child of the call screen's Column: the `weight(1f)` caller header collapsed to
+ * zero and the whole button grid jumped to the top of the screen (the upside-down call screen of
+ * v3). The screen now keeps the grid as a single node and draws this sheet as its own sibling of
+ * the content column, next to the audio-route sheet.
+ */
+@Composable
+fun Ios27OverflowSheet(sheetSpecs: List<CallBtnSpec>, visible: Boolean, onDismiss: () -> Unit) {
+    if (sheetSpecs.isEmpty()) return
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    GlassSheet(visible, onDismiss) {
+        Text(s.more, style = MaterialTheme.typography.titleLarge, color = g.text, modifier = Modifier.padding(8.dp))
+        sheetSpecs.forEach { sp ->
+            val ink = if (sp.selected) g.accent else g.text
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .combinedClickable(
+                        interactionSource = remember { MutableInteractionSource() }, indication = null,
+                        enabled = sp.enabled, role = Role.Button, onClickLabel = sp.label,
+                        onClick = { onDismiss(); sp.onClick() },
+                    ).padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(sp.thinIcon, null, tint = ink, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(14.dp))
+                Text(sp.label, style = MaterialTheme.typography.titleMedium, color = ink)
             }
-            Spacer(Modifier.height(8.dp))
         }
+        Spacer(Modifier.height(8.dp))
     }
 }
 

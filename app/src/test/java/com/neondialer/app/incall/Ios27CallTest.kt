@@ -179,5 +179,35 @@ class Ios27CallTest {
         assertTrue("More should reveal merge", has(s.merge))
     }
 
+    /**
+     * v4 regression ("the call screen is upside down"): the overflow [GlassSheet] used to be
+     * emitted inside the grid's Column, where its fillMaxSize overlay became an unweighted
+     * full-height child of the screen column. The weight(1f) caller header then got 0 dp: the
+     * name disappeared and the two button rows sat at the very top of the screen. The screen must
+     * keep the caller name in the upper half and the grid anchored to the bottom.
+     */
+    @Test fun callerHeaderStaysAboveTheGridAtTheBottom() {
+        val settings = SettingsState(onboarded = true, lang = Lang.EN, theme = ThemeMode.DARK)
+        val s = settings.strings
+        compose.setContent {
+            CompositionLocalProvider(LocalAnimate provides false) {
+                NeonTheme(settings) {
+                    InCallScreen(listOf(call()), AudioUi(), null, NoopInCallActions, nowProvider = { 4_000L })
+                }
+            }
+        }
+        compose.waitForIdle()
+        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        fun box(text: String) = compose.onAllNodesWithText(text).fetchSemanticsNodes().first().boundsInRoot
+        val name = box("Arash Rezaei")
+        val row1 = box(s.mute)
+        val row2 = box(s.endLabel)
+        val h = root.height
+        assertTrue("caller name must be inside the upper half of the screen; top=${name.top} of $h", name.top >= root.top && name.top < root.top + h * 0.45f)
+        assertTrue("the first disc row must sit in the lower part of the screen; mute label top=${row1.top} of $h", row1.top > root.top + h * 0.62f)
+        assertTrue("the second row must hug the bottom; end label bottom=${row2.bottom} of ${root.bottom}", row2.bottom > root.top + h * 0.85f && row2.bottom <= root.bottom + 1f)
+        assertTrue("the header keeps the space between name and grid; gap=${row1.top - name.bottom} of $h", row1.top - name.bottom > h * 0.25f)
+    }
+
     private companion object { const val WallpaperIos27Index = WALLPAPER_IOS27 }
 }

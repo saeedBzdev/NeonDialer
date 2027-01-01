@@ -357,6 +357,7 @@ private fun ActiveContent(
     val held = calls.firstOrNull { it !== primary && it.isHeld }
     var showKeypad by remember { mutableStateOf(false) }
     var showRoutes by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
     var dtmf by remember(primary.key) { mutableStateOf("") }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -470,7 +471,7 @@ private fun ActiveContent(
                 if (settings.inCallStyle == InCallButtonStyle.IOS27) {
                     // iOS 27: two rows of three discs like the reference - End sits in the middle of
                     // the second row, inside the grid, at the same diameter as the glass controls.
-                    Ios27CallGrid(specs, small, s.endLabel, { actions.hangup(primary.key) })
+                    Ios27CallGrid(specs, small, s.endLabel, { actions.hangup(primary.key) }, onMore = { showMore = true })
                     Spacer(Modifier.height(if (small) 6.dp else 12.dp))
                 } else {
                     // Buttons sit directly on the call background (no container panel) in the chosen look.
@@ -497,6 +498,12 @@ private fun ActiveContent(
             actions.setRoute(CallAudioState.ROUTE_BLUETOOTH); showRoutes = false
         }
         Spacer(Modifier.height(8.dp))
+    }
+    // v4: the iOS 27 "More" overflow lives here, next to the route sheet, as a sibling of the
+    // content column - never inside the button grid (a fillMaxSize sheet in the column collapsed
+    // the caller header and pushed the grid to the top of the screen).
+    if (settings.inCallStyle == InCallButtonStyle.IOS27 && specs.size >= 6) {
+        Ios27OverflowSheet(specs.drop(4), showMore, { showMore = false })
     }
 }
 
