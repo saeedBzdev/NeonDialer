@@ -482,6 +482,13 @@ private fun ActiveContent(
                 }
             }
         }
+        // v4: the iOS 27 "More" overflow sheet is a sibling of the content column inside the
+        // screen box (like the route sheet), NEVER a child of the button grid: a fillMaxSize
+        // sheet inside the grid's Column became an unweighted full-height child of the screen
+        // column, so the weight(1f) caller header collapsed and the grid jumped to the top.
+        if (settings.inCallStyle == InCallButtonStyle.IOS27 && specs.size >= 6) {
+            Ios27OverflowSheet(specs.drop(4), showMore, { showMore = false })
+        }
     }
     GlassSheet(showRoutes, { showRoutes = false }) {
         Text(s.audioRoute, style = MaterialTheme.typography.titleLarge, color = g.text, modifier = Modifier.padding(8.dp))
@@ -498,12 +505,6 @@ private fun ActiveContent(
             actions.setRoute(CallAudioState.ROUTE_BLUETOOTH); showRoutes = false
         }
         Spacer(Modifier.height(8.dp))
-    }
-    // v4: the iOS 27 "More" overflow lives here, next to the route sheet, as a sibling of the
-    // content column - never inside the button grid (a fillMaxSize sheet in the column collapsed
-    // the caller header and pushed the grid to the top of the screen).
-    if (settings.inCallStyle == InCallButtonStyle.IOS27 && specs.size >= 6) {
-        Ios27OverflowSheet(specs.drop(4), showMore, { showMore = false })
     }
 }
 
