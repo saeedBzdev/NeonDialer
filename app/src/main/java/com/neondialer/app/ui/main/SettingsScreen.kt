@@ -1204,10 +1204,10 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
             ).border(1.2.dp, Brush.linearGradient(listOf(Color.White, Color.White.copy(alpha = 0.25f), Color.White.copy(alpha = 0.85f))), CircleShape),
         )
         InCallButtonStyle.COLOROS -> Box(
-            Modifier.size(20.dp).clip(RoundedCornerShape(30)).background(
+            Modifier.size(20.dp).clip(CircleShape).background(
                 if (selected) Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.8f)))
-                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.12f))),
-            ).border(1.dp, Color.White.copy(alpha = if (selected) 0.9f else 0.45f), RoundedCornerShape(30)),
+                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.12f)), startY = 0f, endY = 20f),
+            ).border(1.2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.18f))), CircleShape),
         )
     }
 }
@@ -1218,10 +1218,20 @@ private fun MiniEndButton(style: InCallButtonStyle) {
         InCallButtonStyle.IOS26, InCallButtonStyle.CLASSIC, InCallButtonStyle.PREMIUM_GLASS -> Color(0xFFFF3B30)
         InCallButtonStyle.HARMONY -> Color(0xFFF2423A)
         InCallButtonStyle.NOTHING -> Color(0xFFD71921)
-        InCallButtonStyle.COLOROS -> Color(0xFFEB3B2E)
+        InCallButtonStyle.COLOROS -> Color(0xFFDB382C)
     }
-    Box(Modifier.size(24.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(14.dp))
+    if (style == InCallButtonStyle.COLOROS) {
+        // ColorOS 17: red stadium End pill
+        Box(
+            Modifier.size(width = 40.dp, height = 20.dp).clip(RoundedCornerShape(50)).background(
+                Brush.verticalGradient(listOf(Color(0xFFD03327), c)),
+            ),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(12.dp)) }
+    } else {
+        Box(Modifier.size(24.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(14.dp))
+        }
     }
 }
 

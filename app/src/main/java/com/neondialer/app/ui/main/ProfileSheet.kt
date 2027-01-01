@@ -92,13 +92,14 @@ import com.neondialer.app.ui.theme.liquidRim
 import com.neondialer.app.ui.theme.softShadow
 
 /**
- * 1.6.0 "Personalized Profiles": the contact / number profile from the new design — a warm,
+ * 1.6.0 "Personalized Profiles": the contact / number profile from the new design — a themed,
  * softly blurred glass sheet with a floating glass top bar (back, share, edit), the avatar with
  * its presence dot, the name and "Last seen recently", four capsule glass actions
  * (Message, Call, Video call, Private) and a translucent bio card. The call details card and
  * the history / delete rows continue below the bio, so nothing the old sheets offered is lost.
  *
- * The warm backdrop is painted by the sheet itself (soft radial colour clouds + dot grain), so it
+ * The theme-matched backdrop is painted by the sheet itself (soft radial colour clouds built from
+ * the active theme's background and blob/accent palette, plus dot grain), so it
  * is already "out of focus" and the glass pieces on top are translucent tint + sheen + rim over it.
  * No Haze source/effect lives inside the sheet: Haze 2.2 refuses a blur node that draws inside its
  * own source ("Modifier.hazeEffect nodes cannot draw an ancestor Modifier.hazeSource"), which
@@ -138,7 +139,7 @@ fun ProfileSheet(
                         .softShadow(shape, g.shadow, blur = 28.dp, dy = 12.dp)
                         .clip(shape),
                 ) {
-                    // Warm backdrop: pre-softened colour clouds drawn by the sheet itself.
+                    // Theme-matched backdrop: pre-softened colour clouds drawn by the sheet itself.
                     Box(
                         Modifier.matchParentSize()
                             .drawWithCache {
@@ -203,51 +204,65 @@ private fun dotTile(): androidx.compose.ui.graphics.ImageBitmap {
 
 private class Blob(val color: Color, val x: Float, val y: Float, val r: Float)
 
-private fun profileBase(g: GlassColors): List<Color> = if (g.dark) listOf(
-    Color(0xFF2A221E), Color(0xFF211B19), Color(0xFF1A1615), Color(0xFF191615),
-) else listOf(
-    Color(0xFFFDF4EC), Color(0xFFF9EFE6), Color(0xFFF5EFE8), Color(0xFFF2EEE8),
-)
+private fun profileBase(g: GlassColors): List<Color> {
+    // Theme-derived backdrop: the profile sheet sits on the app's own surface colours (light/dark,
+    // NEON, Glass and the Material You Expressive palette) instead of a fixed warm palette.
+    val top = g.bgTop
+    val bottom = g.bgBottom
+    val mid = androidx.compose.ui.graphics.lerp(top, bottom, 0.45f)
+    val mid2 = androidx.compose.ui.graphics.lerp(mid, bottom, 0.55f)
+    return listOf(top, mid, mid2, bottom)
+}
 
-/** Warm blurred-looking colour clouds: colour, x fraction, y fraction, radius as a fraction of the larger side. */
+/**
+ * Theme-coloured colour clouds (the app's own blob palette: accent pair, or the Material You
+ * containers) over the backdrop. X/Y fractions and radii are unchanged from the original layout.
+ */
 private fun profileBlobs(g: GlassColors): List<Blob> {
-    val c = if (g.dark) 0.30f else 0.78f
+    val c = when {
+        g.solid -> if (g.dark) 0.30f else 0.55f
+        g.dark -> 0.32f
+        else -> 0.78f
+    }
+    val b = g.blobs.ifEmpty { listOf(g.accent, g.accent2, g.accent, g.accent2) }
+    fun col(i: Int): Color = b[i % b.size]
     return listOf(
-        Blob(Color(0xFFF3B4A8).copy(alpha = c), 0.02f, 0.04f, 0.55f),
-        Blob(Color(0xFFF9D9A8).copy(alpha = c * 0.9f), 0.98f, 0.12f, 0.52f),
-        Blob(Color(0xFFE9B9D3).copy(alpha = c * 0.75f), 0.12f, 0.52f, 0.46f),
-        Blob(Color(0xFFBBD3EE).copy(alpha = c), 0.02f, 0.98f, 0.62f),
-        Blob(Color(0xFFF8E08F).copy(alpha = c * 0.9f), 0.95f, 0.95f, 0.60f),
-        Blob(Color(0xFFD9EFD6).copy(alpha = c * 0.6f), 0.80f, 0.55f, 0.42f),
+        Blob(col(0).copy(alpha = c), 0.02f, 0.04f, 0.55f),
+        Blob(col(1).copy(alpha = c * 0.9f), 0.98f, 0.12f, 0.52f),
+        Blob(col(2).copy(alpha = c * 0.75f), 0.12f, 0.52f, 0.46f),
+        Blob(col(3).copy(alpha = c), 0.02f, 0.98f, 0.62f),
+        Blob(col(0).copy(alpha = c * 0.65f), 0.95f, 0.95f, 0.60f),
+        Blob(col(1).copy(alpha = c * 0.55f), 0.80f, 0.55f, 0.42f),
     )
 }
 
-/** Ink used on the warm profile backdrop (light) or its dark counterpart. */
+/** Ink used on the profile backdrop: the theme's own text colour (readable on light, dark and tonal). */
 @Composable
-private fun profileInk(): Color {
-    val g = LocalGlass.current
-    return if (g.dark) Color(0xFFF7F2EC) else Color(0xFF1D1A17)
-}
+private fun profileInk(): Color = LocalGlass.current.text
 
-/** Translucent white (or smoked) glass tint used by the capsule buttons and the floating chrome. */
+/** Glass tint of the capsule buttons and the floating chrome, taken from the theme's strong glass tint. */
 @Composable
 private fun capsuleTint(): Color {
     val g = LocalGlass.current
-    return if (g.dark) Color(0x40FFFFFF) else Color(0x8CFFFFFF)
+    if (g.solid) return g.glassFillStrong
+    return g.glassFillStrong.copy(alpha = (g.glassFillStrong.alpha * 1.3f).coerceIn(0.24f, 0.94f))
 }
 
-/** Soft translucent card tint, no live blur (cheap while scrolling). */
+/** Soft card tint from the theme's glass fill; solid (Material You) styles use the tonal surface. */
 @Composable
 private fun cardTint(): Color {
     val g = LocalGlass.current
-    return if (g.dark) Color(0x2EFFFFFF) else Color(0x73FFFFFF)
+    if (g.solid) return g.glassFill
+    return g.glassFill.copy(alpha = (g.glassFill.alpha * 1.55f).coerceIn(0.12f, 0.94f))
 }
 
-/** Tint of a capsule while pressed: a touch brighter so the touch reads on flat glass too. */
+/** Tint of a capsule while pressed: a touch brighter (and more opaque) so the touch reads on flat glass. */
 @Composable
 private fun capsuleTintPressed(): Color {
     val g = LocalGlass.current
-    return if (g.dark) Color(0x66FFFFFF) else Color(0xC2FFFFFF)
+    if (g.solid) return g.glassFill
+    val base = capsuleTint()
+    return base.copy(alpha = (base.alpha + 0.16f).coerceAtMost(1f))
 }
 
 @Composable
@@ -528,14 +543,14 @@ fun ContactProfileSheet(state: DialerState, actions: DialerActions) {
 private fun ColumnScope.ProfileHeader(title: String, photo: String?, blocked: Boolean) {
     val g = LocalGlass.current
     val ink = profileInk()
-    val ring = if (g.dark) Color(0xFF211B19) else Color(0xFFFBF2EA)
+    val ring = g.container
     Box(contentAlignment = Alignment.Center) {
         Avatar(title, photo, 108.dp)
         // Presence dot, bottom-right like the design.
         Box(
             Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 4.dp).size(24.dp)
                 .clip(CircleShape).background(ring).padding(4.dp).clip(CircleShape)
-                .background(if (blocked) Color(0xFFE5675C) else Color(0xFF9C9A98)),
+                .background(if (blocked) g.red else Color(0xFF9C9A98)),
         )
     }
     Spacer(Modifier.height(12.dp))

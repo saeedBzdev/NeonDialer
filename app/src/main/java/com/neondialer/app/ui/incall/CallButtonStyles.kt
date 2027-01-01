@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -90,7 +91,7 @@ private fun callColors(): Triple<Color, Color, Boolean> {
 private val IosRed = Color(0xFFFF3B30)
 private val HarmonyRed = Color(0xFFF2423A)
 private val NothingRed = Color(0xFFD71921)
-private val ColorosRed = Color(0xFFEB3B2E)
+private val ColorosRed = ColorosEndRed
 
 /**
  * The in-call control grid, drawn directly on the call background (no container panel) in one of
@@ -190,17 +191,23 @@ fun EndCallButton(style: InCallButtonStyle, small: Boolean, label: String, onCli
                 ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
             }
         }
-        // ColorOS 17: solid red core inside a slim light ring, soft shadow.
-        InCallButtonStyle.COLOROS -> PressableCircle(onClick, label, if (small) 70.dp else 78.dp, modifier) { pressed ->
-            val fg = callColors().first
+        // ColorOS 17: the red stadium End pill (one-dialer raised pill), white handset, soft shadow.
+        InCallButtonStyle.COLOROS -> {
+            val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val pressed by src.collectIsPressedAsState()
+            val sc by animateFloatAsState(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.55f, stiffness = 600f), label = "endPress")
+            val pill = RoundedCornerShape(50)
             Box(
-                Modifier.fillMaxSize()
-                    .softShadow(CircleShape, ColorosRed.copy(alpha = 0.42f), blur = 16.dp, dy = 5.dp)
-                    .clip(CircleShape)
-                    .background(ColorosRed.copy(alpha = if (pressed) 0.88f else 1f))
-                    .border(2.dp, fg.copy(alpha = if (pressed) 0.85f else 0.55f), CircleShape),
+                modifier.width(if (small) 150.dp else 176.dp).height(if (small) 54.dp else 64.dp).scale(sc)
+                    .softShadow(pill, ColorosRed.copy(alpha = 0.30f), blur = 18.dp, dy = 6.dp)
+                    .colorosEndPill(pill)
+                    .clip(pill)
+                    .combinedClickable(
+                        interactionSource = src, indication = null, role = Role.Button,
+                        onClickLabel = label, onClick = onClick,
+                    ),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(32.dp)) }
+            ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(if (small) 26.dp else 30.dp)) }
         }
     }
 }
@@ -441,13 +448,11 @@ private fun ClassicButton(b: CallBtnSpec, size: Dp, labelW: Dp) {
     }
 }
 
-// ---------------------------------------------------------------- ColorOS 17: soft squircle glass
-
-private val ColorosKeyShape = RoundedCornerShape(30)
+// ---------------------------------------------------------------- ColorOS 17: round frosted glass
 
 /**
- * ColorOS 17 in-call key: a large soft squircle with a frosted translucent fill and a bright
- * top-to-bottom rim; selected keys fill solid with an inverse icon — clean, roomy, pastel.
+ * ColorOS 17 in-call key: a circular frosted-glass button (the full ColorOS 17 in-call layout
+ * lives in ColorosCall.kt; this keeps the grid path round for any other caller).
  */
 @Composable
 private fun ColorosButton(b: CallBtnSpec, small: Boolean) {
@@ -463,9 +468,9 @@ private fun ColorosButton(b: CallBtnSpec, small: Boolean) {
             }
             Box(
                 Modifier.fillMaxSize()
-                    .softShadow(ColorosKeyShape, Color.Black.copy(alpha = if (dark) 0.30f else 0.10f), blur = 15.dp, dy = 5.dp)
-                    .clip(ColorosKeyShape).background(fill)
-                    .border(1.dp, fg.copy(alpha = if (b.selected || pressed) 0.45f else 0.16f), ColorosKeyShape),
+                    .softShadow(CircleShape, Color.Black.copy(alpha = if (dark) 0.30f else 0.10f), blur = 15.dp, dy = 5.dp)
+                    .clip(CircleShape).background(fill)
+                    .border(1.dp, fg.copy(alpha = if (b.selected || pressed) 0.45f else 0.16f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

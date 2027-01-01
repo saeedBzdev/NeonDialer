@@ -253,7 +253,7 @@ fun callSceneOf(calls: List<CallUi>, ended: CallUi?): CallScene {
 }
 
 @Composable
-private fun callerTitle(c: CallUi, s: Strings): String =
+internal fun callerTitle(c: CallUi, s: Strings): String =
     c.name ?: if (c.isConference) s.conference else PhoneFormat.format(c.number).ifEmpty { s.privateNumber }
 
 @Composable
@@ -360,105 +360,118 @@ private fun ActiveContent(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val small = maxHeight < 640.dp
-        Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.height(if (small) 8.dp else 24.dp))
-            Spacer(Modifier.height(topInset))
-            if (held != null) {
-                Row(
-                    Modifier.widthIn(max = 480.dp).fillMaxWidth().glass(RoundedCornerShape(22.dp))
-                        .clickable(role = Role.Button) { actions.swap() }.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Avatar(held.name ?: held.number, held.photoUri, 36.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(callerTitle(held, s), style = MaterialTheme.typography.titleSmall, color = g.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(s.onHold, style = MaterialTheme.typography.bodySmall, color = g.textDim)
-                    }
-                    Icon(Icons.Rounded.SwapCalls, s.swap, tint = g.accent)
-                }
-                Spacer(Modifier.height(12.dp))
+        val settings = LocalSettings.current
+        // ---- control specs: shared by the ColorOS 17 layout and the classic button grids ----
+        val audioIcon = when (audio.route) {
+            CallAudioState.ROUTE_BLUETOOTH -> Icons.Rounded.Bluetooth
+            CallAudioState.ROUTE_WIRED_HEADSET -> Icons.Rounded.Headset
+            else -> Icons.AutoMirrored.Rounded.VolumeUp
+        }
+        val multiRoute = audio.hasBluetooth
+        val shape = if (settings.buttonShape == ButtonShape.SQUIRCLE) SquircleShape else CircleShape
+        val buttons = settings.callButtons.ifEmpty { SettingsState.DEFAULT_CALL_BUTTONS }
+        val thinAudio = when (audio.route) {
+            CallAudioState.ROUTE_BLUETOOTH -> Icons.Outlined.Bluetooth
+            CallAudioState.ROUTE_WIRED_HEADSET -> Icons.Outlined.Headset
+            else -> Icons.AutoMirrored.Outlined.VolumeUp
+        }
+        val mergeEnabled = canMergeEnabled(primary, calls)
+        fun specFor(b: CallButton): CallBtnSpec = when (b) {
+            CallButton.MUTE -> CallBtnSpec("mute", Icons.Rounded.MicOff, Icons.Outlined.MicOff, s.mute, selected = audio.muted) { actions.setMuted(!audio.muted) }
+            CallButton.KEYPAD -> CallBtnSpec("keypad", Icons.Rounded.Dialpad, Icons.Outlined.Dialpad, if (showKeypad) s.hideKeypad else s.keypad, selected = showKeypad) { showKeypad = !showKeypad }
+            CallButton.AUDIO -> CallBtnSpec(
+                "audio", audioIcon, thinAudio, if (multiRoute) s.audio else s.speaker,
+                selected = audio.route != CallAudioState.ROUTE_EARPIECE,
+            ) { if (multiRoute) showRoutes = true else actions.toggleSpeaker() }
+            CallButton.HOLD -> CallBtnSpec(
+                "hold",
+                if (primary.isHeld) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                if (primary.isHeld) Icons.Outlined.PlayArrow else Icons.Outlined.Pause,
+                if (primary.isHeld) s.resume else s.hold,
+                selected = primary.isHeld, enabled = primary.canHold || primary.isHeld,
+            ) { actions.toggleHold(primary.key) }
+            CallButton.ADD_CALL -> CallBtnSpec("add", Icons.Rounded.Add, Icons.Outlined.Add, s.addCall) { actions.addCall() }
+            CallButton.MESSAGE -> CallBtnSpec("msg", Icons.Rounded.Sms, Icons.Outlined.Sms, s.message, enabled = primary.number.isNotBlank()) { actions.message(primary.number) }
+            CallButton.MERGE -> when {
+                (held != null && !mergeEnabled) || primary.canSwapConference ->
+                    CallBtnSpec("merge", Icons.Rounded.SwapCalls, Icons.Outlined.SwapCalls, s.swap) { actions.swap() }
+                else -> CallBtnSpec(
+                    "merge",
+                    if (primary.isConference) Icons.Rounded.Groups else Icons.AutoMirrored.Rounded.CallMerge,
+                    if (primary.isConference) Icons.Outlined.Groups else Icons.AutoMirrored.Outlined.CallMerge,
+                    s.merge, enabled = mergeEnabled,
+                ) { actions.merge() }
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                AnimatedContent(showKeypad, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "kp") { kp ->
-                    if (kp) {
-                        DtmfPad(dtmf, small) { c -> dtmf += c; actions.dtmf(primary.key, c) }
-                    } else {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CallerHeader(primary, statusOf(primary, s, now), if (small || topInset > 0.dp) 96 else 128)
+        }
+        val baseSpecs = buttons.map(::specFor)
+        // 1.3.4: Record button (only with Settings > Calls > Call recording), same look as the others.
+        val specs = if (settings.recordCalls || recording.active) {
+            baseSpecs + CallBtnSpec(
+                "rec", Icons.Rounded.FiberManualRecord, Icons.Outlined.FiberManualRecord,
+                if (recording.active) s.stopRecording else s.record,
+                selected = recording.active,
+                enabled = recording.active || calls.any { it.isActive },
+            ) { actions.toggleRecording(primary) }
+        } else baseSpecs
+        if (settings.inCallStyle == InCallButtonStyle.COLOROS) {
+            // ColorOS 17: dedicated in-call layout (one-dialer reference): round glass controls with
+            // labels, fixed bottom row with the red End pill, keypad over the header area.
+            ColorosActiveLayout(
+                primary = primary, status = statusOf(primary, s, now), held = held, topInset = topInset, small = small,
+                audioSpec = specFor(CallButton.AUDIO), keypadSpec = specFor(CallButton.KEYPAD),
+                actionSpecs = specs.filter { it.key != "audio" && it.key != "keypad" },
+                keypadOpen = showKeypad, dtmf = dtmf,
+                onDtmf = { c -> dtmf += c; actions.dtmf(primary.key, c) },
+                endLabel = s.endCall, onEnd = { actions.hangup(primary.key) },
+                recording = recording, onSwap = { actions.swap() },
+            )
+        } else {
+            Column(
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(if (small) 8.dp else 24.dp))
+                Spacer(Modifier.height(topInset))
+                if (held != null) {
+                    Row(
+                        Modifier.widthIn(max = 480.dp).fillMaxWidth().glass(RoundedCornerShape(22.dp))
+                            .clickable(role = Role.Button) { actions.swap() }.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Avatar(held.name ?: held.number, held.photoUri, 36.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(callerTitle(held, s), style = MaterialTheme.typography.titleSmall, color = g.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(s.onHold, style = MaterialTheme.typography.bodySmall, color = g.textDim)
+                        }
+                        Icon(Icons.Rounded.SwapCalls, s.swap, tint = g.accent)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    AnimatedContent(showKeypad, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "kp") { kp ->
+                        if (kp) {
+                            DtmfPad(dtmf, small) { c -> dtmf += c; actions.dtmf(primary.key, c) }
+                        } else {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CallerHeader(primary, statusOf(primary, s, now), if (small || topInset > 0.dp) 96 else 128)
+                            }
                         }
                     }
                 }
-            }
-            if (showKeypad) {
-                Text(callerTitle(primary, s) + " · " + statusOf(primary, s, now), style = MaterialTheme.typography.bodyMedium, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(8.dp))
-            }
-            // ---- control grid ----
-            val audioIcon = when (audio.route) {
-                CallAudioState.ROUTE_BLUETOOTH -> Icons.Rounded.Bluetooth
-                CallAudioState.ROUTE_WIRED_HEADSET -> Icons.Rounded.Headset
-                else -> Icons.AutoMirrored.Rounded.VolumeUp
-            }
-            val multiRoute = audio.hasBluetooth
-            val settings = LocalSettings.current
-            val shape = if (settings.buttonShape == ButtonShape.SQUIRCLE) SquircleShape else CircleShape
-            val buttons = settings.callButtons.ifEmpty { SettingsState.DEFAULT_CALL_BUTTONS }
-            val thinAudio = when (audio.route) {
-                CallAudioState.ROUTE_BLUETOOTH -> Icons.Outlined.Bluetooth
-                CallAudioState.ROUTE_WIRED_HEADSET -> Icons.Outlined.Headset
-                else -> Icons.AutoMirrored.Outlined.VolumeUp
-            }
-            val mergeEnabled = canMergeEnabled(primary, calls)
-            val baseSpecs = buttons.map { b ->
-                when (b) {
-                    CallButton.MUTE -> CallBtnSpec("mute", Icons.Rounded.MicOff, Icons.Outlined.MicOff, s.mute, selected = audio.muted) { actions.setMuted(!audio.muted) }
-                    CallButton.KEYPAD -> CallBtnSpec("keypad", Icons.Rounded.Dialpad, Icons.Outlined.Dialpad, if (showKeypad) s.hideKeypad else s.keypad, selected = showKeypad) { showKeypad = !showKeypad }
-                    CallButton.AUDIO -> CallBtnSpec(
-                        "audio", audioIcon, thinAudio, if (multiRoute) s.audio else s.speaker,
-                        selected = audio.route != CallAudioState.ROUTE_EARPIECE,
-                    ) { if (multiRoute) showRoutes = true else actions.toggleSpeaker() }
-                    CallButton.HOLD -> CallBtnSpec(
-                        "hold",
-                        if (primary.isHeld) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                        if (primary.isHeld) Icons.Outlined.PlayArrow else Icons.Outlined.Pause,
-                        if (primary.isHeld) s.resume else s.hold,
-                        selected = primary.isHeld, enabled = primary.canHold || primary.isHeld,
-                    ) { actions.toggleHold(primary.key) }
-                    CallButton.ADD_CALL -> CallBtnSpec("add", Icons.Rounded.Add, Icons.Outlined.Add, s.addCall) { actions.addCall() }
-                    CallButton.MESSAGE -> CallBtnSpec("msg", Icons.Rounded.Sms, Icons.Outlined.Sms, s.message, enabled = primary.number.isNotBlank()) { actions.message(primary.number) }
-                    CallButton.MERGE -> when {
-                        (held != null && !mergeEnabled) || primary.canSwapConference ->
-                            CallBtnSpec("merge", Icons.Rounded.SwapCalls, Icons.Outlined.SwapCalls, s.swap) { actions.swap() }
-                        else -> CallBtnSpec(
-                            "merge",
-                            if (primary.isConference) Icons.Rounded.Groups else Icons.AutoMirrored.Rounded.CallMerge,
-                            if (primary.isConference) Icons.Outlined.Groups else Icons.AutoMirrored.Outlined.CallMerge,
-                            s.merge, enabled = mergeEnabled,
-                        ) { actions.merge() }
-                    }
+                if (showKeypad) {
+                    Text(callerTitle(primary, s) + " · " + statusOf(primary, s, now), style = MaterialTheme.typography.bodyMedium, color = g.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(8.dp))
                 }
+                if (recording.active) {
+                    RecordingPill(recording, Modifier.padding(bottom = if (small) 10.dp else 16.dp))
+                }
+                // Buttons sit directly on the call background (no container panel) in the chosen look.
+                CallButtonGrid(settings.inCallStyle, specs, small, shape = shape)
+                Spacer(Modifier.height(if (small) 18.dp else 30.dp))
+                EndCallButton(settings.inCallStyle, small, s.endCall, { actions.hangup(primary.key) })
+                Spacer(Modifier.height(if (small) 12.dp else 24.dp))
             }
-            // 1.3.4: Record button (only with Settings > Calls > Call recording), same look as the others.
-            val specs = if (settings.recordCalls || recording.active) {
-                baseSpecs + CallBtnSpec(
-                    "rec", Icons.Rounded.FiberManualRecord, Icons.Outlined.FiberManualRecord,
-                    if (recording.active) s.stopRecording else s.record,
-                    selected = recording.active,
-                    enabled = recording.active || calls.any { it.isActive },
-                ) { actions.toggleRecording(primary) }
-            } else baseSpecs
-            if (recording.active) {
-                RecordingPill(recording, Modifier.padding(bottom = if (small) 10.dp else 16.dp))
-            }
-            // Buttons sit directly on the call background (no container panel) in the chosen look.
-            CallButtonGrid(settings.inCallStyle, specs, small, shape = shape)
-            Spacer(Modifier.height(if (small) 18.dp else 30.dp))
-            EndCallButton(settings.inCallStyle, small, s.endCall, { actions.hangup(primary.key) })
-            Spacer(Modifier.height(if (small) 12.dp else 24.dp))
         }
     }
     GlassSheet(showRoutes, { showRoutes = false }) {
@@ -481,7 +494,7 @@ private fun ActiveContent(
 
 /** 1.3.4: red dot + elapsed recording time (paused while the call is on hold). */
 @Composable
-private fun RecordingPill(rec: RecordingUi, modifier: Modifier = Modifier) {
+internal fun RecordingPill(rec: RecordingUi, modifier: Modifier = Modifier) {
     val s = LocalStrings.current
     val g = LocalGlass.current
     var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
