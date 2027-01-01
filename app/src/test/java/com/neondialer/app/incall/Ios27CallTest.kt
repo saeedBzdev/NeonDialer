@@ -6,8 +6,11 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import com.neondialer.app.data.CallBg
+import com.neondialer.app.data.CallButton
 import com.neondialer.app.data.InCallButtonStyle
 import com.neondialer.app.data.SettingsState
 import com.neondialer.app.data.ThemeMode
@@ -32,8 +35,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * iOS 27 in-call look: the default settings now use IOS27 buttons on the new warm brown iOS 27
- * wallpaper. It must draw without crashing (milky frosted buttons, flat matte End, brown backdrop)
- * in dark, light (matte) and Material You themes, and the defaults must stay what we ship.
+ * wallpaper. It must draw without crashing (dark see-through glass discs with a hairline rim, the
+ * flat matte End disc in the middle of the second row, brown backdrop) in dark, light (matte) and
+ * Material You themes, and the defaults must stay what we ship.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -86,6 +90,15 @@ class Ios27CallTest {
         val img = compose.onRoot().captureToImage()
         val px = img.toPixelMap()
         assertTrue(px.width > 100 && px.height > 100)
+        // End disc: flat matte red (#CB1D20) in the centre column, second row - scan the centre
+        // column of the lower half for an opaque red pixel block.
+        var redRun = 0
+        val cx = px.width / 2
+        for (y in (px.height * 0.55f).toInt()..(px.height * 0.95f).toInt()) {
+            val c = px[cx, y]
+            if (c.red > 0.70f && c.green < 0.22f && c.blue < 0.22f) redRun++
+        }
+        assertTrue("expected the red End disc on the centre column of row 2, found $redRun red px", redRun > px.height * 0.02f)
         if (settings.callBg == CallBg.WALLPAPER) {
             // the default backdrop is the warm brown iOS 27 wallpaper: red > blue near the top,
             // and bright enough that the photo scrim (which darkens heavily) is not applied
@@ -107,6 +120,45 @@ class Ios27CallTest {
     @Test fun expressiveDark() = render(SettingsState(onboarded = true, lang = Lang.EN, theme = ThemeMode.DARK, style = UiStyle.EXPRESSIVE))
 
     @Test fun turkish() = render(SettingsState(onboarded = true, lang = Lang.TR, theme = ThemeMode.DARK))
+
+    /** With 5 configured controls the grid is two full rows (x3 + x2 + End) and no "More" disc shows. */
+    @Test fun fiveControlsFitTheGridWithoutMore() {
+        val s = SettingsState(
+            onboarded = true, lang = Lang.EN, theme = ThemeMode.DARK,
+            callButtons = listOf(CallButton.MUTE, CallButton.KEYPAD, CallButton.AUDIO, CallButton.HOLD, CallButton.ADD_CALL),
+        )
+        compose.setContent {
+            CompositionLocalProvider(LocalAnimate provides false) {
+                NeonTheme(s) {
+                    InCallScreen(listOf(call()), AudioUi(), null, NoopInCallActions, nowProvider = { 4_000L })
+                }
+            }
+        }
+        compose.waitForIdle()
+        assertTrue(has(s.hold))
+        assertTrue("add call is a normal disc at 5 controls", has(s.addCall))
+        assertTrue("no More disc when everything fits", !has(s.more))
+    }
+
+    /** Tapping the More disc opens the glass sheet with the overflow controls (add call, merge). */
+    @Test fun moreDiscOpensOverflowSheet() {
+        val s = SettingsState(onboarded = true, lang = Lang.EN, theme = ThemeMode.DARK)
+        compose.setContent {
+            CompositionLocalProvider(LocalAnimate provides false) {
+                NeonTheme(s) {
+                    InCallScreen(listOf(call()), AudioUi(), null, NoopInCallActions, nowProvider = { 4_000L })
+                }
+            }
+        }
+        compose.waitForIdle()
+        assertTrue("default grid should show a More disc", has(s.more))
+        assertTrue("add call belongs to the More sheet by default", !has(s.addCall))
+        assertTrue("merge belongs to the More sheet by default", !has(s.merge))
+        compose.onNodeWithText(s.more).performClick()
+        compose.waitForIdle()
+        assertTrue("More should reveal add call", has(s.addCall))
+        assertTrue("More should reveal merge", has(s.merge))
+    }
 
     private companion object { const val WallpaperIos27Index = WALLPAPER_IOS27 }
 }

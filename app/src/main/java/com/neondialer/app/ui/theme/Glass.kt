@@ -605,6 +605,49 @@ fun Modifier.liquidSpecular(shape: Shape, strength: Float = 1f): Modifier = this
 }
 
 /**
+ * iOS 27 in-call disc finish: the quiet edge of clear glass, not a milky one. The dark translucent
+ * fill comes from the tinted blur underneath ([glass]); this adds what sits on top of it:
+ *  - a hairline light-catching rim ([w] thick, bright on the upper-left key-light arc, faint along
+ *    the sides, a little returned light on the lower-right),
+ *  - a very soft top gloss and a slightly darker bottom so the disc reads as a shallow lens,
+ *  - an inner dark contour along the lower half (the dark line measured just inside the rim).
+ * [strength] scales the highlights (1 resting, >1 pressed); [rimAlpha] lets the light palette keep
+ * the same thickness with less contrast.
+ */
+fun Modifier.ios27GlassEdge(shape: Shape, strength: Float = 1f, rimAlpha: Float = 1f): Modifier = this.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val w = 0.9.dp.toPx()
+    val inset = w / 2
+    val inner = shape.createOutline(androidx.compose.ui.geometry.Size(size.width - w, size.height - w), layoutDirection, this)
+    val k = strength * rimAlpha
+    val rim = Brush.linearGradient(
+        0f to Color.White.copy(alpha = 0.40f * k),
+        0.30f to Color.White.copy(alpha = 0.10f * k),
+        0.64f to Color.White.copy(alpha = 0.05f * k),
+        1f to Color.White.copy(alpha = 0.24f * k),
+        start = Offset.Zero, end = Offset(size.width, size.height),
+    )
+    val gloss = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.075f * strength),
+        0.22f to Color.White.copy(alpha = 0.025f * strength),
+        0.42f to Color.Transparent,
+        endY = size.height,
+    )
+    val depth = Brush.verticalGradient(
+        0.58f to Color.Transparent,
+        0.86f to Color.Black.copy(alpha = 0.07f * strength),
+        1f to Color.Black.copy(alpha = 0.15f * strength),
+        endY = size.height,
+    )
+    onDrawWithContent {
+        drawContent()
+        drawOutline(outline, gloss)
+        drawOutline(outline, depth)
+        translate(inset, inset) { drawOutline(inner, rim, style = Stroke(w)) }
+    }
+}
+
+/**
  * Turns whatever is drawn (text, icons) into a dot-matrix pattern, like the dotted type of
  * Nothing OS. Works for any script because it masks the rendered glyphs with a grid of dots.
  */

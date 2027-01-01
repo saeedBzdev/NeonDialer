@@ -67,13 +67,16 @@ half4 main(float2 xy) {
     float edge = 1.0 - smoothstep(0.962, 1.0, r);
     c = mix(content.eval(xy), c, edge);
 
-    // caustic: light gathers in the glass near the rim on the key-light side (upper left)
+    // caustic: light gathers in the glass in a hairline band that hugs the rim on the key-light
+    // side (upper left). v3: the band starts at r 0.86 instead of 0.60 and is about half as
+    // bright - the old wide ring read as a thick bright circle painted on the glass, while the
+    // reference rim is 1-2 px of light over an almost uniform interior.
     float key = max(dot(n, normalize(float2(-0.55, -0.84))), 0.0);
     float bounce = max(dot(n, normalize(float2(0.50, 0.86))), 0.0);
-    float ring = smoothstep(0.60, 0.97, r) * (0.30 + 0.70 * key) * edge;
-    float add = ring * (mix(0.07, 0.24, uLevel) + 0.08 * uPress);
-    float ring2 = smoothstep(0.80, 1.0, r) * bounce * edge;
-    float add2 = ring2 * mix(0.02, 0.08, uLevel);
+    float ring = smoothstep(0.86, 0.975, r) * (0.28 + 0.72 * key) * edge;
+    float add = ring * (mix(0.04, 0.15, uLevel) + 0.05 * uPress);
+    float ring2 = smoothstep(0.88, 1.0, r) * bounce * edge;
+    float add2 = ring2 * mix(0.015, 0.055, uLevel);
 
     c.rgb = c.rgb + half3(add) + half3(0.35, 0.60, 1.0) * half(add2);
     c.a = half(min(1.0, float(c.a) + add + add2));
@@ -97,24 +100,27 @@ half4 main(float2 xy) {
     float key = max(dot(n, normalize(float2(-0.55, -0.84))), 0.0);
     float bounce = max(dot(n, normalize(float2(0.50, 0.86))), 0.0);
 
+    // v3: the tile matches the in-call disc - a mostly clear fill (alpha ~0.12 at iOS 27), a thin
+    // refracted band only near the rim, a hairline Fresnel edge and a small specular; the old tile
+    // was much milkier and is what the Settings preview showed.
     float3 col = float3(1.0);
-    float a = mix(0.14, 0.26, uLevel);
+    float a = mix(0.09, 0.16, uLevel);
     if (uSelected > 0.5) { a = mix(0.62, 0.74, uLevel); }
 
-    // refracted band just inside the rim, with warm / cool dispersion on the two light sides
-    float band = smoothstep(0.50, 0.88, r) * (1.0 - smoothstep(0.92, 1.0, r));
-    col = mix(col, float3(1.0, 0.92, 0.98), band * key * mix(0.25, 0.70, uLevel));
-    col = mix(col, float3(0.86, 0.95, 1.0), band * bounce * mix(0.20, 0.55, uLevel));
-    a += band * (0.22 + 0.68 * key) * mix(0.22, 0.50, uLevel);
+    // refracted band hugging the rim, with warm / cool dispersion on the two light sides
+    float band = smoothstep(0.78, 0.94, r) * (1.0 - smoothstep(0.95, 1.0, r));
+    col = mix(col, float3(1.0, 0.92, 0.98), band * key * mix(0.20, 0.55, uLevel));
+    col = mix(col, float3(0.86, 0.95, 1.0), band * bounce * mix(0.16, 0.45, uLevel));
+    a += band * (0.22 + 0.68 * key) * mix(0.10, 0.24, uLevel);
 
     // Fresnel rim
-    float rim = smoothstep(0.90, 1.0, r) * (0.38 + 0.55 * max(key, bounce * 0.6));
+    float rim = smoothstep(0.93, 1.0, r) * (0.26 + 0.40 * max(key, bounce * 0.6));
     a = max(a, rim);
 
     // specular
     float2 h = p - float2(-0.30, -0.42);
-    float hi = exp(-dot(h, h) * mix(6.5, 4.0, uLevel));
-    a = clamp(a + hi * mix(0.26, 0.42, uLevel), 0.0, 1.0);
+    float hi = exp(-dot(h, h) * mix(7.5, 5.0, uLevel));
+    a = clamp(a + hi * mix(0.12, 0.20, uLevel), 0.0, 1.0);
 
     a = clamp(a, 0.0, 1.0);
     return half4(half3(col * a), half(a));

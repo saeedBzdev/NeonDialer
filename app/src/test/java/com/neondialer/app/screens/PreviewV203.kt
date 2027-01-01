@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.neondialer.app.data.CallBg
+import com.neondialer.app.data.CallButton
 import com.neondialer.app.data.Contact
 import com.neondialer.app.data.InCallButtonStyle
 import com.neondialer.app.data.KeypadFont
@@ -125,7 +126,20 @@ class PreviewV203 {
     }
 
     // ---- 2: four in-call button styles (incl. the restored classic glass panel)
-    @Test fun incallIos27() = inCall("01_incall_ios27_default", InCallButtonStyle.IOS27, base.copy(inCallStyle = InCallButtonStyle.IOS27, wallpaper = 1))
+    // iOS 27 v3: the reference look - dark see-through glass discs, flat red End in the middle of
+    // row 2, on the iOS 27 wallpaper (the default). Dark theme, audio not muted (reference shows the
+    // plain speaker glyph).
+    @Test fun incallIos27() = inCall("01_incall_ios27_default", InCallButtonStyle.IOS27, base.copy(inCallStyle = InCallButtonStyle.IOS27, theme = ThemeMode.DARK), audio = AudioUi())
+    // Same look in English with the reference call's five controls so the grid can be compared
+    // one-to-one with the reference screenshot: row 1 Audio / Mute / Keypad, row 2 Hold / End / Message.
+    @Test fun incallIos27Reference() = inCall(
+        "01b_incall_ios27_reference_en", InCallButtonStyle.IOS27,
+        base.copy(
+            inCallStyle = InCallButtonStyle.IOS27, lang = Lang.EN, theme = ThemeMode.DARK,
+            callButtons = listOf(CallButton.AUDIO, CallButton.MUTE, CallButton.KEYPAD, CallButton.HOLD, CallButton.MESSAGE),
+        ),
+        audio = AudioUi(),
+    )
     @Test fun incallClassic() = inCall("02_incall_classic_glass_panel", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, wallpaper = 1))
     @Test fun incallClassicMatte() = inCall("02b_incall_classic_glass_panel_matte_light", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, callBg = CallBg.MATTE))
     @Test fun incallClassicDark() = inCall("02c_incall_classic_glass_panel_matte_dark", InCallButtonStyle.CLASSIC, base.copy(inCallStyle = InCallButtonStyle.CLASSIC, callBg = CallBg.MATTE, theme = ThemeMode.DARK))

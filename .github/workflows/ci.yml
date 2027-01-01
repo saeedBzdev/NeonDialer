@@ -84,4 +84,5 @@ jobs:
           path: |
             app/build/reports/lint-results-debug.html
             app/build/test-results/testDebugUnitTest/*.xml
+            previews-v2.0.3/**
           if-no-files-found: ignore

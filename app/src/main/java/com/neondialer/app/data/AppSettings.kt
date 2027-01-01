@@ -57,7 +57,7 @@ enum class ButtonShape { ROUND, SQUIRCLE }
 enum class ButtonFill { GLASS, SOLID }
 
 /**
- * Look of the in-call control buttons. [IOS27] is the milky frosted look (formerly IOS26; a stored
+ * Look of the in-call control buttons. [IOS27] is the clear dark liquid-glass look (formerly IOS26; a stored
  * "IOS26" value falls back to the default, which is now IOS27, so old installs keep the same look).
  */
 enum class InCallButtonStyle { IOS27, CLASSIC, HARMONY, NOTHING, PREMIUM_GLASS, COLOROS }

@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CallEnd
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -1140,7 +1141,12 @@ private fun InCallStyleTile(style: InCallButtonStyle, selected: Boolean, modifie
     ) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1.35f).clip(RoundedCornerShape(14.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF243B6B), Color(0xFF3B1F5E), Color(0xFF0E1222)))),
+                .background(
+                    // iOS 27 sits on its own warm brown-to-slate backdrop (the call wallpaper), the
+                    // other looks keep the dark blue placeholder.
+                    if (style == InCallButtonStyle.IOS27) Brush.verticalGradient(listOf(Color(0xFF634422), Color(0xFF564334), Color(0xFF3A313C)))
+                    else Brush.linearGradient(listOf(Color(0xFF243B6B), Color(0xFF3B1F5E), Color(0xFF0E1222))),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1153,14 +1159,29 @@ private fun InCallStyleTile(style: InCallButtonStyle, selected: Boolean, modifie
                         }
                     }
                 }
-                if (style == InCallButtonStyle.CLASSIC) {
-                    Box(
-                        Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.16f))
-                            .border(0.8.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
-                    ) { grid() }
-                } else grid()
-                MiniEndButton(style)
+                if (style == InCallButtonStyle.IOS27) {
+                    // iOS 27: two rows of three, the flat red End in the middle of the second row -
+                    // no separate End disc underneath (like the real in-call grid).
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            repeat(3) { i -> MiniCallButton(style, selected = i == 0) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            MiniCallButton(style, selected = false)
+                            MiniEndButton(style)
+                            MiniCallButton(style, selected = false)
+                        }
+                    }
+                } else {
+                    if (style == InCallButtonStyle.CLASSIC) {
+                        Box(
+                            Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.16f))
+                                .border(0.8.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.12f))), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                        ) { grid() }
+                    } else grid()
+                    MiniEndButton(style)
+                }
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -1184,11 +1205,12 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
                 when {
                     ios27Shade != null -> Modifier.background(ios27Shade)
                     selected -> Modifier.background(LocalGlass.current.text.copy(alpha = 0.92f))
-                    else -> Modifier.background(Brush.verticalGradient(listOf(Color(0xFFEFE7E0).copy(alpha = 0.62f), Color(0xFFD9CEC6).copy(alpha = 0.34f))))
+                    // resting: a thin warm-white veil (alpha 0.16), like the real dark see-through disc
+                    else -> Modifier.background(Brush.verticalGradient(listOf(Color(0xFFF7F0E8).copy(alpha = 0.24f), Color(0xFFF7F0E8).copy(alpha = 0.14f))))
                 },
             ).border(
-                1.1.dp,
-                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.92f), Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.55f))),
+                0.9.dp,
+                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.28f))),
                 CircleShape,
             ),
         )
@@ -1219,7 +1241,7 @@ private fun MiniCallButton(style: InCallButtonStyle, selected: Boolean) {
 @Composable
 private fun MiniEndButton(style: InCallButtonStyle) {
     val c = when (style) {
-        InCallButtonStyle.IOS27 -> Color(0xFFE4262B)
+        InCallButtonStyle.IOS27 -> Color(0xFFCB1D20)
         InCallButtonStyle.CLASSIC, InCallButtonStyle.PREMIUM_GLASS -> Color(0xFFFF3B30)
         InCallButtonStyle.HARMONY -> Color(0xFFF2423A)
         InCallButtonStyle.NOTHING -> Color(0xFFD71921)
@@ -1233,6 +1255,11 @@ private fun MiniEndButton(style: InCallButtonStyle) {
             ),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(12.dp)) }
+    } else if (style == InCallButtonStyle.IOS27) {
+        // iOS 27: same 20 dp diameter as the glass discs of the mini grid, smaller handset
+        Box(Modifier.size(20.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.CallEnd, null, tint = Color.White, modifier = Modifier.size(11.dp))
+        }
     } else {
         Box(Modifier.size(24.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.CallEnd, null, tint = Color.White, modifier = Modifier.size(14.dp))

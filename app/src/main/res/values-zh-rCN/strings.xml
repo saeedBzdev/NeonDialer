@@ -350,4 +350,5 @@
     <string name="search_contacts_t9">搜索姓名、号码或 T9 数字</string>
     <string name="wp_ios27">iOS 27</string>
     <string name="end_label">结束</string>
+    <string name="more">更多</string>
 </resources>

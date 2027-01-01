@@ -348,3 +348,4 @@ profilePrivate|Gizli
 searchContactsT9|Ad, numara veya T9 rakamlarıyla ara
 wpIos27|iOS 27
 endLabel|Bitir
+more|Diğer

@@ -350,4 +350,5 @@
     <string name="search_contacts_t9">이름, 번호 또는 T9 숫자 검색</string>
     <string name="wp_ios27">iOS 27</string>
     <string name="end_label">종료</string>
+    <string name="more">더보기</string>
 </resources>

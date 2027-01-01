@@ -358,6 +358,7 @@ class Strings(val lang: Lang, r: Resources) {
     val searchContactsT9: String = r.getString(R.string.search_contacts_t9)
     val wpIos27: String = r.getString(R.string.wp_ios27)
     val endLabel: String = r.getString(R.string.end_label)
+    val more: String = r.getString(R.string.more)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */

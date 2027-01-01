@@ -15,13 +15,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -131,60 +135,37 @@ object Wallpapers {
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF05050A)), startY = h * 0.6f, endY = h))
                 stars(0x5EED, 40)
             }
-            else -> { // iOS 27 liquid-glass backdrop: warm golden brown up top, a milky haze
-                // drifting through the middle, cooling into slate-violet at the bottom - the
-                // out-of-focus warmth of the reference call screen (original gradient artwork).
+            else -> { // iOS 27 liquid-glass backdrop, sampled off the reference call screen: a warm
+                // golden brown at the top cools through mauve into slate-violet at the foot, and the
+                // left column stays warmer and darker while the right side is lighter and greyer.
+                // Two vertical ramps (left / right edge of the reference) crossfaded left-to-right
+                // with a linear alpha mask reproduce the whole 2D field without any haze circles.
                 drawRect(
                     Brush.verticalGradient(
-                        0f to Color(0xFF664A2D), 0.30f to Color(0xFF6A513A), 0.52f to Color(0xFF67544D),
-                        0.72f to Color(0xFF4F434C), 0.88f to Color(0xFF3D3A48), 1f to Color(0xFF34323E),
+                        0f to Color(0xFF634422), 0.11f to Color(0xFF654627), 0.195f to Color(0xFF684B2B),
+                        0.28f to Color(0xFF674C2E), 0.364f to Color(0xFF644A33), 0.406f to Color(0xFF614832),
+                        0.49f to Color(0xFF564334), 0.575f to Color(0xFF4F3C36), 0.617f to Color(0xFF4C3A36),
+                        0.66f to Color(0xFF463637), 0.744f to Color(0xFF3F3438), 0.829f to Color(0xFF39313C),
+                        0.914f to Color(0xFF34303E), 1f to Color(0xFF312F3C),
                     ),
                 )
-                // warm on the left, cooler mauve on the right
-                drawRect(
-                    Brush.horizontalGradient(
-                        0f to Color(0xFF73522A).copy(alpha = 0.34f), 0.50f to Color(0xFF60482F).copy(alpha = 0.0f),
-                        0.62f to Color(0xFF56526E).copy(alpha = 0.0f), 1f to Color(0xFF56526E).copy(alpha = 0.30f),
-                    ),
+                val right = Brush.verticalGradient(
+                    0f to Color(0xFF57493C), 0.11f to Color(0xFF635145), 0.195f to Color(0xFF635145),
+                    0.28f to Color(0xFF635145), 0.364f to Color(0xFF635145), 0.448f to Color(0xFF634F4B),
+                    0.533f to Color(0xFF604D47), 0.617f to Color(0xFF5D4A4C), 0.702f to Color(0xFF564649),
+                    0.744f to Color(0xFF51464C), 0.829f to Color(0xFF4C454C), 0.914f to Color(0xFF49444B),
+                    1f to Color(0xFF48474C),
                 )
-                // golden light pooling in the upper left
-                val gold = Offset(w * 0.20f, h * 0.22f)
-                drawCircle(
-                    Brush.radialGradient(
-                        0f to Color(0xFF96693A).copy(alpha = 0.34f), 0.55f to Color(0xFF8A6034).copy(alpha = 0.14f),
-                        1f to Color(0xFF8A6034).copy(alpha = 0f), center = gold, radius = w * 0.62f,
-                    ),
-                    w * 0.62f, gold,
-                )
-                // milky warm haze across the middle (a little right of centre)
-                val haze = Offset(w * 0.60f, h * 0.56f)
-                drawCircle(
-                    Brush.radialGradient(
-                        0f to Color(0xFFB49D95).copy(alpha = 0.42f), 0.5f to Color(0xFFA08A82).copy(alpha = 0.18f),
-                        1f to Color(0xFFA08A82).copy(alpha = 0f), center = haze, radius = w * 0.55f,
-                    ),
-                    w * 0.55f, haze,
-                )
-                val haze2 = Offset(w * 0.34f, h * 0.50f)
-                drawCircle(
-                    Brush.radialGradient(
-                        0f to Color(0xFFA38C82).copy(alpha = 0.12f), 1f to Color(0xFFA38C82).copy(alpha = 0f),
-                        center = haze2, radius = w * 0.36f,
-                    ),
-                    w * 0.36f, haze2,
-                )
-                // cool slate-violet pooling toward the bottom right
-                val violet = Offset(w * 0.82f, h * 0.86f)
-                drawCircle(
-                    Brush.radialGradient(
-                        0f to Color(0xFF53516F).copy(alpha = 0.36f), 1f to Color(0xFF53516F).copy(alpha = 0f),
-                        center = violet, radius = w * 0.60f,
-                    ),
-                    w * 0.60f, violet,
-                )
-                // light fall-off at the very top and a deeper shade at the foot
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF241C14).copy(alpha = 0.16f), Color.Transparent), startY = 0f, endY = h * 0.10f))
-                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF1F1D28).copy(alpha = 0.34f)), startY = h * 0.76f, endY = h))
+                // the right ramp is drawn into its own layer and masked out from left (0) to right (1)
+                drawIntoCanvas { canvas ->
+                    canvas.saveLayer(Rect(0f, 0f, w, h), Paint())
+                    drawRect(right)
+                    drawRect(
+                        Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.White),
+                        blendMode = BlendMode.DstIn,
+                    )
+                    canvas.restore()
+                }
             }
         }
     }
@@ -263,11 +244,13 @@ fun CallBackdrop(settings: SettingsState, photoUri: String?, modifier: Modifier 
             custom == WallpaperLoad.Loading -> {}
             else -> WallpaperCanvas(settings.wallpaper.coerceIn(0, Wallpapers.COUNT - 1), Modifier.fillMaxSize().then(blurMod))
         }
-        // legibility scrim (stronger for photos, which may be bright)
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(Color.Black.copy(alpha = when { photo != null || custom != null -> 0.36f; ios27 -> 0.04f; else -> 0.26f }))
-            if (!ios27) drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = size.height * 0.45f))
-            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (ios27) 0.12f else 0.45f)), startY = size.height * 0.45f, endY = size.height))
+        // legibility scrim (stronger for photos, which may be bright). The iOS 27 backdrop is drawn
+        // at the reference colours themselves, so it gets no scrim at all - any veil would darken
+        // and shift the measured gradient.
+        if (!ios27) Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color.Black.copy(alpha = if (photo != null || custom != null) 0.36f else 0.26f))
+            drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = size.height * 0.45f))
+            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f)), startY = size.height * 0.45f, endY = size.height))
         }
     }
 }

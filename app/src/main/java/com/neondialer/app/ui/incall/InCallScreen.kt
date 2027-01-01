@@ -467,13 +467,18 @@ private fun ActiveContent(
                 if (recording.active) {
                     RecordingPill(recording, Modifier.padding(bottom = if (small) 10.dp else 16.dp))
                 }
-                // Buttons sit directly on the call background (no container panel) in the chosen look.
-                CallButtonGrid(settings.inCallStyle, specs, small, shape = shape)
-                // iOS 27 draws the End label under its disc too, so the gaps around it are smaller.
-                val ios27 = settings.inCallStyle == InCallButtonStyle.IOS27
-                Spacer(Modifier.height(if (small) (if (ios27) 10.dp else 18.dp) else (if (ios27) 18.dp else 30.dp)))
-                EndCallButton(settings.inCallStyle, small, s.endCall, { actions.hangup(primary.key) }, shortLabel = s.endLabel)
-                Spacer(Modifier.height(if (small) (if (ios27) 4.dp else 12.dp) else (if (ios27) 10.dp else 24.dp)))
+                if (settings.inCallStyle == InCallButtonStyle.IOS27) {
+                    // iOS 27: two rows of three discs like the reference - End sits in the middle of
+                    // the second row, inside the grid, at the same diameter as the glass controls.
+                    Ios27CallGrid(specs, small, s.endLabel, { actions.hangup(primary.key) })
+                    Spacer(Modifier.height(if (small) 6.dp else 12.dp))
+                } else {
+                    // Buttons sit directly on the call background (no container panel) in the chosen look.
+                    CallButtonGrid(settings.inCallStyle, specs, small, shape = shape)
+                    Spacer(Modifier.height(if (small) 18.dp else 30.dp))
+                    EndCallButton(settings.inCallStyle, small, s.endCall, { actions.hangup(primary.key) }, shortLabel = s.endLabel)
+                    Spacer(Modifier.height(if (small) 12.dp else 24.dp))
+                }
             }
         }
     }

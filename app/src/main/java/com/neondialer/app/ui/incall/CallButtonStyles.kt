@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,13 +23,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CallEnd
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,13 +54,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.neondialer.app.data.InCallButtonStyle
+import com.neondialer.app.i18n.LocalStrings
+import com.neondialer.app.ui.components.GlassSheet
+import com.neondialer.app.ui.theme.ios27GlassEdge
 import com.neondialer.app.ui.theme.premiumGlassButton
 import com.neondialer.app.ui.theme.GlassCircleButton
 import com.neondialer.app.ui.theme.LocalGlass
 import com.neondialer.app.ui.theme.glass
 import com.neondialer.app.ui.theme.dotMatrix
 import com.neondialer.app.ui.theme.liquidRim
-import com.neondialer.app.ui.theme.liquidSpecular
 import com.neondialer.app.ui.theme.softShadow
 
 /**
@@ -91,8 +98,8 @@ private fun callColors(): Triple<Color, Color, Boolean> {
 
 private val IosRed = Color(0xFFFF3B30)
 
-/** iOS 27 End: vivid flat red like the reference, no gradient and no light edge. */
-private val Ios27Red = Color(0xFFE4262B)
+/** iOS 27 End: flat matte red sampled from the reference disc (#CB1D20), no gradient, no glow. */
+private val Ios27Red = Color(0xFFCB1D20)
 private val Milk = Color(0xFFF7F0E8)
 private val HarmonyRed = Color(0xFFF2423A)
 private val NothingRed = Color(0xFFD71921)
@@ -231,97 +238,212 @@ private fun PressableCircle(onClick: () -> Unit, label: String, size: Dp, modifi
 }
 
 @Composable
-private fun ButtonLabel(text: String, enabled: Boolean, width: Dp, color: Color, modifier: Modifier = Modifier, size: Int = 13, weight: FontWeight = FontWeight.Medium) {
+private fun ButtonLabel(text: String, enabled: Boolean, width: Dp, color: Color, modifier: Modifier = Modifier, size: Int = 13, weight: FontWeight = FontWeight.Medium, padTop: Dp = 8.dp) {
     Text(
         text, color = if (enabled) color else color.copy(alpha = 0.4f),
         style = MaterialTheme.typography.labelMedium.copy(fontSize = size.sp, lineHeight = (size + 4).sp, fontWeight = weight),
         maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-        modifier = modifier.width(width).padding(top = 8.dp),
+        modifier = modifier.width(width).padding(top = padTop),
     )
 }
 
-// ---------------------------------------------------------------- iOS 27: milky frosted glass
+// ---------------------------------------------------------------- iOS 27: clear (dark) liquid glass
 
 /**
- * iOS 27 control: a round liquid-glass disc - the call backdrop refracts through an AGSL lens and
- * blurs under a milky veil, wrapped in a bright light-catching rim with a top gloss and a specular
- * bloom. [ios27] false keeps the older Classic glass button look.
+ * iOS 27 control column: disc + label. [ios27] true draws the dark translucent iOS 27 disc
+ * ([Ios27Disc]) with the thin outlined glyph; false keeps the older Classic glass button look.
  */
 @Composable
 private fun IosButton(b: CallBtnSpec, small: Boolean, shape: Shape, ios27: Boolean = false) {
     val (fg, inv, dark) = callColors()
-    val g = LocalGlass.current
+    if (ios27) {
+        val w27 = if (small) 80.dp else 92.dp
+        Column(Modifier.width(w27), horizontalAlignment = Alignment.CenterHorizontally) {
+            Ios27Disc(b.thinIcon, b.onClick, b.label, small, enabled = b.enabled, selected = b.selected)
+            ButtonLabel(b.label, b.enabled, w27, fg.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium, padTop = 10.dp)
+        }
+        return
+    }
     val size = if (small) 66.dp else 76.dp
     val w = if (small) 84.dp else 96.dp
     Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
         PressableCircle(b.onClick, b.label, size, enabled = b.enabled) { pressed ->
-            if (ios27) {
-                // iOS 27 liquid glass: the backdrop bends through an AGSL lens (Android 13+),
-                // is blurred and lifted by a milky veil, then a bright light-catching rim, a top
-                // gloss and a specular bloom finish the glass. A soft shadow floats the disc.
-                val milk = when {
-                    b.selected -> fg.copy(alpha = 0.94f)
-                    pressed -> Milk.copy(alpha = if (dark) 0.34f else if (g.solid) 0.60f else 0.50f)
-                    else -> Milk.copy(alpha = if (dark) 0.20f else if (g.solid) 0.42f else 0.40f)
-                }
-                val shine = when {
-                    !b.enabled -> 0.55f
-                    b.selected -> 0.45f
-                    pressed -> 1.15f
-                    else -> 1f
-                }
+            val tint = when {
+                b.selected -> fg.copy(alpha = 0.94f)
+                pressed -> fg.copy(alpha = if (dark) 0.30f else 0.12f)
+                else -> fg.copy(alpha = if (dark) 0.16f else 0.06f)
+            }
+            Box(
+                Modifier.fillMaxSize()
+                    .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.28f else 0.12f), blur = 14.dp, dy = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
-                    Modifier.fillMaxSize()
-                        .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.34f else 0.12f), blur = 18.dp, dy = 6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val surface = Modifier.matchParentSize()
-                        .glassRefract(GlassRefract.IOS27, pressed, enabled = b.enabled)
-                        .glass(shape, tint = milk, rim = false, sheen = false)
-                    Box(
-                        if (g.solid) surface
-                        else surface
-                            .liquidRim(shape, dark = dark, strength = shine)
-                            .liquidSpecular(shape, strength = shine),
-                    )
-                    Icon(
-                        b.icon, null, modifier = Modifier.size(size * 0.40f),
-                        tint = when {
-                            !b.enabled -> fg.copy(alpha = 0.35f)
-                            b.selected -> inv
-                            else -> fg
-                        },
-                    )
-                }
-            } else {
-                val tint = when {
-                    b.selected -> fg.copy(alpha = 0.94f)
-                    pressed -> fg.copy(alpha = if (dark) 0.30f else 0.12f)
-                    else -> fg.copy(alpha = if (dark) 0.16f else 0.06f)
-                }
-                Box(
-                    Modifier.fillMaxSize()
-                        .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.28f else 0.12f), blur = 14.dp, dy = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        Modifier.matchParentSize()
-                            .glassRefract(GlassRefract.SUBTLE, pressed, enabled = b.enabled)
-                            .glass(shape, tint = tint)
-                            .liquidRim(shape, dark = dark, strength = if (b.selected || pressed) 1f else 0.85f),
-                    )
-                    Icon(
-                        b.icon, null, modifier = Modifier.size(size * 0.40f),
-                        tint = when {
-                            !b.enabled -> fg.copy(alpha = 0.35f)
-                            b.selected -> inv
-                            else -> fg
-                        },
-                    )
-                }
+                    Modifier.matchParentSize()
+                        .glassRefract(GlassRefract.SUBTLE, pressed, enabled = b.enabled)
+                        .glass(shape, tint = tint)
+                        .liquidRim(shape, dark = dark, strength = if (b.selected || pressed) 1f else 0.85f),
+                )
+                Icon(
+                    b.icon, null, modifier = Modifier.size(size * 0.40f),
+                    tint = when {
+                        !b.enabled -> fg.copy(alpha = 0.35f)
+                        b.selected -> inv
+                        else -> fg
+                    },
+                )
             }
         }
         ButtonLabel(b.label, b.enabled, w, fg.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium)
+    }
+}
+
+/**
+ * iOS 27 disc: a dark, see-through glass lens.
+ *
+ * Measured off the reference call screen: a resting disc is only ~+30 luma above the backdrop it
+ * sits on and keeps the backdrop's hue, so the fill is a thin warm-white veil of alpha 0.16 over
+ * the blurred, AGSL-refracted backdrop ([GlassRefract.IOS27]) - not an opaque milky fill. The
+ * finish is [ios27GlassEdge]: a hairline rim + faint top gloss + a soft dark bottom, with no
+ * specular bloom and no wide caustic band. The glyph is the thin outlined icon at 0.40 of the disc
+ * diameter. Selected (e.g. mute on, speaker on) becomes the iOS white disc with a dark glyph.
+ */
+@Composable
+private fun Ios27Disc(icon: ImageVector, onClick: () -> Unit, label: String, small: Boolean, enabled: Boolean = true, selected: Boolean = false) {
+    val (fg, inv, dark) = callColors()
+    val g = LocalGlass.current
+    val size = if (small) 64.dp else 76.dp
+    val shape: Shape = CircleShape
+    PressableCircle(onClick, label, size, enabled = enabled) { pressed ->
+        val veil = when {
+            selected -> if (dark) Color.White.copy(alpha = 0.94f) else fg.copy(alpha = 0.92f)
+            g.solid -> Milk.copy(alpha = if (dark) 0.24f else 0.60f)
+            dark -> when {
+                !enabled -> Milk.copy(alpha = 0.10f)
+                pressed -> Milk.copy(alpha = 0.26f)
+                else -> Milk.copy(alpha = 0.16f)
+            }
+            else -> if (pressed) Color.White.copy(alpha = 0.70f) else Color.White.copy(alpha = 0.52f)
+        }
+        val shine = when {
+            !enabled -> 0.55f
+            selected -> 0.75f
+            pressed -> 1.25f
+            else -> 1f
+        }
+        Box(
+            Modifier.fillMaxSize()
+                .softShadow(shape, Color.Black.copy(alpha = if (dark) 0.24f else 0.12f), blur = 7.dp, dy = 2.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            val surface = Modifier.matchParentSize()
+                .glassRefract(GlassRefract.IOS27, pressed, enabled = enabled)
+                .glass(shape, tint = veil, rim = false, sheen = false)
+            Box(
+                if (g.solid || selected) surface
+                else surface.ios27GlassEdge(shape, strength = shine, rimAlpha = if (dark) 1f else 0.55f),
+            )
+            Icon(
+                icon, null, modifier = Modifier.size(size * 0.40f),
+                tint = when {
+                    !enabled -> fg.copy(alpha = 0.35f)
+                    selected -> inv
+                    else -> fg
+                },
+            )
+        }
+    }
+}
+
+/** iOS 27 End: flat matte red disc, same diameter as the glass controls, white thin handset. */
+@Composable
+private fun Ios27EndDisc(onClick: () -> Unit, contentDesc: String, label: String, small: Boolean, w: Dp) {
+    val fg = LocalGlass.current.text
+    val size = if (small) 64.dp else 76.dp
+    Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
+        PressableCircle(onClick, contentDesc, size) { pressed ->
+            Box(
+                Modifier.fillMaxSize().clip(CircleShape)
+                    .background(if (pressed) Color(0xFFB5191D) else Ios27Red),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Outlined.CallEnd, null, tint = Color.White, modifier = Modifier.size(size * 0.42f)) }
+        }
+        ButtonLabel(label, true, w, fg.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium, padTop = 10.dp)
+    }
+}
+
+/**
+ * iOS 27 in-call controls laid out like the reference call screen: two rows of three round
+ * controls with the flat red End disc in the middle of the second row - inside the grid and the
+ * same diameter as the glass discs.
+ *
+ *  - 3 controls: row 1 x3, row 2 = End centred.
+ *  - 4 controls: row 1 x3, row 2 = 4th, End.
+ *  - 5 controls: row 1 x3, row 2 = 4th, End, 5th (the reference call layout, e.g. Hold next to End).
+ *  - 6+ controls: row 1 x3, row 2 = More, End, 4th; the controls beyond the fourth open from the
+ *    More disc in a [GlassSheet], so a configured button is never dropped.
+ *
+ * Rows spread edge to edge with [Arrangement.SpaceBetween] (the reference puts its outer discs
+ * ~20 dp from the screen sides), unlike the centred 3-cell grid of the other looks.
+ */
+@Composable
+fun Ios27CallGrid(specs: List<CallBtnSpec>, small: Boolean, endLabel: String, onEnd: () -> Unit, modifier: Modifier = Modifier) {
+    val s = LocalStrings.current
+    val g = LocalGlass.current
+    val w = if (small) 80.dp else 92.dp
+    val rowGap = if (small) 12.dp else 20.dp
+    val overflow = specs.size >= 6
+    val sheetSpecs = if (overflow) specs.drop(4) else emptyList()
+    val row2Left = if (!overflow && specs.size >= 4) specs[3] else null
+    val row2Right = when {
+        specs.size == 5 -> specs[4]
+        overflow -> specs[3]
+        else -> null
+    }
+    var more by remember { mutableStateOf(false) }
+    Column(modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(rowGap)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            for (i in 0..2) {
+                val b = specs.getOrNull(i)
+                if (b != null) IosButton(b, small, CircleShape, ios27 = true) else Box(Modifier.width(w))
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (overflow) {
+                    Ios27Disc(Icons.Outlined.MoreHoriz, { more = true }, s.more, small, selected = false)
+                    ButtonLabel(s.more, true, w, g.text.copy(alpha = 0.92f), size = 13, weight = FontWeight.Medium, padTop = 10.dp)
+                } else if (row2Left != null) {
+                    IosButton(row2Left, small, CircleShape, ios27 = true)
+                }
+            }
+            Ios27EndDisc(onEnd, endLabel, endLabel, small, w)
+            Column(Modifier.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (row2Right != null) IosButton(row2Right, small, CircleShape, ios27 = true)
+            }
+        }
+    }
+    if (sheetSpecs.isNotEmpty()) {
+        GlassSheet(more, { more = false }) {
+            Text(s.more, style = MaterialTheme.typography.titleLarge, color = g.text, modifier = Modifier.padding(8.dp))
+            sheetSpecs.forEach { sp ->
+                val ink = if (sp.selected) g.accent else g.text
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                        .combinedClickable(
+                            interactionSource = remember { MutableInteractionSource() }, indication = null,
+                            enabled = sp.enabled, role = Role.Button, onClickLabel = sp.label,
+                            onClick = { more = false; sp.onClick() },
+                        ).padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(sp.thinIcon, null, tint = ink, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Text(sp.label, style = MaterialTheme.typography.titleMedium, color = ink)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
     }
 }
 
