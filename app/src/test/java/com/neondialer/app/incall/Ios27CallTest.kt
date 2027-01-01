@@ -123,13 +123,14 @@ class Ios27CallTest {
 
     /** With 5 configured controls the grid is two full rows (x3 + x2 + End) and no "More" disc shows. */
     @Test fun fiveControlsFitTheGridWithoutMore() {
-        val s = SettingsState(
+        val settings = SettingsState(
             onboarded = true, lang = Lang.EN, theme = ThemeMode.DARK,
             callButtons = listOf(CallButton.MUTE, CallButton.KEYPAD, CallButton.AUDIO, CallButton.HOLD, CallButton.ADD_CALL),
         )
+        val s = settings.strings
         compose.setContent {
             CompositionLocalProvider(LocalAnimate provides false) {
-                NeonTheme(s) {
+                NeonTheme(settings) {
                     InCallScreen(listOf(call()), AudioUi(), null, NoopInCallActions, nowProvider = { 4_000L })
                 }
             }
@@ -142,10 +143,11 @@ class Ios27CallTest {
 
     /** Tapping the More disc opens the glass sheet with the overflow controls (add call, merge). */
     @Test fun moreDiscOpensOverflowSheet() {
-        val s = SettingsState(onboarded = true, lang = Lang.EN, theme = ThemeMode.DARK)
+        val settings = SettingsState(onboarded = true, lang = Lang.EN, theme = ThemeMode.DARK)
+        val s = settings.strings
         compose.setContent {
             CompositionLocalProvider(LocalAnimate provides false) {
-                NeonTheme(s) {
+                NeonTheme(settings) {
                     InCallScreen(listOf(call()), AudioUi(), null, NoopInCallActions, nowProvider = { 4_000L })
                 }
             }
