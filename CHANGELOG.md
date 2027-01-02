@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0 — unreleased
+## 1.6.0 — 2027-01-02
 
 ### Changed
 - **In-call buttons: iOS 27.** The former *iOS 26* look is renamed **iOS 27** and redrawn as clear liquid glass on a two-row grid like the reference call screen: the call backdrop refracts through an AGSL lens (Android 13+) under a thin warm veil, with a hairline light rim, a faint top gloss and a soft dark bottom instead of a milky fill; icons are the thin outlined set at 40% of the disc. **End** is a flat matte-red disc (#CB1D20) of the same diameter, in the middle of the second row inside the grid. The grid shows up to five controls in two rows of three; with more, the rest open from a **More** disc in a glass sheet. A stored `IOS26` setting still resolves to iOS 27.
