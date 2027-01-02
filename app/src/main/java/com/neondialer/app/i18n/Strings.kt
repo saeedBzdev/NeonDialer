@@ -352,6 +352,13 @@ class Strings(val lang: Lang, r: Resources) {
     val speedDialNone: String = r.getString(R.string.speed_dial_none)
     val chooseContact: String = r.getString(R.string.choose_contact)
     val speedDialAssigned: String = r.getString(R.string.speed_dial_assigned)
+    val profileBio: String = r.getString(R.string.profile_bio)
+    val lastSeenRecently: String = r.getString(R.string.last_seen_recently)
+    val profilePrivate: String = r.getString(R.string.profile_private)
+    val searchContactsT9: String = r.getString(R.string.search_contacts_t9)
+    val wpIos27: String = r.getString(R.string.wp_ios27)
+    val endLabel: String = r.getString(R.string.end_label)
+    val more: String = r.getString(R.string.more)
     val quickReplies: List<String> = listOf(r.getString(R.string.quick_reply1), r.getString(R.string.quick_reply2), r.getString(R.string.quick_reply3), r.getString(R.string.quick_reply4))
 
     /** Digits shown in times/durations/counters in this language (phone numbers always stay Latin). */

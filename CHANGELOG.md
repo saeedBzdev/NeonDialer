@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 — unreleased
+
+### Changed
+- **In-call buttons: iOS 27.** The former *iOS 26* look is renamed **iOS 27** and redrawn as clear liquid glass on a two-row grid like the reference call screen: the call backdrop refracts through an AGSL lens (Android 13+) under a thin warm veil, with a hairline light rim, a faint top gloss and a soft dark bottom instead of a milky fill; icons are the thin outlined set at 40% of the disc. **End** is a flat matte-red disc (#CB1D20) of the same diameter, in the middle of the second row inside the grid. The grid shows up to five controls in two rows of three; with more, the rest open from a **More** disc in a glass sheet. A stored `IOS26` setting still resolves to iOS 27.
+- **New default call background — iOS 27.** The blurred backdrop behind the iOS 27 buttons is now a built-in wallpaper (*Settings › Calls › Call background › Wallpapers*) and the default call background: warm golden brown at the top, cooling through mauve into slate-violet at the foot, warmer on the left and lighter on the right (drawn straight from the reference colours, with no darkening scrim). Existing installs keep their chosen background.
+
+فارسی: ظاهر دکمه‌های صفحهٔ تماس «iOS 26» به **iOS 27** تغییر نام داد و از نو به‌شکل شیشهٔ مایع شفاف در یک شبکهٔ دو‌ردیفی مثل صفحهٔ تماس مرجع بازطراحی شد: پس‌زمینهٔ تماس از پشت یک عدسی AGSL (اندروید ۱۳+) و زیر یک لایهٔ نازک گرم رد می‌شود، دور دکمه یک لبهٔ مویی روشن، براقیت ملایم بالا و سایهٔ نازک پایین دارد (بدون پرکردن شیری)؛ آیکون‌ها همان مجموعهٔ خطی نازک در ۴۰٪ دایره‌اند. دکمهٔ **End** دایرهٔ تخت و مات قرمز (#CB1D20) با همان قطر است و وسط ردیف دوم، داخل شبکه، می‌نشیند. شبکه تا پنج دکمه را در دو ردیف سه‌تایی نشان می‌دهد و بقیه از دکمهٔ **بیشتر** در یک برگهٔ شیشه‌ای باز می‌شوند. مقدار ذخیره‌شدهٔ قبلی (IOS26) هنوز روی iOS 27 می‌افتد.
+فارسی: **پس‌زمینهٔ پیش‌فرض جدید صفحهٔ تماس — iOS 27**: پس‌زمینهٔ محوِ پشت دکمه‌های iOS 27 حالا یک والپیپر داخلی در «تنظیمات › تماس › پس‌زمینهٔ تماس › والپیپرها» و پیش‌فرض تماس است: قهوه‌ای طلایی گرم در بالا که از میانهٔ مایل به ارغوانی به بنفشِ تیرهٔ مایل به خاکستری در پایین می‌رسد؛ سمت چپ گرم‌تر و سمت راست روشن‌تر است (با رنگ‌های نمونه‌گرفته از مرجع و بدون هیچ پردهٔ تیره‌کننده). نصب‌های قبلی همان پس‌زمینهٔ انتخاب‌شدهٔ خود را نگه می‌دارند.
+
 ## 1.4.0 — 2026-12-22
 
 ### Added

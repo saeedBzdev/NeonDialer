@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -169,7 +170,7 @@ fun AppBackground(modifier: Modifier = Modifier, forceFrosted: Boolean = false) 
  * 29-30), plus a specular top sheen and a light-catching gradient rim.
  */
 @Composable
-fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, blur: Boolean = true): Modifier {
+fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, blur: Boolean = true, rim: Boolean = true, sheen: Boolean = true): Modifier {
     val g = LocalGlass.current
     val haze = LocalHazeState.current
     if (g.solid) {
@@ -200,24 +201,25 @@ fun Modifier.glass(shape: Shape, strong: Boolean = false, tint: Color? = null, b
         )
         else -> base.background(if (tint != null) tint.copy(alpha = 0.85f) else g.glassFallback)
     }
-    return blurred
-        .drawWithContent {
-            // specular sheen on the upper half, under the content
-            drawRect(
-                Brush.verticalGradient(
-                    0f to g.highlight, 0.45f to Color.Transparent, 1f to Color.Transparent,
-                ),
-            )
-            drawContent()
-        }
-        .border(
-            width = 1.dp,
-            brush = Brush.linearGradient(
-                0f to g.rimTop, 0.5f to g.rimBottom, 1f to g.rimTop.copy(alpha = g.rimTop.alpha * 0.5f),
-                start = Offset.Zero, end = Offset.Infinite,
+    // iOS 27 milky look: the same frosted fill without the specular sheen or the glossy rim.
+    val withSheen = if (!sheen) blurred else blurred.drawWithContent {
+        // specular sheen on the upper half, under the content
+        drawRect(
+            Brush.verticalGradient(
+                0f to g.highlight, 0.45f to Color.Transparent, 1f to Color.Transparent,
             ),
-            shape = shape,
         )
+        drawContent()
+    }
+    if (!rim) return withSheen
+    return withSheen.border(
+        width = 1.dp,
+        brush = Brush.linearGradient(
+            0f to g.rimTop, 0.5f to g.rimBottom, 1f to g.rimTop.copy(alpha = g.rimTop.alpha * 0.5f),
+            start = Offset.Zero, end = Offset.Infinite,
+        ),
+        shape = shape,
+    )
 }
 
 /** Glass card with padding. */
@@ -543,7 +545,7 @@ fun Modifier.liquidRim(shape: Shape, dark: Boolean, strength: Float = 1f): Modif
     val outline = shape.createOutline(size, layoutDirection, this)
     val w = 1.3.dp.toPx()
     val inset = w / 2
-    val inner = shape.createOutline(androidx.compose.ui.geometry.Size(size.width - w, size.height - w), layoutDirection, this)
+    val inner = shape.createOutline(Size(size.width - w, size.height - w), layoutDirection, this)
     val rim = Brush.linearGradient(
         0f to Color.White.copy(alpha = (if (dark) 0.85f else 1f) * strength),
         0.38f to Color.White.copy(alpha = 0.10f * strength),
@@ -566,6 +568,99 @@ fun Modifier.liquidRim(shape: Shape, dark: Boolean, strength: Float = 1f): Modif
         drawContent()
         drawOutline(outline, gloss)
         drawOutline(outline, depth)
+        translate(inset, inset) { drawOutline(inner, rim, style = Stroke(w)) }
+    }
+}
+
+/**
+ * iOS 27 liquid glass: a soft specular bloom that sits in the upper-left of the disc (the key-light
+ * side, matching the rim in [liquidRim]) and a fine bright catch-light along the top edge, clipped
+ * to [shape]. Over a smooth gradient the blur alone has nothing to show; this highlight, together
+ * with the rim and the refraction, is what makes the surface read as a real glass button.
+ * [strength] 0..1 scales it (pressed buttons shine a little more).
+ */
+fun Modifier.liquidSpecular(shape: Shape, strength: Float = 1f): Modifier = this.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val path = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
+    val r = minOf(size.width, size.height) / 2f
+    val bloomC = Offset(size.width * 0.34f, size.height * 0.24f)
+    val bloom = Brush.radialGradient(
+        0f to Color.White.copy(alpha = 0.40f * strength),
+        0.42f to Color.White.copy(alpha = 0.14f * strength),
+        1f to Color.Transparent,
+        center = bloomC, radius = r * 0.68f,
+    )
+    val top = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.26f * strength),
+        0.18f to Color.White.copy(alpha = 0.06f * strength),
+        1f to Color.Transparent,
+        startY = 0f, endY = r * 0.85f,
+    )
+    onDrawWithContent {
+        drawContent()
+        clipPath(path) {
+            drawCircle(bloom, radius = r * 0.68f, center = bloomC)
+            drawRect(top)
+        }
+    }
+}
+
+/**
+ * iOS 27 in-call disc finish: a shallow clear-glass lens on top of the tinted blur ([glass]).
+ * v4: the v3 finish was so quiet that on the phone the discs read as flat matte tiles, so this
+ * version makes the light do the work the reference does:
+ *  - a 1.35 dp Fresnel rim, bright along the upper-left key-light arc, faint at the sides and
+ *    with the light returned on the lower-right,
+ *  - a broad specular shelf across the top third (gloss) and a soft inner shade in the lower
+ *    half (depth) so the interior is no longer one flat tone,
+ *  - a thin caustic crescent just inside the rim on the lit side - light entering the glass and
+ *    gathering before it leaves again.
+ * [strength] scales the highlights (1 resting, >1 pressed); [rimAlpha] lets the light palette keep
+ * the same geometry with less contrast.
+ */
+fun Modifier.ios27GlassEdge(shape: Shape, strength: Float = 1f, rimAlpha: Float = 1f): Modifier = this.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val w = 1.35.dp.toPx()
+    val inset = w / 2
+    val inner = shape.createOutline(Size(size.width - w, size.height - w), layoutDirection, this)
+    val k = strength * rimAlpha
+    val lit = Offset(size.width * 0.12f, size.height * 0.02f)
+    val rim = Brush.linearGradient(
+        0f to Color.White.copy(alpha = 0.84f * k),
+        0.24f to Color.White.copy(alpha = 0.36f * k),
+        0.52f to Color.White.copy(alpha = 0.12f * k),
+        0.80f to Color.White.copy(alpha = 0.22f * k),
+        1f to Color.White.copy(alpha = 0.48f * k),
+        start = lit, end = Offset(size.width * 0.88f, size.height),
+    )
+    val gloss = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.20f * strength),
+        0.15f to Color.White.copy(alpha = 0.09f * strength),
+        0.40f to Color.White.copy(alpha = 0.02f * strength),
+        0.55f to Color.Transparent,
+        endY = size.height,
+    )
+    val depth = Brush.verticalGradient(
+        0.48f to Color.Transparent,
+        0.76f to Color.Black.copy(alpha = 0.10f * strength),
+        0.92f to Color.Black.copy(alpha = 0.20f * strength),
+        1f to Color.Black.copy(alpha = 0.30f * strength),
+        endY = size.height,
+    )
+    val crescent = Brush.linearGradient(
+        0f to Color.White.copy(alpha = 0.46f * k),
+        0.40f to Color.White.copy(alpha = 0.12f * k),
+        0.60f to Color.Transparent,
+        start = lit, end = Offset(size.width * 0.58f, size.height * 0.60f),
+    )
+    val ringIn = 2.8.dp.toPx()
+    val ringStroke = 1.5.dp.toPx()
+    val cr = shape.createOutline(Size((size.width - ringIn * 2).coerceAtLeast(1f), (size.height - ringIn * 2).coerceAtLeast(1f)), layoutDirection, this)
+    onDrawWithContent {
+        drawContent()
+        drawOutline(outline, gloss)
+        drawOutline(outline, depth)
+        translate(ringIn, ringIn) { drawOutline(cr, crescent, style = Stroke(ringStroke)) }
         translate(inset, inset) { drawOutline(inner, rim, style = Stroke(w)) }
     }
 }
@@ -784,15 +879,15 @@ fun Modifier.glassTopBar(): Modifier {
         .drawBehind {
             // soft shadow under the bar
             val sh = 14.dp.toPx()
-            drawRect(Brush.verticalGradient(listOf(shadow, Color.Transparent), startY = size.height, endY = size.height + sh), topLeft = Offset(0f, size.height), size = androidx.compose.ui.geometry.Size(size.width, sh))
+            drawRect(Brush.verticalGradient(listOf(shadow, Color.Transparent), startY = size.height, endY = size.height + sh), topLeft = Offset(0f, size.height), size = Size(size.width, sh))
         }
         .then(if (haze != null && liveBlur) Modifier.hazeBlur(HazeInput.Sources(haze), style) else Modifier.background(tint.copy(alpha = 0.92f)))
         .drawWithContent {
             drawRect(Brush.verticalGradient(0f to g.highlight.copy(alpha = g.highlight.alpha * 0.6f), 0.6f to Color.Transparent))
             drawContent()
             val px = 1.dp.toPx()
-            drawRect(Color.White.copy(alpha = if (g.dark) 0.22f else 0.95f), topLeft = Offset(0f, size.height - px), size = androidx.compose.ui.geometry.Size(size.width, px))
-            drawRect(Color.Black.copy(alpha = if (g.dark) 0.30f else 0.06f), topLeft = Offset(0f, size.height), size = androidx.compose.ui.geometry.Size(size.width, px * 0.8f))
+            drawRect(Color.White.copy(alpha = if (g.dark) 0.22f else 0.95f), topLeft = Offset(0f, size.height - px), size = Size(size.width, px))
+            drawRect(Color.Black.copy(alpha = if (g.dark) 0.30f else 0.06f), topLeft = Offset(0f, size.height), size = Size(size.width, px * 0.8f))
         }
 }
 

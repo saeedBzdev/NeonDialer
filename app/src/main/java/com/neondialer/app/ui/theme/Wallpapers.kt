@@ -15,13 +15,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -41,7 +45,10 @@ import kotlin.math.sin
  * (original artwork, no image files, no copyrighted pictures) so they are sharp at any size.
  */
 object Wallpapers {
-    const val COUNT = 6
+    const val COUNT = 7
+
+    /** The iOS 27 warm brown frosted backdrop (default call background). */
+    const val IOS27 = com.neondialer.app.data.WALLPAPER_IOS27
 
     fun name(i: Int, s: Strings) = when (i) {
         0 -> s.wpAurora
@@ -49,7 +56,8 @@ object Wallpapers {
         2 -> s.wpSunset
         3 -> s.wpOcean
         4 -> s.wpMint
-        else -> s.wpMidnight
+        5 -> s.wpMidnight
+        else -> s.wpIos27
     }
 
     fun draw(scope: DrawScope, i: Int) = with(scope) {
@@ -117,7 +125,7 @@ object Wallpapers {
                     drawCircle(Color.White.copy(alpha = 0.6f), w * rad, c, style = Stroke(1.2.dp.toPx()))
                 }
             }
-            else -> { // Midnight neon: black with glowing magenta / cyan rings
+            5 -> { // Midnight neon: black with glowing magenta / cyan rings
                 drawRect(Color(0xFF05050A))
                 val c = Offset(w * 0.5f, h * 0.45f)
                 listOf(Color(0xFFFF2BD6) to 0.42f, Color(0xFF00E5FF) to 0.32f, Color(0xFF7C4DFF) to 0.22f).forEach { (col, rad) ->
@@ -126,6 +134,38 @@ object Wallpapers {
                 }
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF05050A)), startY = h * 0.6f, endY = h))
                 stars(0x5EED, 40)
+            }
+            else -> { // iOS 27 liquid-glass backdrop, sampled off the reference call screen: a warm
+                // golden brown at the top cools through mauve into slate-violet at the foot, and the
+                // left column stays warmer and darker while the right side is lighter and greyer.
+                // Two vertical ramps (left / right edge of the reference) crossfaded left-to-right
+                // with a linear alpha mask reproduce the whole 2D field without any haze circles.
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color(0xFF634422), 0.11f to Color(0xFF654627), 0.195f to Color(0xFF684B2B),
+                        0.28f to Color(0xFF674C2E), 0.364f to Color(0xFF644A33), 0.406f to Color(0xFF614832),
+                        0.49f to Color(0xFF564334), 0.575f to Color(0xFF4F3C36), 0.617f to Color(0xFF4C3A36),
+                        0.66f to Color(0xFF463637), 0.744f to Color(0xFF3F3438), 0.829f to Color(0xFF39313C),
+                        0.914f to Color(0xFF34303E), 1f to Color(0xFF312F3C),
+                    ),
+                )
+                val right = Brush.verticalGradient(
+                    0f to Color(0xFF57493C), 0.11f to Color(0xFF635145), 0.195f to Color(0xFF635145),
+                    0.28f to Color(0xFF635145), 0.364f to Color(0xFF635145), 0.448f to Color(0xFF634F4B),
+                    0.533f to Color(0xFF604D47), 0.617f to Color(0xFF5D4A4C), 0.702f to Color(0xFF564649),
+                    0.744f to Color(0xFF51464C), 0.829f to Color(0xFF4C454C), 0.914f to Color(0xFF49444B),
+                    1f to Color(0xFF48474C),
+                )
+                // the right ramp is drawn into its own layer and masked out from left (0) to right (1)
+                drawIntoCanvas { canvas ->
+                    canvas.saveLayer(Rect(0f, 0f, w, h), Paint())
+                    drawRect(right)
+                    drawRect(
+                        Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.White),
+                        blendMode = BlendMode.DstIn,
+                    )
+                    canvas.restore()
+                }
             }
         }
     }
@@ -185,8 +225,11 @@ fun rememberWallpaperFile(path: String?, maxLongSidePx: Int = 0): WallpaperLoad 
 @Composable
 fun CallBackdrop(settings: SettingsState, photoUri: String?, modifier: Modifier = Modifier) {
     val blurDp = (settings.callBlur * 48f).dp
+    // The iOS 27 backdrop is already a soft frosted gradient: blurring it again would only fade its
+    // edges, and it keeps its own colours without the heavy photo scrim.
+    val ios27 = settings.callBg == CallBg.WALLPAPER && settings.wallpaper == Wallpapers.IOS27
     // RenderEffect blur exists on Android 12+ only; 10-11 show the picture unblurred.
-    val blurMod = if (blurDp > 0.5.dp && Build.VERSION.SDK_INT >= 31) Modifier.blur(blurDp) else Modifier
+    val blurMod = if (!ios27 && blurDp > 0.5.dp && Build.VERSION.SDK_INT >= 31) Modifier.blur(blurDp) else Modifier
     val customSelected = settings.callBg == CallBg.WALLPAPER && settings.wallpaper == WALLPAPER_CUSTOM
     val custom = if (customSelected) rememberWallpaperFile(settings.customWallpaper) else null
     if (settings.callBg == CallBg.MATTE || custom == WallpaperLoad.Failed) {
@@ -201,8 +244,10 @@ fun CallBackdrop(settings: SettingsState, photoUri: String?, modifier: Modifier 
             custom == WallpaperLoad.Loading -> {}
             else -> WallpaperCanvas(settings.wallpaper.coerceIn(0, Wallpapers.COUNT - 1), Modifier.fillMaxSize().then(blurMod))
         }
-        // legibility scrim (stronger for photos, which may be bright)
-        Canvas(Modifier.fillMaxSize()) {
+        // legibility scrim (stronger for photos, which may be bright). The iOS 27 backdrop is drawn
+        // at the reference colours themselves, so it gets no scrim at all - any veil would darken
+        // and shift the measured gradient.
+        if (!ios27) Canvas(Modifier.fillMaxSize()) {
             drawRect(Color.Black.copy(alpha = if (photo != null || custom != null) 0.36f else 0.26f))
             drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = size.height * 0.45f))
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f)), startY = size.height * 0.45f, endY = size.height))

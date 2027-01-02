@@ -520,6 +520,14 @@ class HomeActivity : ComponentActivity(), DialerActions {
         NeonApp.syncSystemNightMode(this, t)
     }
 
+    override fun shareText(text: String) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        safeStart(Intent.createChooser(send, null))
+    }
+
     override fun copy(number: String) {
         getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("number", number))
         if (Build.VERSION.SDK_INT < 33) toast(strings.copied)

@@ -24,8 +24,8 @@ android {
         applicationId = "com.neondialer.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 19
-        versionName = "1.5.0"
+        versionCode = 20
+        versionName = "1.6.0"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -60,7 +60,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "fa", "de", "ar", "hi", "zh-rCN", "ko", "fr", "ja", "ur", "ps")
+        localeFilters += listOf("en", "fa", "de", "ar", "hi", "zh-rCN", "ko", "fr", "ja", "ur", "ps", "tr")
     }
 
     // In-app language switch: keep every language in the base APK when shipped as an App Bundle.
@@ -85,6 +85,11 @@ android {
                 it.systemProperty("robolectric.graphicsMode", "NATIVE")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.systemProperty("roborazzi.test.record", "true")
+                // CI: make failed unit tests readable (assertion message + stack) without the XML artifact
+                it.testLogging {
+                    events("failed")
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
             }
         }
     }

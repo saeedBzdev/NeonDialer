@@ -344,4 +344,11 @@
     <string name="speed_dial_none">Not assigned</string>
     <string name="choose_contact">Choose a contact</string>
     <string name="speed_dial_assigned">Speed dial set</string>
+    <string name="profile_bio">Info</string>
+    <string name="last_seen_recently">Zuletzt kürzlich gesehen</string>
+    <string name="profile_private">Privat</string>
+    <string name="search_contacts_t9">Name, Nummer oder T9-Ziffern suchen</string>
+    <string name="wp_ios27">iOS 27</string>
+    <string name="end_label">Ende</string>
+    <string name="more">Mehr</string>
 </resources>

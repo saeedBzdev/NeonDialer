@@ -121,6 +121,7 @@ fun MainScreen(state: DialerState, settings: SettingsState, actions: DialerActio
                 CallDetailsSheet(state, actions)
                 NumberHistorySheet(state, actions)
                 ContactDetailsSheet(state, actions)
+                DeleteContactDialog(state, actions)
                 VideoCallSheet(state, actions)
                 SimPickerDialog(state, actions)
                 DefaultHintDialog(state, actions)
@@ -362,7 +363,7 @@ private fun TabTopRow(
         if (recents) {
             if (callsSearchShown) SearchField(state.recentsQuery, { state.recentsQuery = it }, s.searchRecents, focusTick)
         } else {
-            if (contactsSearchShown) SearchField(state.contactQuery, { state.contactQuery = it }, s.searchContacts, focusTick)
+            if (contactsSearchShown) SearchField(state.contactQuery, { state.contactQuery = it }, s.searchContactsT9, focusTick)
         }
     }
 }

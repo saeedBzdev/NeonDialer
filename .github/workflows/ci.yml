@@ -9,9 +9,14 @@ on:
     tags-ignore: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_previews:
+        description: 'Copy previews-v2.0.3 screenshots to the ci-previews branch (for fetching them from the sandbox)'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -84,4 +89,24 @@ jobs:
           path: |
             app/build/reports/lint-results-debug.html
             app/build/test-results/testDebugUnitTest/*.xml
+            previews-v2.0.3/**
           if-no-files-found: ignore
+
+      # Previews for visual review outside Actions: the ci-reports artifact is too large to download
+      # reliably, so a manual run with publish_previews=true force-pushes the PNGs to a throwaway
+      # ci-previews branch (never main). Read them back with: git fetch origin ci-previews
+      - name: Publish previews to ci-previews branch
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.publish_previews
+        run: |
+          set -e
+          if [ ! -d previews-v2.0.3 ]; then echo "no previews-v2.0.3 directory"; exit 1; fi
+          rm -rf /tmp/pv && mkdir -p /tmp/pv && cp -r previews-v2.0.3/. /tmp/pv/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-previews
+          git rm -rq --cached . || true
+          find . -mindepth 1 -maxdepth 1 -not -name .git -exec rm -rf {} +
+          cp -r /tmp/pv/. .
+          git add -A
+          git commit -q -m "ci: previews for ${GITHUB_SHA}"
+          git push --force origin HEAD:refs/heads/ci-previews

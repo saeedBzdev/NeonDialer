@@ -4,6 +4,7 @@
 v1.json      en + fa values of the v1 strings (extracted from the v1 Strings.kt)
 v1_tr.txt    key|de|ar|hi|zh|ko|fr|ja|ur|ps for the v1 keys
 v2.txt       key|en|fa|de|ar|hi|zh|ko|fr|ja|ur|ps for the keys added in v2
+tr.txt       key|tr — Turkish for every key (v1, v2 and new keys); added 2026-12-31
 Run: python3 tools/i18n/gen.py
 """
 import json, os, re
@@ -13,7 +14,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 RES = os.path.join(ROOT, 'app/src/main/res')
 KT = os.path.join(ROOT, 'app/src/main/java/com/neondialer/app/i18n/Strings.kt')
 
-LANGS = ['en', 'fa', 'de', 'ar', 'hi', 'zh', 'ko', 'fr', 'ja', 'ur', 'ps']
+LANGS = ['en', 'fa', 'de', 'ar', 'hi', 'zh', 'ko', 'fr', 'ja', 'ur', 'ps', 'tr']
 QUALIFIER = {'en': '', 'zh': 'zh-rCN'}
 DROPPED = {'unknown', 'ok', 'ringing', 'disconnected', 'rememberChoice', 'hangUp', 'missedCallsTitle',
            'callBack', 'persian', 'english'}
@@ -50,6 +51,16 @@ def load():
         assert k not in table, k
         table[k] = dict(zip(LANGS, parts[1:]))
         order.append(k)
+    tr = {}
+    for parts in rows('tr.txt'):
+        assert len(parts) == 2, parts[0]
+        tr[parts[0]] = parts[1]
+    missing = [k for k in order if not tr.get(k, '').strip()]
+    extra = [k for k in tr if k not in table]
+    assert not missing, ('missing tr', missing)
+    assert not extra, ('unknown tr keys', extra)
+    for k in order:
+        table[k]['tr'] = tr[k]
     for k in order:
         for lang in LANGS:
             assert table[k].get(lang, '').strip(), (k, lang)

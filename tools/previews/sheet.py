@@ -6,7 +6,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 P = os.path.join(ROOT, 'previews-v2.0.3')
 shots = [
     ('02_incall_classic_glass_panel.png', 'Classic glass panel'),
-    ('01_incall_ios26_default.png', 'In-call iOS 26'),
+    ('01_incall_ios27_default.png', 'In-call iOS 27'),
     ('05_keypad_ios26_liquid_glass.png', 'iOS 26 glass keypad'),
     ('06_recents_bg_mint.png', 'Recents · mint'),
     ('06e_recents_bg_liquid_glass.png', 'Recents · liquid glass'),

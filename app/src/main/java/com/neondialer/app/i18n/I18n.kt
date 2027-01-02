@@ -32,6 +32,7 @@ enum class Lang(
     JA("ja", false, "日本語"),
     UR("ur", true, "اردو", arabicScript = true, persianScriptDigits = true),
     PS("ps", true, "پښتو", arabicScript = true, persianScriptDigits = true),
+    TR("tr", false, "Türkçe"),
     ;
 
     val locale: Locale get() = Locale.forLanguageTag(tag)

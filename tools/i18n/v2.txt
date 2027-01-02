@@ -230,3 +230,10 @@ speedDialPick|Choose a contact for key|انتخاب مخاطب برای کلید
 speedDialNone|Not assigned|تعیین نشده|Not assigned|Not assigned|Not assigned|Not assigned|Not assigned|Not assigned|Not assigned|Not assigned|Not assigned
 chooseContact|Choose a contact|انتخاب مخاطب|Choose a contact|Choose a contact|Choose a contact|Choose a contact|Choose a contact|Choose a contact|Choose a contact|Choose a contact|Choose a contact
 speedDialAssigned|Speed dial set|تماس سریع تنظیم شد|Speed dial set|Speed dial set|Speed dial set|Speed dial set|Speed dial set|Speed dial set|Speed dial set|Speed dial set|Speed dial set
+profileBio|bio|درباره|Info|نبذة|परिचय|简介|소개|bio|プロフィール|تعارف|په اړه
+lastSeenRecently|Last seen recently|اخیراً دیده شده|Zuletzt kürzlich gesehen|شوهد مؤخراً|हाल ही में देखा गया|最近上线|최근에 확인함|Vu récemment|最近見ました|حال ہی میں دیکھا گیا|وروستی ځل لیدل شوی
+profilePrivate|Private|خصوصی|Privat|خاص|निजी|私密|비공개|Privé|プライベート|نجی|شخصي
+searchContactsT9|Search name, number or T9 digits|جستجوی نام، شماره یا ارقام T9|Name, Nummer oder T9-Ziffern suchen|ابحث بالاسم أو الرقم أو أرقام T9|नाम, नंबर या T9 अंक खोजें|搜索姓名、号码或 T9 数字|이름, 번호 또는 T9 숫자 검색|Rechercher nom, numéro ou chiffres T9|名前・番号・T9数字で検索|نام، نمبر یا T9 ہندسوں سے تلاش کریں|نوم، شمیره یا T9 عددونه ولټوئ
+wpIos27|iOS 27|آی‌او‌اس ۲۷|iOS 27|آي‌أو‌إس ۲۷|iOS 27|iOS 27|iOS 27|iOS 27|iOS 27|آئی او ایس ۲۷|iOS 27
+endLabel|End|پایان|Ende|إنهاء|समाप्त|结束|종료|Fin|終了|اختتام|پایان
+more|More|بیشتر|Mehr|المزيد|अधिक|更多|더보기|Plus|その他|مزید|نور
